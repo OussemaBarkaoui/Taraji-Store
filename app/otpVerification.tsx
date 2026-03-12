@@ -85,7 +85,7 @@ export default function OtpVerificationScreen() {
         ))}
       </View>
 
-      <PrimaryButton label="Verify" onPress={() => handleVerify()} />
+      <PrimaryButton style={styles.primary} textStyle={styles.primaryText} label="Verify" onPress={() => handleVerify()} />
 
       <TouchableOpacity style={styles.resend} onPress={handleResend}>
         <Text style={styles.resendText}>Resend code</Text>
@@ -112,6 +112,18 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#111",
   },
+  primary: {
+		backgroundColor: "#f9b418",
+		paddingVertical: 16,
+		borderRadius: 12,
+		alignItems: "center",
+		marginBottom: 16,
+	},
+	primaryText: {
+		color: "#9b1917",
+		fontWeight: "600",
+		fontSize: scale(16),
+	},
   helper: {
     fontSize: scale(14),
     color: "#444",

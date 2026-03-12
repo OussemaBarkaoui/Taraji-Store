@@ -37,7 +37,7 @@ const BANNERS = [
     title: "Champions League\nCollection",
     subtitle: "Official matchday gear — available now",
     cta: "Shop Now",
-    bgColor: "#C8102E",
+    bgColor: "#000",
     accentColor: "#f9b418",
   },
   {
@@ -54,7 +54,7 @@ const BANNERS = [
     subtitle: "Limited-time offer on selected items",
     cta: "View Deals",
     bgColor: "#1a1a1a",
-    accentColor: "#C8102E",
+    accentColor: "#f9b418",
   },
 ];
 

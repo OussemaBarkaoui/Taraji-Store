@@ -83,14 +83,14 @@ const styles = StyleSheet.create({
 		fontSize: scale(16),
 	},
 	primary: {
-		backgroundColor: "#111",
+		backgroundColor: "#f9b418",
 		paddingVertical: 16,
 		borderRadius: 12,
 		alignItems: "center",
 		marginBottom: 16,
 	},
 	primaryText: {
-		color: "#fff",
+		color: "#9b1917",
 		fontWeight: "600",
 		fontSize: scale(16),
 	},
