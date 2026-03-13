@@ -1,209 +1,580 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Link, useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Alert,
+  Animated,
   Image,
-  ScrollView,
+  Keyboard,
   StyleSheet,
   Text,
+  TextInput,
   TouchableOpacity,
+  TouchableWithoutFeedback,
   View,
 } from "react-native";
-import FormTextInput from "./components/FormTextInput";
-import PrimaryButton from "./components/PrimaryButton";
-import { scale } from "../lib/responsive";
+
+import { useRegisterAnimations } from "../hooks/useRegisterAnimations";
+import {
+  moderateScale,
+  responsiveFontSize,
+  scale,
+  verticalScale,
+  vh,
+  vw,
+} from "../lib/responsive";
+
+type Field = "firstName" | "lastName" | "phone" | "email" | "password" | "confirmPassword";
 
 export default function RegisterScreen() {
   const router = useRouter();
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [phoneNumber, setPhoneNumber] = useState("");
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+
+  const [firstName, setFirstName]             = useState("");
+  const [lastName, setLastName]               = useState("");
+  const [phone, setPhone]                     = useState("");
+  const [email, setEmail]                     = useState("");
+  const [password, setPassword]               = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
+  const [confirmVisible, setConfirmVisible]   = useState(false);
+  const [focused, setFocused]                 = useState<Field | null>(null);
+
+  const {
+    logoEntranceStyle,
+    headingEntranceStyle,
+    formAnimStyle,
+    ctaAnimStyle,
+    logoCollapseStyle,
+    headingCollapseStyle,
+  } = useRegisterAnimations();
+
   const handleRegister = () => {
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
       Alert.alert("Almost there", "Fill in all fields to continue.");
       return;
     }
-
     if (password !== confirmPassword) {
       Alert.alert("Error", "Passwords do not match.");
       return;
     }
-
     Alert.alert("Welcome", "Account created successfully.");
     router.back();
   };
 
+  const isFocused = (f: Field) => focused === f;
+
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={styles.form}>
-        <Text style={styles.title}>Create Account</Text>
+    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+      <View style={styles.root}>
 
-        <FormTextInput
-          placeholder="First Name"
-          placeholderTextColor="#666"
-          value={firstName}
-          onChangeText={setFirstName}
-        />
-        <FormTextInput
-          placeholder="Last Name"
-          placeholderTextColor="#666"
-          value={lastName}
-          onChangeText={setLastName}
-        />
-        <FormTextInput
-          placeholder="Phone Number"
-          placeholderTextColor="#666"
-          keyboardType="phone-pad"
-          value={phoneNumber}
-          onChangeText={setPhoneNumber}
-        />
-        <FormTextInput
-          placeholder="Email Address"
-          placeholderTextColor="#666"
-          keyboardType="email-address"
-          autoCapitalize="none"
-          value={email}
-          onChangeText={setEmail}
-        />
-        <View style={styles.passwordField}>
-          <FormTextInput
-            style={styles.passwordInput}
-            placeholder="Password"
-            placeholderTextColor="#666"
-            secureTextEntry={!passwordVisible}
-            value={password}
-            onChangeText={setPassword}
-          />
-          <TouchableOpacity
-            style={styles.visibilityToggle}
-            onPress={() => setPasswordVisible((prev) => !prev)}
-          >
-            <Ionicons
-              name={passwordVisible ? "eye-off" : "eye"}
-              size={scale(18)}
-              color="#000"
-            />
-          </TouchableOpacity>
+        {/* ── Background ── */}
+        <View style={styles.bgBase} />
+        <View style={styles.bgGlow1} />
+        <View style={styles.bgGlow2} />
+        <View style={styles.bgGold} />
+        <View style={styles.decoLineTop} />
+        <View style={styles.decoLineMid} />
+
+        {/* ── Top content ── */}
+        <View style={styles.topSection}>
+
+          {/* Logo — height animates to 0, physically removes space */}
+          <Animated.View style={[styles.collapseContainer, logoCollapseStyle]}>
+            <Animated.View style={[styles.logoInnerWrapper, logoEntranceStyle]}>
+              <View style={styles.logoBadge}>
+                <View style={styles.logoRingOuter} />
+                <View style={styles.logoRingInner} />
+                <View style={styles.logoInner}>
+                  <Image
+                    source={require("../assets/tarajistore.png")}
+                    style={styles.logo}
+                  />
+                </View>
+              </View>
+              <View style={styles.brandRow}>
+                <View style={styles.brandLine} />
+                <Text style={styles.brandName}>TARAJI</Text>
+                <View style={styles.brandLine} />
+              </View>
+              <Text style={styles.brandTagline}>STORE</Text>
+            </Animated.View>
+          </Animated.View>
+
+          {/* Heading — height animates to 0 */}
+          <Animated.View style={[styles.collapseContainer, headingCollapseStyle]}>
+            <Animated.View style={headingEntranceStyle}>
+              <Text style={styles.welcomeTitle}>Create Account</Text>
+              <Text style={styles.subtitle}>Join and start your journey today</Text>
+            </Animated.View>
+          </Animated.View>
+
+          {/* Form card */}
+          <Animated.View style={[styles.formCard, formAnimStyle]}>
+
+            {/* Row: First + Last */}
+            <View style={styles.row}>
+              <View style={[styles.fieldWrapper, { flex: 1, marginRight: scale(8) }]}>
+                <Text style={styles.fieldLabel}>FIRST NAME</Text>
+                <View style={[styles.inputContainer, isFocused("firstName") && styles.inputFocused]}>
+                  <Ionicons name="person-outline" size={moderateScale(15)} color={isFocused("firstName") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Foulen"
+                    placeholderTextColor="#444"
+                    value={firstName}
+                    onChangeText={setFirstName}
+                    onFocus={() => setFocused("firstName")}
+                    onBlur={() => setFocused(null)}
+                  />
+                </View>
+              </View>
+              <View style={[styles.fieldWrapper, { flex: 1 }]}>
+                <Text style={styles.fieldLabel}>LAST NAME</Text>
+                <View style={[styles.inputContainer, isFocused("lastName") && styles.inputFocused]}>
+                  <Ionicons name="person-outline" size={moderateScale(15)} color={isFocused("lastName") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                  <TextInput
+                    style={styles.textInput}
+                    placeholder="Ben Foulen"
+                    placeholderTextColor="#444"
+                    value={lastName}
+                    onChangeText={setLastName}
+                    onFocus={() => setFocused("lastName")}
+                    onBlur={() => setFocused(null)}
+                  />
+                </View>
+              </View>
+            </View>
+
+            {/* Phone */}
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.fieldLabel}>PHONE NUMBER</Text>
+              <View style={[styles.inputContainer, isFocused("phone") && styles.inputFocused]}>
+                <Ionicons name="call-outline" size={moderateScale(15)} color={isFocused("phone") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="+216 00 000 0000"
+                  placeholderTextColor="#444"
+                  keyboardType="phone-pad"
+                  value={phone}
+                  onChangeText={setPhone}
+                  onFocus={() => setFocused("phone")}
+                  onBlur={() => setFocused(null)}
+                />
+              </View>
+            </View>
+
+            {/* Email */}
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
+              <View style={[styles.inputContainer, isFocused("email") && styles.inputFocused]}>
+                <Ionicons name="mail-outline" size={moderateScale(15)} color={isFocused("email") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                <TextInput
+                  style={styles.textInput}
+                  placeholder="you@example.com"
+                  placeholderTextColor="#444"
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                  value={email}
+                  onChangeText={setEmail}
+                  onFocus={() => setFocused("email")}
+                  onBlur={() => setFocused(null)}
+                />
+              </View>
+            </View>
+
+            {/* Password */}
+            <View style={styles.fieldWrapper}>
+              <Text style={styles.fieldLabel}>PASSWORD</Text>
+              <View style={[styles.inputContainer, isFocused("password") && styles.inputFocused]}>
+                <Ionicons name="lock-closed-outline" size={moderateScale(15)} color={isFocused("password") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                <TextInput
+                  style={[styles.textInput, { flex: 1 }]}
+                  placeholder="••••••••"
+                  placeholderTextColor="#444"
+                  secureTextEntry={!passwordVisible}
+                  value={password}
+                  onChangeText={setPassword}
+                  onFocus={() => setFocused("password")}
+                  onBlur={() => setFocused(null)}
+                />
+                <TouchableOpacity onPress={() => setPasswordVisible(p => !p)} style={styles.eyeBtn}>
+                  <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={moderateScale(15)} color="#555" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            {/* Confirm Password */}
+            <View style={[styles.fieldWrapper, { marginBottom: 0 }]}>
+              <Text style={styles.fieldLabel}>CONFIRM PASSWORD</Text>
+              <View style={[styles.inputContainer, isFocused("confirmPassword") && styles.inputFocused]}>
+                <Ionicons name="shield-checkmark-outline" size={moderateScale(15)} color={isFocused("confirmPassword") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                <TextInput
+                  style={[styles.textInput, { flex: 1 }]}
+                  placeholder="••••••••"
+                  placeholderTextColor="#444"
+                  secureTextEntry={!confirmVisible}
+                  value={confirmPassword}
+                  onChangeText={setConfirmPassword}
+                  onFocus={() => setFocused("confirmPassword")}
+                  onBlur={() => setFocused(null)}
+                />
+                <TouchableOpacity onPress={() => setConfirmVisible(p => !p)} style={styles.eyeBtn}>
+                  <Ionicons name={confirmVisible ? "eye-off-outline" : "eye-outline"} size={moderateScale(15)} color="#555" />
+                </TouchableOpacity>
+              </View>
+            </View>
+
+          </Animated.View>
         </View>
-        <FormTextInput
-          placeholder="Confirm Password"
-          placeholderTextColor="#666"
-          secureTextEntry
-          value={confirmPassword}
-          onChangeText={setConfirmPassword}
-        />
 
-        <PrimaryButton
-          label="Sign Up"
-          onPress={handleRegister}
-          style={styles.loginButton}
-          textStyle={styles.loginText}
-        />
+        {/* ── CTA — absolutely pinned, never moves ── */}
+        <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
-        <TouchableOpacity
-          activeOpacity={0.8}
-          style={styles.ContinueWithGoogleButton}
-        >
-          <View style={styles.buttonContent}>
-            <Image
-              source={require("../assets/Logogoogle.png")}
-              style={styles.googleIcon}
-            />
-            <Text style={styles.ContinueWithGoogleText}>
-              Continue with Google
-            </Text>
+          <TouchableOpacity activeOpacity={0.88} style={styles.signUpBtn} onPress={handleRegister}>
+            <View style={styles.signUpBtnSheen} />
+            <Text style={styles.signUpBtnText}>CREATE ACCOUNT</Text>
+            <View style={styles.signUpBtnArrow}>
+              <Ionicons name="arrow-forward" size={moderateScale(16)} color="#1a0a00" />
+            </View>
+          </TouchableOpacity>
+
+          <View style={styles.divider}>
+            <View style={styles.dividerLine} />
+            <Text style={styles.orText}>or continue with</Text>
+            <View style={styles.dividerLine} />
           </View>
-        </TouchableOpacity>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Text style={styles.secondaryText}>
-            Already have an account? Sign in
-          </Text>
-        </TouchableOpacity>
+
+          <TouchableOpacity activeOpacity={0.8} style={styles.googleBtn}>
+            <View style={styles.googleIconWrapper}>
+              <Image source={require("../assets/Logogoogle.png")} style={styles.googleIcon} />
+            </View>
+            <Text style={styles.googleBtnText}>Google</Text>
+          </TouchableOpacity>
+
+          <View style={styles.footer}>
+            <Text style={styles.footerText}>Already have an account? </Text>
+            <TouchableOpacity onPress={() => router.push("/LoginScreen")}>
+  <Text style={styles.footerLink}>Sign in →</Text>
+</TouchableOpacity>
+          </View>
+
+        </Animated.View>
+
       </View>
-    </ScrollView>
+    </TouchableWithoutFeedback>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    backgroundColor: "#fff",
-    justifyContent: "center",
-    padding: 24,
-  },
-  form: {
-    gap: 10,
-  },
-  passwordField: {
-    flexDirection: "row",
-    alignItems: "center",
-  },
-  passwordInput: {
+  root: {
     flex: 1,
-    marginBottom: 0,
-    paddingRight: 60,
+    backgroundColor: "#0d0802",
   },
-  visibilityToggle: {
+
+  // ── Background ───────────────────────────────────────
+  bgBase: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "#0d0802",
+  },
+  bgGlow1: {
     position: "absolute",
-    right: 16,
-    paddingVertical: 8,
+    top: -vh(10),
+    right: -vw(15),
+    width: vw(72),
+    height: vw(72),
+    borderRadius: vw(36),
+    backgroundColor: "rgba(155, 25, 23, 0.18)",
   },
-  title: {
-    fontSize: scale(26),
-    fontWeight: "700",
-    marginBottom: 24,
-    color: "#111",
-    textAlign: "center",
+  bgGlow2: {
+    position: "absolute",
+    bottom: vh(10),
+    left: -vw(20),
+    width: vw(62),
+    height: vw(62),
+    borderRadius: vw(31),
+    backgroundColor: "rgba(249, 180, 24, 0.08)",
   },
-  secondaryText: {
-    textAlign: "center",
-    color: "#111",
-    fontSize: scale(14),
+  bgGold: {
+    position: "absolute",
+    top: vh(40),
+    right: -vw(10),
+    width: vw(40),
+    height: vw(40),
+    borderRadius: vw(20),
+    backgroundColor: "rgba(249, 180, 24, 0.05)",
   },
-  loginButton: {
-    backgroundColor: "#f9b418",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
+  decoLineTop: {
+    position: "absolute",
+    top: vh(7),
+    left: 0,
+    right: 0,
+    height: 1,
+    backgroundColor: "rgba(249, 180, 24, 0.12)",
   },
-  loginText: {
-    color: "#9b1917",
-    fontSize: 20,
-    fontWeight: "700",
-    letterSpacing: 1,
+  decoLineMid: {
+    position: "absolute",
+    top: vh(7.5),
+    left: vw(6),
+    right: vw(6),
+    height: 1,
+    backgroundColor: "rgba(249, 180, 24, 0.06)",
   },
-  ContinueWithGoogleButton: {
-    backgroundColor: "#ededed",
-    width: "100%",
-    paddingVertical: 16,
-    borderRadius: 17,
+
+  // ── Top section ──────────────────────────────────────
+  topSection: {
+    flex: 1,
+    paddingHorizontal: vw(6),
+    paddingTop: vh(7),
+    // Reserve space for pinned CTA
+    paddingBottom: vh(30),
+  },
+
+  // ── Collapse containers ───────────────────────────────
+  // height animates 0↔full, overflow hidden clips content cleanly
+  collapseContainer: {
+    overflow: "hidden",
+  },
+  logoInnerWrapper: {
+    alignItems: "center",
+    paddingBottom: vh(1.5),
+    height: vh(16),
+  },
+
+  // ── Logo ─────────────────────────────────────────────
+  logoBadge: {
+    width: vw(28),
+    height: vw(28),
     alignItems: "center",
     justifyContent: "center",
-    elevation: 5,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 4,
-    marginTop: 12,
+    marginBottom: verticalScale(8),
   },
-  ContinueWithGoogleText: {
-    color: "#383838",
-    fontSize: 18,
-    fontWeight: "600",
-    letterSpacing: 1,
+  logoRingOuter: {
+    position: "absolute",
+    width: vw(28),
+    height: vw(28),
+    borderRadius: vw(14),
+    borderWidth: 1.5,
+    borderColor: "rgba(249, 180, 24, 0.35)",
   },
-  buttonContent: {
+  logoRingInner: {
+    position: "absolute",
+    width: vw(23),
+    height: vw(23),
+    borderRadius: vw(11.5),
+    borderWidth: 1,
+    borderColor: "rgba(249, 180, 24, 0.15)",
+  },
+  logoInner: {
+    width: vw(22),
+    height: vw(22),
+    borderRadius: vw(11),
+    backgroundColor: "rgba(249, 180, 24, 0.1)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(249, 180, 24, 0.2)",
+  },
+  logo: {
+    width: vw(14),
+    height: vw(14),
+    resizeMode: "contain",
+  },
+  brandRow: {
     flexDirection: "row",
     alignItems: "center",
+    gap: scale(10),
+  },
+  brandLine: {
+    width: scale(28),
+    height: 1,
+    backgroundColor: "rgba(249, 180, 24, 0.5)",
+  },
+  brandName: {
+    fontSize: responsiveFontSize(12),
+    fontWeight: "800",
+    color: "#f9b418",
+    letterSpacing: 6,
+  },
+  brandTagline: {
+    fontSize: responsiveFontSize(8),
+    fontWeight: "500",
+    color: "rgba(249, 180, 24, 0.45)",
+    letterSpacing: 8,
+    marginTop: verticalScale(2),
+  },
+
+  // ── Heading ──────────────────────────────────────────
+  welcomeTitle: {
+    fontSize: responsiveFontSize(36),
+    fontWeight: "800",
+    color: "#f5ede0",
+    lineHeight: responsiveFontSize(42),
+    marginBottom: verticalScale(3),
+    letterSpacing: -0.5,
+  },
+  subtitle: {
+    fontSize: responsiveFontSize(13),
+    color: "rgba(245, 237, 224, 0.38)",
+    letterSpacing: 0.2,
+    marginBottom: vh(1),
+  },
+
+  // ── Form card ────────────────────────────────────────
+  formCard: {
+    backgroundColor: "rgba(255,255,255,0.04)",
+    borderRadius: moderateScale(20),
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.07)",
+    padding: moderateScale(14),
+  },
+  row: {
+    flexDirection: "row",
+  },
+  fieldWrapper: {
+    marginBottom: verticalScale(10),
+  },
+  fieldLabel: {
+    fontSize: responsiveFontSize(9),
+    fontWeight: "700",
+    color: "rgba(249, 180, 24, 0.6)",
+    letterSpacing: 2,
+    marginBottom: verticalScale(4),
+  },
+  inputContainer: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(255,255,255,0.05)",
+    borderRadius: moderateScale(10),
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    paddingHorizontal: scale(10),
+  },
+  inputFocused: {
+    borderColor: "rgba(249, 180, 24, 0.55)",
+    backgroundColor: "rgba(249, 180, 24, 0.05)",
+  },
+  inputIcon: {
+    marginRight: scale(7),
+  },
+  textInput: {
+    flex: 1,
+    fontSize: responsiveFontSize(13),
+    color: "#f5ede0",
+    paddingVertical: verticalScale(10),
+    backgroundColor: "transparent",
+  },
+  eyeBtn: {
+    padding: scale(5),
+  },
+
+  // ── CTA — pinned absolutely to bottom ────────────────
+  ctaSection: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: vw(6),
+    paddingBottom: verticalScale(24),
+    paddingTop: verticalScale(10),
+    backgroundColor: "#0d0802",
+    borderTopWidth: 1,
+    borderTopColor: "rgba(249, 180, 24, 0.07)",
+  },
+  signUpBtn: {
+    backgroundColor: "#f9b418",
+    borderRadius: moderateScale(14),
+    paddingVertical: verticalScale(14),
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: verticalScale(12),
+    overflow: "hidden",
+    shadowColor: "#f9b418",
+    shadowOffset: { width: 0, height: scale(6) },
+    shadowOpacity: 0.35,
+    shadowRadius: scale(14),
+    elevation: 10,
+  },
+  signUpBtnSheen: {
+    position: "absolute",
+    top: 0, left: 0, right: 0,
+    height: "50%",
+    backgroundColor: "rgba(255,255,255,0.15)",
+  },
+  signUpBtnText: {
+    color: "#1a0a00",
+    fontSize: responsiveFontSize(13),
+    fontWeight: "800",
+    letterSpacing: 3,
+    marginRight: scale(10),
+  },
+  signUpBtnArrow: {
+    width: moderateScale(24),
+    height: moderateScale(24),
+    borderRadius: moderateScale(12),
+    backgroundColor: "rgba(26, 10, 0, 0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  divider: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginBottom: verticalScale(10),
+  },
+  dividerLine: {
+    flex: 1,
+    height: 1,
+    backgroundColor: "rgba(255,255,255,0.1)",
+  },
+  orText: {
+    marginHorizontal: scale(12),
+    color: "rgba(255,255,255,0.25)",
+    fontSize: responsiveFontSize(10),
+    fontWeight: "500",
+  },
+  googleBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "rgba(255,255,255,0.06)",
+    borderRadius: moderateScale(12),
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.1)",
+    paddingVertical: verticalScale(11),
+    marginBottom: verticalScale(12),
+  },
+  googleIconWrapper: {
+    width: moderateScale(22),
+    height: moderateScale(22),
+    borderRadius: moderateScale(11),
+    backgroundColor: "#fff",
+    alignItems: "center",
+    justifyContent: "center",
+    marginRight: scale(10),
   },
   googleIcon: {
-    width: 30,
-    height: 30,
-    marginRight: 15,
+    width: moderateScale(14),
+    height: moderateScale(14),
+    resizeMode: "contain",
+  },
+  googleBtnText: {
+    color: "rgba(255,255,255,0.75)",
+    fontSize: responsiveFontSize(13),
+    fontWeight: "600",
+    letterSpacing: 0.3,
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  footerText: {
+    fontSize: responsiveFontSize(12),
+    color: "rgba(255,255,255,0.3)",
+  },
+  footerLink: {
+    fontSize: responsiveFontSize(12),
+    color: "#f9b418",
+    fontWeight: "700",
   },
 });
