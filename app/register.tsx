@@ -14,7 +14,7 @@ import {
   View,
 } from "react-native";
 
-import { useRegisterAnimations } from "../hooks/useRegisterAnimations";
+import { useRegisterAnimations } from "../hooks/useAuth/useRegisterAnimations";
 import {
   moderateScale,
   responsiveFontSize,
@@ -62,6 +62,20 @@ export default function RegisterScreen() {
   };
 
   const isFocused = (f: Field) => focused === f;
+
+  // Password strength
+  const getStrength = (p: string) => {
+    if (!p) return 0;
+    let score = 0;
+    if (p.length >= 8) score++;
+    if (/[A-Z]/.test(p)) score++;
+    if (/[0-9]/.test(p)) score++;
+    if (/[^A-Za-z0-9]/.test(p)) score++;
+    return score;
+  };
+  const strength = getStrength(password);
+  const strengthLabel = ["", "Weak", "Fair", "Good", "Strong"][strength];
+  const strengthColor = ["", "#e74c3c", "#f39c12", "#3498db", "#2ecc71"][strength];
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
@@ -201,12 +215,44 @@ export default function RegisterScreen() {
                   <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={moderateScale(15)} color="#555" />
                 </TouchableOpacity>
               </View>
+              {password.length > 0 && (
+                <View style={styles.strengthRow}>
+                  <View style={styles.strengthBars}>
+                    {[1, 2, 3, 4].map((i) => (
+                      <View
+                        key={i}
+                        style={[
+                          styles.strengthBar,
+                          { backgroundColor: i <= strength ? strengthColor : "rgba(255,255,255,0.08)" },
+                        ]}
+                      />
+                    ))}
+                  </View>
+                  <Text style={[styles.strengthLabel, { color: strengthColor }]}>
+                    {strengthLabel}
+                  </Text>
+                </View>
+              )}
             </View>
 
             {/* Confirm Password */}
             <View style={[styles.fieldWrapper, { marginBottom: 0 }]}>
-              <Text style={styles.fieldLabel}>CONFIRM PASSWORD</Text>
-              <View style={[styles.inputContainer, isFocused("confirmPassword") && styles.inputFocused]}>
+              <View style={styles.labelRow}>
+                <Text style={styles.fieldLabel}>CONFIRM PASSWORD</Text>
+                {confirmPassword.length > 0 && (
+                  <Ionicons
+                    name={password === confirmPassword ? "checkmark-circle" : "close-circle"}
+                    size={moderateScale(14)}
+                    color={password === confirmPassword ? "#2ecc71" : "#e74c3c"}
+                  />
+                )}
+              </View>
+              <View style={[
+                styles.inputContainer,
+                isFocused("confirmPassword") && styles.inputFocused,
+                confirmPassword.length > 0 && password === confirmPassword && styles.inputMatch,
+                confirmPassword.length > 0 && password !== confirmPassword && styles.inputMismatch,
+              ]}>
                 <Ionicons name="shield-checkmark-outline" size={moderateScale(15)} color={isFocused("confirmPassword") ? "#f9b418" : "#555"} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.textInput, { flex: 1 }]}
@@ -576,5 +622,40 @@ const styles = StyleSheet.create({
     fontSize: responsiveFontSize(12),
     color: "#f9b418",
     fontWeight: "700",
+  },
+  labelRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: verticalScale(4),
+  },
+  inputMatch: {
+    borderColor: "rgba(46, 204, 113, 0.5)",
+    backgroundColor: "rgba(46, 204, 113, 0.04)",
+  },
+  inputMismatch: {
+    borderColor: "rgba(231, 76, 60, 0.4)",
+    backgroundColor: "rgba(231, 76, 60, 0.04)",
+  },
+  strengthRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: verticalScale(6),
+    gap: scale(10),
+  },
+  strengthBars: {
+    flex: 1,
+    flexDirection: "row",
+    gap: scale(4),
+  },
+  strengthBar: {
+    flex: 1,
+    height: verticalScale(3),
+    borderRadius: 2,
+  },
+  strengthLabel: {
+    fontSize: responsiveFontSize(10),
+    fontWeight: "700",
+    letterSpacing: 0.5,
   },
 });

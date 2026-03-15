@@ -13,7 +13,7 @@ import {
   View,
 } from "react-native";
 
-import { useLoginAnimations } from "../hooks/useLoginAnimations";
+import { useLoginAnimations } from "../hooks/useAuth/useLoginAnimations";
 import { moderateScale, responsiveFontSize, scale, verticalScale, vh, vw } from "../lib/responsive";
 
 export default function LoginScreen() {

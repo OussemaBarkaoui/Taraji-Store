@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { Animated, Keyboard, Platform } from "react-native";
-import { vh, vw, verticalScale } from "../lib/responsive";
+import { vh, vw, verticalScale } from "../../lib/responsive";
 
 const LOGO_HEIGHT   = vh(16);
 const HEADING_HEIGHT = vh(13);
