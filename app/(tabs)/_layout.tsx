@@ -44,12 +44,12 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="cart"
+        name="favorites"
         options={{
-          title: "Cart",
+          title: "Favorites",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "cart" : "cart-outline"}
+              name={focused ? "heart" : "heart-outline"}
               size={focused ? 30 : 22}
               color={color}
             />
@@ -67,6 +67,12 @@ export default function TabsLayout() {
               color={color}
             />
           ),
+        }}
+      />
+      <Tabs.Screen
+        name="cart"
+        options={{
+          href: null,
         }}
       />
     </Tabs>

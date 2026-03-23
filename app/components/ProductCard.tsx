@@ -1,7 +1,20 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, StyleSheet, View } from "react-native";
-import { Card, Text } from "react-native-paper";
-import { responsiveFontSize, scale, verticalScale } from "../../lib/responsive";
+import { useRef } from "react";
+import {
+  Animated,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
+import {
+  moderateScale,
+  responsiveFontSize,
+  scale,
+  verticalScale,
+  vw,
+} from "../../lib/responsive";
 
 export type ProductCardProps = {
   title: string;
@@ -19,7 +32,7 @@ export default function ProductCard({
   price,
   currency = "TND",
   imageUri,
-  stockLabel = "En Stock",
+  stockLabel,
   isFavorite = false,
   onPressFavorite,
   onPress,
@@ -27,93 +40,224 @@ export default function ProductCard({
   const formattedPrice =
     typeof price === "number" ? price.toFixed(2) : String(price);
 
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const onPressIn = () =>
+    Animated.spring(scaleAnim, {
+      toValue: 0.965,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 300,
+    }).start();
+
+  const onPressOut = () =>
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      damping: 15,
+      stiffness: 300,
+    }).start();
+
   return (
-    <Card
-      style={styles.card}
+    <Pressable
       onPress={onPress}
-      accessible
+      onPressIn={onPressIn}
+      onPressOut={onPressOut}
       accessibilityRole="button"
       accessibilityLabel={`${title} ${formattedPrice} ${currency}`}
     >
-      <View style={styles.imageContainer}>
-        <Image source={{ uri: imageUri }} style={styles.image} />
-        {stockLabel ? (
-          <View style={styles.stockBadge}>
-            <Text style={styles.stockText}>{stockLabel}</Text>
-          </View>
-        ) : null}
-        <Ionicons
-          name={isFavorite ? "star" : "star-outline"}
-          size={scale(24)}
-          color="#f9b418"
-          style={styles.favorite}
-          onPress={onPressFavorite}
-        />
-      </View>
+      <Animated.View style={[styles.card, { transform: [{ scale: scaleAnim }] }]}>
 
-      <Card.Content>
-        <Text numberOfLines={1} style={styles.title}>
-          {title}
-        </Text>
+        {/* ── Full-bleed image ── */}
+        <View style={styles.imageWrap}>
+          <Image
+            source={{ uri: imageUri }}
+            style={styles.image}
+            resizeMode="cover"
+          />
 
-        <View style={styles.priceRow}>
-          <Text style={styles.price}>{formattedPrice}</Text>
-          <Text style={styles.currency}> {currency}</Text>
+          {/* Soft dark vignette at bottom so text is readable */}
+          <View style={styles.vignette} />
+
+          {/* Heart button — top right */}
+          <Pressable
+            onPress={onPressFavorite}
+            style={styles.heartBtn}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          >
+            <Ionicons
+              name={isFavorite ? "heart" : "heart-outline"}
+              size={scale(16)}
+              color={isFavorite ? "#f9b418" : "rgba(255,255,255,0.85)"}
+            />
+          </Pressable>
+
+          {/* Stock badge — top left, only if provided */}
+          {stockLabel ? (
+            <View style={styles.stockBadge}>
+              <View style={styles.stockDot} />
+              <Text style={styles.stockText}>{stockLabel}</Text>
+            </View>
+          ) : null}
         </View>
-      </Card.Content>
-    </Card>
+
+        {/* ── Info bar ── */}
+        <View style={styles.infoBar}>
+          <View style={styles.textCol}>
+            <Text numberOfLines={1} style={styles.title}>
+              {title}
+            </Text>
+            <View style={styles.priceRow}>
+              <Text style={styles.price}>{formattedPrice}</Text>
+              <Text style={styles.currency}> {currency}</Text>
+            </View>
+          </View>
+
+          {/* Arrow button */}
+          <Pressable style={styles.arrowBtn} onPress={onPress}>
+            <Ionicons
+              name="arrow-forward"
+              size={scale(16)}
+              color="#1a0a00"
+            />
+          </Pressable>
+        </View>
+
+      </Animated.View>
+    </Pressable>
   );
 }
 
+const CARD_W = vw(52);
+
 const styles = StyleSheet.create({
   card: {
-    width: scale(170),
-    borderRadius: scale(16),
-    margin: scale(10),
-    elevation: 3,
+    width: CARD_W,
+    borderRadius: moderateScale(24),
+    backgroundColor: "#fff",
+    margin: scale(8),
+    overflow: "hidden",
+    // Soft elevation
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 20,
+    elevation: 10,
   },
-  imageContainer: {
+
+  // ── Image ─────────────────────────────────────────────
+  imageWrap: {
+    width: "100%",
+    height: verticalScale(210),
+    backgroundColor: "#f0ece6",
     position: "relative",
   },
   image: {
-    height: verticalScale(200),
-    borderTopLeftRadius: scale(16),
-    borderTopRightRadius: scale(16),
+    width: "100%",
+    height: "100%",
   },
+  // Bottom vignette — fades image into the white info bar
+  vignette: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: "35%",
+    backgroundColor: "rgba(0,0,0,0.18)",
+  },
+
+  // Heart
+  heartBtn: {
+    position: "absolute",
+    top: verticalScale(12),
+    right: scale(12),
+    width: moderateScale(34),
+    height: moderateScale(34),
+    borderRadius: moderateScale(17),
+    backgroundColor: "rgba(20,12,4,0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1,
+    borderColor: "rgba(255,255,255,0.2)",
+  },
+
+  // Stock badge
   stockBadge: {
     position: "absolute",
-    bottom: verticalScale(10),
-    left: scale(10),
+    top: verticalScale(12),
+    left: scale(12),
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "rgba(20,12,4,0.5)",
+    borderWidth: 1,
+    borderColor: "rgba(92,184,92,0.55)",
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(3),
+    borderRadius: moderateScale(20),
+    gap: scale(4),
+  },
+  stockDot: {
+    width: scale(5),
+    height: scale(5),
+    borderRadius: scale(3),
     backgroundColor: "#5cb85c",
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(4),
-    borderRadius: scale(10),
   },
   stockText: {
-    color: "#fff",
-    fontSize: responsiveFontSize(12),
+    color: "#5cb85c",
+    fontSize: responsiveFontSize(10),
+    fontWeight: "600",
+    letterSpacing: 0.3,
   },
-  favorite: {
-    position: "absolute",
-    top: verticalScale(10),
-    right: scale(10),
+
+  // ── Info bar ───────────────────────────────────────────
+  infoBar: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(14),
+    backgroundColor: "#fff",
+  },
+  textCol: {
+    flex: 1,
+    marginRight: scale(10),
   },
   title: {
-    fontWeight: "bold",
-    fontSize: responsiveFontSize(16),
-    marginTop: verticalScale(10),
+    fontSize: responsiveFontSize(14),
+    fontWeight: "700",
+    color: "#1a0f04",
+    letterSpacing: 0.1,
+    marginBottom: verticalScale(3),
   },
   priceRow: {
     flexDirection: "row",
-    alignItems: "center",
-    marginTop: verticalScale(5),
+    alignItems: "baseline",
   },
   price: {
     fontSize: responsiveFontSize(20),
-    fontWeight: "bold",
+    fontWeight: "800",
+    color: "#f9b418",
+    letterSpacing: -0.5,
   },
   currency: {
-    fontSize: responsiveFontSize(14),
-    marginLeft: scale(4),
+    fontSize: responsiveFontSize(11),
+    fontWeight: "600",
+    color: "rgba(249,180,24,0.65)",
+    letterSpacing: 0.4,
+  },
+
+  // Arrow button
+  arrowBtn: {
+    width: moderateScale(38),
+    height: moderateScale(38),
+    borderRadius: moderateScale(19),
+    backgroundColor: "#f9b418",
+    alignItems: "center",
+    justifyContent: "center",
+    shadowColor: "#f9b418",
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+    elevation: 6,
   },
 });

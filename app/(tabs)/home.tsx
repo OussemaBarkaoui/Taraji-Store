@@ -19,6 +19,8 @@ import ProductCard from "../components/ProductCard";
 import { products, Product } from "../../lib/data/products";
 import { scale, verticalScale } from "../../lib/responsive";
 
+const CART_ITEMS_COUNT = 4;
+
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BANNER_WIDTH = SCREEN_WIDTH - scale(40);
 
@@ -70,10 +72,6 @@ export default function HomeScreen() {
       ? products
       : products.filter((p) => p.categories.includes(selectedCategory));
 
-  const newArrivals = products.filter((p) =>
-    ["New", "Pre-order", "Limited Edition"].includes(p.stockLabel ?? "")
-  );
-
   const searchFiltered = searchQuery.trim()
     ? filteredProducts.filter((p) =>
         p.title.toLowerCase().includes(searchQuery.toLowerCase())
@@ -89,32 +87,9 @@ export default function HomeScreen() {
     router.push({ pathname: "/product/[id]", params: { id } });
   };
 
-  const renderNewArrivalCard = (product: Product) => (
-    <TouchableOpacity
-      key={product.id}
-      style={styles.arrivalCard}
-      activeOpacity={0.85}
-      onPress={() => navigateToProduct(product.id)}
-    >
-      <Image source={{ uri: product.heroImage }} style={styles.arrivalImage} />
-      <View style={styles.arrivalOverlay}>
-        {product.stockLabel && (
-          <View style={styles.arrivalBadge}>
-            <Text style={styles.arrivalBadgeText}>{product.stockLabel}</Text>
-          </View>
-        )}
-      </View>
-      <View style={styles.arrivalInfo}>
-        <Text style={styles.arrivalTitle} numberOfLines={1}>
-          {product.title}
-        </Text>
-        <Text style={styles.arrivalPrice}>
-          {product.price.toFixed(2)}{" "}
-          <Text style={styles.arrivalCurrency}>{product.currency}</Text>
-        </Text>
-      </View>
-    </TouchableOpacity>
-  );
+  const navigateToCart = () => {
+    router.push("/cart");
+  };
 
   return (
     <View style={styles.screen}>
@@ -126,12 +101,16 @@ export default function HomeScreen() {
           </View>
           <View style={styles.headerActions}>
             <TouchableOpacity style={styles.headerBtn}>
-              <Ionicons
-                name="notifications-outline"
-                size={scale(20)}
-                color="#fff"
-              />
+              <Ionicons name="notifications-outline" size={scale(20)} color="#fff" />
               <View style={styles.notifDot} />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.headerBtn} onPress={navigateToCart}>
+              <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
+              {CART_ITEMS_COUNT > 0 && (
+                <View style={styles.cartBadge}>
+                  <Text style={styles.cartBadgeText}>{CART_ITEMS_COUNT}</Text>
+                </View>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -147,11 +126,7 @@ export default function HomeScreen() {
           />
           {searchQuery.length > 0 && (
             <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons
-                name="close-circle"
-                size={scale(18)}
-                color="#999"
-              />
+              <Ionicons name="close-circle" size={scale(18)} color="#999" />
             </TouchableOpacity>
           )}
           <View style={styles.searchDivider} />
@@ -165,6 +140,7 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scrollContent}
       >
+        {/* Categories */}
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -175,10 +151,7 @@ export default function HomeScreen() {
             return (
               <TouchableOpacity
                 key={cat.label}
-                style={[
-                  styles.categoryChip,
-                  isActive && styles.categoryChipActive,
-                ]}
+                style={[styles.categoryChip, isActive && styles.categoryChipActive]}
                 activeOpacity={0.7}
                 onPress={() => setSelectedCategory(cat.label)}
               >
@@ -187,12 +160,7 @@ export default function HomeScreen() {
                   size={scale(16)}
                   color={isActive ? "#9b1917" : "#777"}
                 />
-                <Text
-                  style={[
-                    styles.categoryLabel,
-                    isActive && styles.categoryLabelActive,
-                  ]}
-                >
+                <Text style={[styles.categoryLabel, isActive && styles.categoryLabelActive]}>
                   {cat.label}
                 </Text>
               </TouchableOpacity>
@@ -200,6 +168,7 @@ export default function HomeScreen() {
           })}
         </ScrollView>
 
+        {/* Banners */}
         <View style={styles.bannerSection}>
           <Animated.ScrollView
             horizontal
@@ -217,51 +186,21 @@ export default function HomeScreen() {
             {BANNERS.map((banner) => (
               <View
                 key={banner.id}
-                style={[
-                  styles.bannerCard,
-                  { backgroundColor: banner.bgColor },
-                ]}
+                style={[styles.bannerCard, { backgroundColor: banner.bgColor }]}
               >
-                <View
-                  style={[
-                    styles.bannerAccentCircle,
-                    { backgroundColor: `${banner.accentColor}20` },
-                  ]}
-                />
-                <View
-                  style={[
-                    styles.bannerAccentCircleSmall,
-                    { backgroundColor: `${banner.accentColor}15` },
-                  ]}
-                />
+                <View style={[styles.bannerAccentCircle, { backgroundColor: `${banner.accentColor}20` }]} />
+                <View style={[styles.bannerAccentCircleSmall, { backgroundColor: `${banner.accentColor}15` }]} />
                 <View style={styles.bannerContent}>
                   <Text style={styles.bannerTitle}>{banner.title}</Text>
                   <Text style={styles.bannerSubtitle}>{banner.subtitle}</Text>
-                  <TouchableOpacity
-                    style={[
-                      styles.bannerCta,
-                      { backgroundColor: banner.accentColor },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        styles.bannerCtaText,
-                        {
-                          color:
-                            banner.accentColor === "#f9b418"
-                              ? "#9b1917"
-                              : "#fff",
-                        },
-                      ]}
-                    >
+                  <TouchableOpacity style={[styles.bannerCta, { backgroundColor: banner.accentColor }]}>
+                    <Text style={[styles.bannerCtaText, { color: banner.accentColor === "#f9b418" ? "#9b1917" : "#fff" }]}>
                       {banner.cta}
                     </Text>
                     <Ionicons
                       name="arrow-forward"
                       size={scale(14)}
-                      color={
-                        banner.accentColor === "#f9b418" ? "#9b1917" : "#fff"
-                      }
+                      color={banner.accentColor === "#f9b418" ? "#9b1917" : "#fff"}
                     />
                   </TouchableOpacity>
                 </View>
@@ -271,69 +210,40 @@ export default function HomeScreen() {
 
           <View style={styles.dotsRow}>
             {BANNERS.map((_, index) => (
-              <View
-                key={index}
-                style={[
-                  styles.dot,
-                  activeBanner === index && styles.dotActive,
-                ]}
-              />
+              <View key={index} style={[styles.dot, activeBanner === index && styles.dotActive]} />
             ))}
           </View>
         </View>
 
-        {newArrivals.length > 0 && (
-          <View style={styles.section}>
-            <View style={styles.sectionHeader}>
-              <View>
-                <Text style={styles.sectionTitle}>New Arrivals</Text>
-                <Text style={styles.sectionSubtitle}>
-                  Fresh drops you don't want to miss
-                </Text>
-              </View>
-              <TouchableOpacity>
-                <Text style={styles.seeAllText}>See All</Text>
-              </TouchableOpacity>
-            </View>
-            <ScrollView
-              horizontal
-              showsHorizontalScrollIndicator={false}
-              contentContainerStyle={styles.arrivalsScroll}
-            >
-              {newArrivals.map(renderNewArrivalCard)}
-            </ScrollView>
-          </View>
-        )}
-
+        {/* ── Products section — ProductCard horizontal scroll (replaces newArrivals) ── */}
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
             <View>
               <Text style={styles.sectionTitle}>
-                {selectedCategory === "All"
-                  ? "Popular Products"
-                  : selectedCategory}
+                {selectedCategory === "All" ? "Popular Products" : selectedCategory}
               </Text>
               <Text style={styles.sectionSubtitle}>
-                {searchFiltered.length} product
-                {searchFiltered.length !== 1 ? "s" : ""} available
+                {searchFiltered.length} product{searchFiltered.length !== 1 ? "s" : ""} available
               </Text>
             </View>
+            <TouchableOpacity>
+              <Text style={styles.seeAllText}>See All</Text>
+            </TouchableOpacity>
           </View>
 
           {searchFiltered.length === 0 ? (
             <View style={styles.emptyState}>
-              <Ionicons
-                name="search-outline"
-                size={scale(48)}
-                color="#ddd"
-              />
+              <Ionicons name="search-outline" size={scale(48)} color="#ddd" />
               <Text style={styles.emptyTitle}>No products found</Text>
-              <Text style={styles.emptySubtitle}>
-                Try a different search or category
-              </Text>
+              <Text style={styles.emptySubtitle}>Try a different search or category</Text>
             </View>
           ) : (
-            <View style={styles.productGrid}>
+            // ── Horizontal scroll of ProductCards (was the bottom grid) ──
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.productsScroll}
+            >
               {searchFiltered.map((item) => (
                 <ProductCard
                   key={item.id}
@@ -345,7 +255,7 @@ export default function HomeScreen() {
                   onPress={() => navigateToProduct(item.id)}
                 />
               ))}
-            </View>
+            </ScrollView>
           )}
         </View>
 
@@ -408,6 +318,24 @@ const styles = StyleSheet.create({
     backgroundColor: "#C8102E",
     borderWidth: 1.5,
     borderColor: "#111",
+  },
+  cartBadge: {
+    position: "absolute",
+    top: scale(6),
+    right: scale(6),
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: "#f9b418",
+    borderWidth: 1.5,
+    borderColor: "#111",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cartBadgeText: {
+    fontSize: scale(10),
+    fontWeight: "700",
+    color: "#9b1917",
   },
   searchBar: {
     flexDirection: "row",
@@ -567,65 +495,10 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     color: "#f9b418",
   },
-  arrivalsScroll: {
-    paddingHorizontal: scale(20),
-    gap: scale(12),
-  },
-  arrivalCard: {
-    width: scale(150),
-    borderRadius: scale(16),
-    backgroundColor: "#fff",
-    overflow: "hidden",
-    elevation: 3,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-  },
-  arrivalImage: {
-    width: "100%",
-    height: verticalScale(170),
-  },
-  arrivalOverlay: {
-    position: "absolute",
-    top: scale(8),
-    left: scale(8),
-  },
-  arrivalBadge: {
-    backgroundColor: "#C8102E",
-    paddingHorizontal: scale(8),
-    paddingVertical: verticalScale(3),
-    borderRadius: scale(6),
-  },
-  arrivalBadgeText: {
-    fontSize: scale(10),
-    fontWeight: "700",
-    color: "#fff",
-    letterSpacing: 0.3,
-  },
-  arrivalInfo: {
-    padding: scale(10),
-  },
-  arrivalTitle: {
-    fontSize: scale(12),
-    fontWeight: "600",
-    color: "#1a1a1a",
-    marginBottom: verticalScale(4),
-  },
-  arrivalPrice: {
-    fontSize: scale(14),
-    fontWeight: "800",
-    color: "#C8102E",
-  },
-  arrivalCurrency: {
-    fontSize: scale(10),
-    fontWeight: "600",
-  },
-  productGrid: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "center",
-    paddingHorizontal: scale(10),
+  // Horizontal scroll for ProductCards
+  productsScroll: {
+    paddingHorizontal: scale(12),
+    paddingBottom: verticalScale(8),
   },
   emptyState: {
     alignItems: "center",
@@ -643,6 +516,6 @@ const styles = StyleSheet.create({
     marginTop: verticalScale(4),
   },
   bottomSpacer: {
-    height: verticalScale(20),
+    height: verticalScale(100),
   },
 });
