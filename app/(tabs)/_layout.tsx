@@ -31,12 +31,12 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="wallet"
+        name="order"
         options={{
-          title: "Wallet",
+          title: "Order",
           tabBarIcon: ({ color, focused }) => (
             <Ionicons
-              name={focused ? "wallet" : "wallet-outline"}
+              name={focused ? "receipt" : "receipt-outline"}
               size={focused ? 30 : 22}
               color={color}
             />
