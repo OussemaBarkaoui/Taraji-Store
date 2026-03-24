@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   ScrollView,
@@ -8,6 +9,8 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
+
+const CART_ITEMS_COUNT = 4;
 
 type Transaction = {
   id: string;
@@ -84,8 +87,13 @@ const QUICK_ACTIONS = [
 ];
 
 export default function WalletScreen() {
+  const router = useRouter();
   const [balance] = useState(923.7);
   const [loyaltyPoints] = useState(2450);
+
+  const navigateToCart = () => {
+    router.push("/cart");
+  };
 
   return (
     <ScrollView
@@ -95,14 +103,28 @@ export default function WalletScreen() {
     >
       <View style={styles.header}>
         <Text style={styles.headerTitle}>Wallet</Text>
-        <TouchableOpacity style={styles.bellBtn}>
-          <Ionicons
-            name="notifications-outline"
-            size={scale(22)}
-            color="#fff"
-          />
-          <View style={styles.bellDot} />
-        </TouchableOpacity>
+        <View style={styles.headerActions}>
+          <TouchableOpacity style={styles.bellBtn}>
+            <Ionicons
+              name="notifications-outline"
+              size={scale(22)}
+              color="#fff"
+            />
+            <View style={styles.bellDot} />
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.bellBtn} onPress={navigateToCart}>
+            <Ionicons
+              name="cart-outline"
+              size={scale(22)}
+              color="#fff"
+            />
+            {CART_ITEMS_COUNT > 0 && (
+              <View style={styles.cartDot}>
+                <Text style={styles.cartDotText}>{CART_ITEMS_COUNT}</Text>
+              </View>
+            )}
+          </TouchableOpacity>
+        </View>
       </View>
 
       <View style={styles.balanceCard}>
@@ -263,6 +285,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#fff",
   },
+  headerActions: {
+    flexDirection: "row",
+    gap: scale(12),
+  },
   bellBtn: {
     width: scale(38),
     height: scale(38),
@@ -282,6 +308,24 @@ const styles = StyleSheet.create({
     backgroundColor: "#C8102E",
     borderWidth: 1.5,
     borderColor: "#111",
+  },
+  cartDot: {
+    position: "absolute",
+    top: scale(6),
+    right: scale(6),
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: "#f9b418",
+    borderWidth: 1.5,
+    borderColor: "#111",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cartDotText: {
+    fontSize: scale(10),
+    fontWeight: "700",
+    color: "#9b1917",
   },
   balanceCard: {
     marginHorizontal: scale(20),
