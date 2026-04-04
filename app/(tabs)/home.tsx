@@ -397,7 +397,7 @@ export default function HomeScreen() {
           <View style={styles.storeHintLeft}>
             <Ionicons name="location" size={scale(13)} color={GOLD} />
             <Text style={styles.storeHintText}>
-              6 big stores across Tunisia
+              6 big stores across Tunis
             </Text>
           </View>
           <View style={styles.storeHintRight}>

@@ -12,7 +12,7 @@ import {
 import { scale, verticalScale } from "../../lib/responsive";
 import { products } from "../../lib/data/products";
 
-const CART_ITEMS_COUNT = 4;
+const CART_ITEMS_COUNT = 2;
 
 type FavoriteItem = {
   productId: string;
@@ -20,8 +20,7 @@ type FavoriteItem = {
 
 const INITIAL_FAVORITES: FavoriteItem[] = [
   { productId: "1" },
-  { productId: "3" },
-  { productId: "8" },
+  { productId: "2" },
 ];
 
 export default function FavoritesScreen() {
