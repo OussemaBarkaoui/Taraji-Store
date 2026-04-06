@@ -26,6 +26,10 @@ const DISMISS_THRESHOLD = 80;
 const OVERSCROLL_DISMISS = 55;
 const HERO_HEIGHT = verticalScale(340);
 
+const GOLD = '#f9b418';
+const DARK_RED = '#9b1917';
+const RED = '#C8102E';
+
 const COLOR_OPTIONS = [
   { label: 'Red',   hex: '#C8102E' },
   { label: 'Black', hex: '#111111' },
@@ -158,6 +162,13 @@ export default function ProductDetailScreen() {
     });
     dismiss();
   }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss]);
+
+  /*const handleCustomize = useCallback(() => {
+    router.push({
+      pathname: '/customize',
+      params: { productId: id },
+    });
+  }, [router, id]);*/
 
   return (
     <View style={styles.root}>
@@ -379,19 +390,31 @@ export default function ProductDetailScreen() {
                 </>
               )}
 
-              {/* ── ADD TO CART ── */}
-              <TouchableOpacity
-                style={styles.addButton}
-                activeOpacity={0.85}
-                onPress={handleAddToCart}
-              >
-                <Text style={styles.addButtonText}>
-                  Add {quantity > 1 ? `${quantity} ` : ''}to Cart
-                  {quantity > 1
-                    ? ` · ${(product.price * quantity).toFixed(2)} ${product.currency}`
-                    : ''}
-                </Text>
-              </TouchableOpacity>
+              {/* ── ACTION BUTTONS ROW ── */}
+              <View style={styles.actionRow}>
+                {/* Customize button */}
+                <TouchableOpacity
+                  style={styles.customizeButton}
+                  activeOpacity={0.85}
+                >
+                  <Ionicons name="brush-outline" size={scale(18)} color={GOLD} />
+                  <Text style={styles.customizeButtonText}>Customize</Text>
+                </TouchableOpacity>
+
+                {/* Add to Cart */}
+                <TouchableOpacity
+                  style={styles.addButton}
+                  activeOpacity={0.85}
+                  onPress={handleAddToCart}
+                >
+                  <Text style={styles.addButtonText}>
+                    Add {quantity > 1 ? `${quantity} ` : ''}to Cart
+                    {quantity > 1
+                      ? ` · ${(product.price * quantity).toFixed(2)} ${product.currency}`
+                      : ''}
+                  </Text>
+                </TouchableOpacity>
+              </View>
             </View>
           </ScrollView>
         )}
@@ -437,7 +460,7 @@ const styles = StyleSheet.create({
   backLink: {
     marginTop: verticalScale(8),
     fontSize: scale(14),
-    color: '#C8102E',
+    color: RED,
   },
   content: {
     paddingBottom: verticalScale(48),
@@ -506,7 +529,7 @@ const styles = StyleSheet.create({
   },
   dotActive: {
     width: scale(20),
-    backgroundColor: '#f9b418',
+    backgroundColor: GOLD,
   },
   dotInactive: {
     width: scale(6),
@@ -531,8 +554,8 @@ const styles = StyleSheet.create({
   },
   thumbFrameActive: {
     borderWidth: 2.5,
-    borderColor: '#f9b418',
-    shadowColor: '#C8102E',
+    borderColor: GOLD,
+    shadowColor: RED,
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -554,7 +577,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: scale(5),
     right: scale(5),
-    backgroundColor: '#f9b418',
+    backgroundColor: GOLD,
     borderRadius: scale(9),
     width: scale(18),
     height: scale(18),
@@ -562,7 +585,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   thumbTickIcon: {
-    color: '#C8102E',
+    color: RED,
     fontSize: scale(10),
     fontWeight: '900',
   },
@@ -615,12 +638,12 @@ const styles = StyleSheet.create({
   price: {
     fontSize: scale(26),
     fontWeight: '900',
-    color: '#f9b418',
+    color: GOLD,
   },
   currency: {
     fontSize: scale(14),
     fontWeight: '600',
-    color: '#f9b418',
+    color: GOLD,
   },
 
   // ── QUANTITY SELECTOR ──
@@ -646,7 +669,7 @@ const styles = StyleSheet.create({
   qtyBtnText: {
     fontSize: scale(20),
     fontWeight: '700',
-    color: '#f9b418',
+    color: GOLD,
     lineHeight: scale(22),
   },
   qtyDisplay: {
@@ -692,7 +715,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#fafafa',
   },
   sizeChipActive: {
-    borderColor: '#f9b418',
+    borderColor: GOLD,
     backgroundColor: '#fff8e1',
   },
   sizeText: {
@@ -701,7 +724,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   sizeTextActive: {
-    color: '#C8102E',
+    color: RED,
     fontWeight: '800',
   },
 
@@ -728,9 +751,7 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 3,
   },
-  colorSwatchActive: {
-    // Removed border styling for cleaner look
-  },
+  colorSwatchActive: {},
   colorSwatchWhite: {
     borderWidth: 1.5,
     borderColor: '#ddd',
@@ -742,21 +763,44 @@ const styles = StyleSheet.create({
     color: '#666',
   },
 
-  // ── ADD TO CART ──
-  addButton: {
+  // ── ACTION ROW ──
+  actionRow: {
+    flexDirection: 'row',
+    gap: scale(12),
     marginTop: verticalScale(28),
-    backgroundColor: '#f9b418',
+  },
+  customizeButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: scale(6),
+    borderRadius: scale(16),
+    paddingVertical: verticalScale(17),
+    paddingHorizontal: scale(20),
+    borderWidth: 2,
+    borderColor: GOLD,
+    backgroundColor: '#111',
+  },
+  customizeButtonText: {
+    color: GOLD,
+    fontSize: scale(14),
+    fontWeight: '800',
+    letterSpacing: 0.4,
+  },
+  addButton: {
+    flex: 1,
+    backgroundColor: GOLD,
     borderRadius: scale(16),
     paddingVertical: verticalScale(17),
     alignItems: 'center',
-    shadowColor: '#C8102E',
+    shadowColor: RED,
     shadowOffset: { width: 0, height: 5 },
     shadowOpacity: 0.35,
     shadowRadius: 10,
     elevation: 5,
   },
   addButtonText: {
-    color: '#C8102E',
+    color: RED,
     fontSize: scale(16),
     fontWeight: '800',
     letterSpacing: 0.6,
