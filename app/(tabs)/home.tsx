@@ -19,9 +19,9 @@ import ProductCard from "../components/ProductCard";
 import { StoresModal } from "../components/storesModal";
 import { products } from "../../lib/data/products";
 import { scale, verticalScale } from "../../lib/responsive";
+import { useCart } from "../../lib/context/CartContext";
 
 // ── Constants ──────────────────────────────────────────────────────────────
-const CART_ITEMS_COUNT = 4;
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 const BANNER_WIDTH = SCREEN_WIDTH - scale(40);
 const PROMO_CARD_WIDTH = SCREEN_WIDTH * 0.62;
@@ -306,7 +306,9 @@ const bsS = StyleSheet.create({
  */
 export default function HomeScreen() {
   const router = useRouter();
+  const { cartItems } = useCart();
   const [searchQuery, setSearchQuery] = useState("");
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeBanner, setActiveBanner] = useState(0);
   const [storesVisible, setStoresVisible] = useState(false);
@@ -359,9 +361,9 @@ export default function HomeScreen() {
               onPress={() => router.push("/cart")}
             >
               <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
-              {CART_ITEMS_COUNT > 0 && (
+              {cartItemCount > 0 && (
                 <View style={styles.cartBadge}>
-                  <Text style={styles.cartBadgeText}>{CART_ITEMS_COUNT}</Text>
+                  <Text style={styles.cartBadgeText}>{cartItemCount}</Text>
                 </View>
               )}
             </TouchableOpacity>
