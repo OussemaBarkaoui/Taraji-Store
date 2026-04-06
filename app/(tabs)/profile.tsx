@@ -11,6 +11,10 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
+<<<<<<< Updated upstream
+=======
+import { useCart } from "../../lib/context/CartContext";
+>>>>>>> Stashed changes
 
 type MenuItem = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -37,6 +41,8 @@ const STATS = [
 export default function ProfileScreen() {
   const router = useRouter();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const { cartItems } = useCart();
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const initials = `${USER.firstName[0]}${USER.lastName[0]}`;
 
@@ -126,9 +132,25 @@ export default function ProfileScreen() {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.headerTitle}>Profile</Text>
+<<<<<<< Updated upstream
           <TouchableOpacity style={styles.settingsBtn}>
             <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
           </TouchableOpacity>
+=======
+          <View style={styles.headerActions}>
+            <TouchableOpacity style={styles.settingsBtn}>
+              <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.settingsBtn} onPress={navigateToCart}>
+              <Ionicons name="cart-outline" size={scale(22)} color="#fff" />
+              {cartItemCount > 0 && (
+                <View style={styles.cartDot}>
+                  <Text style={styles.cartDotText}>{cartItemCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
+>>>>>>> Stashed changes
         </View>
 
         <View style={styles.avatarSection}>
