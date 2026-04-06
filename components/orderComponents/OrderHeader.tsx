@@ -2,10 +2,13 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
-import { CART_ITEMS_COUNT, COLORS } from "../../lib/data/OrderConstants";
+import { COLORS } from "../../lib/data/OrderConstants";
+import { useCart } from "../../lib/context/CartContext";
 
 export function OrderHeader() {
   const router = useRouter();
+  const { cartItems } = useCart();
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
     <View style={styles.header}>
@@ -21,9 +24,9 @@ export function OrderHeader() {
           </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/cart")}>
             <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
-            {CART_ITEMS_COUNT > 0 && (
+            {cartItemCount > 0 && (
               <View style={styles.cartBadge}>
-                <Text style={styles.cartBadgeText}>{CART_ITEMS_COUNT}</Text>
+                <Text style={styles.cartBadgeText}>{cartItemCount}</Text>
               </View>
             )}
           </TouchableOpacity>
@@ -65,7 +68,7 @@ const styles = StyleSheet.create({
     width: scale(8),
     height: scale(8),
     borderRadius: scale(4),
-    backgroundColor: COLORS.RED,
+    backgroundColor: COLORS.GOLD,
     borderWidth: 1.5,
     borderColor: COLORS.HEADER,
   },
