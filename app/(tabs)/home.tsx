@@ -333,10 +333,17 @@ export default function HomeScreen() {
       {/* ── Header ── */}
       <View style={styles.header}>
         <View style={styles.headerTop}>
-          <View>
-            <Text style={styles.greeting}>Welcome back,</Text>
-            <Text style={styles.userName}>Oussema</Text>
+          {/* Logo + greeting side by side */}
+          <View style={styles.logoSection}>
+            <Image
+              source={require("../../assets/headerLogo.png")}
+              style={styles.logo}
+              resizeMode="contain"
+            />
+            <Text style={styles.greeting}>Welcome back, Oussema</Text>
           </View>
+
+          {/* Action buttons pushed to the right */}
           <View style={styles.headerActions}>
             <TouchableOpacity
               style={styles.headerBtn}
@@ -599,21 +606,29 @@ const styles = StyleSheet.create({
   },
   headerTop: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
     marginBottom: verticalScale(14),
+    gap: scale(8),
+  },
+
+  // Logo + text grouped horizontally
+  logoSection: {
+    flexDirection: "column",
+    alignItems: "flex-start",
+    flex: 1,
+  },
+  logo: {
+    width: scale(150),
+    height: scale(50),
+    borderRadius: scale(10),
   },
   greeting: {
-    fontSize: scale(13),
-    color: "rgba(255,255,255,0.55)",
+    fontSize: scale(11),
+    color: "rgba(255,255,255,0.45)",
     fontWeight: "500",
   },
-  userName: {
-    fontSize: scale(20),
-    fontWeight: "700",
-    color: "#fff",
-    marginTop: verticalScale(2),
-  },
+
+  // Action buttons
   headerActions: { flexDirection: "row", gap: scale(10) },
   headerBtn: {
     width: scale(38),
@@ -671,27 +686,6 @@ const styles = StyleSheet.create({
     height: scale(20),
     backgroundColor: "rgba(255,255,255,0.15)",
   },
-
-  // Store Hint
-  storeHint: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    backgroundColor: "rgba(249,180,24,0.12)",
-    borderRadius: scale(10),
-    paddingHorizontal: scale(12),
-    paddingVertical: verticalScale(7),
-    borderWidth: 1,
-    borderColor: "rgba(249,180,24,0.25)",
-  },
-  storeHintLeft: { flexDirection: "row", alignItems: "center", gap: scale(6) },
-  storeHintText: {
-    fontSize: scale(12),
-    fontWeight: "600",
-    color: "rgba(255,255,255,0.8)",
-  },
-  storeHintRight: { flexDirection: "row", alignItems: "center", gap: scale(3) },
-  storeHintCta: { fontSize: scale(12), fontWeight: "800", color: GOLD },
 
   // Categories
   categoriesRow: {
