@@ -1,73 +1,90 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Animated, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import {
+  Animated,
+  Dimensions,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { BlurView } from "expo-blur";
+import * as Haptics from "expo-haptics";
 
-const GOLD    = "#f9b418";
+const { width } = Dimensions.get("window");
+
+const GOLD = "#f9b418";
 const DARK_RED = "#9b1917";
-const BG      = "#0D0F14";
 
 const TABS = [
-  { name: "home",      title: "Home",      icon: "home",    iconOut: "home-outline"    },
-  { name: "order",     title: "Orders",    icon: "receipt", iconOut: "receipt-outline" },
-  { name: "favorites", title: "Favorites", icon: "heart",   iconOut: "heart-outline"   },
-  { name: "profile",   title: "Profile",   icon: "person",  iconOut: "person-outline"  },
+  { name: "home", title: "Home", icon: "home", iconOut: "home-outline" },
+  { name: "order", title: "Orders", icon: "receipt", iconOut: "receipt-outline" },
+  { name: "favorites", title: "Favorites", icon: "heart", iconOut: "heart-outline" },
+  { name: "profile", title: "Profile", icon: "person", iconOut: "person-outline" },
 ];
 
-// ── Single tab button ───────────────────────────────────────────────────
-function TabButton({
-  tab,
-  isFocused,
-  onPress,
-}: {
-  tab: (typeof TABS)[number];
-  isFocused: boolean;
-  onPress: () => void;
-}) {
-  const scale   = useRef(new Animated.Value(1)).current;
-  const glowOp  = useRef(new Animated.Value(0)).current;
-  const labelOp = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
-  const pillW   = useRef(new Animated.Value(isFocused ? 1 : 0)).current;
+// ── Tab Button ─────────────────────────────
+function TabButton({ tab, isFocused, onPress }: any) {
+  const scale = useRef(new Animated.Value(1)).current;
+  const labelOp = useRef(new Animated.Value(isFocused ? 1 : 0.7)).current;
 
   useEffect(() => {
     Animated.parallel([
-      Animated.spring(scale,   { toValue: isFocused ? 1.18 : 1,   tension: 70, friction: 10, useNativeDriver: true  }),
-      Animated.timing(glowOp,  { toValue: isFocused ? 1 : 0,      duration: 220,              useNativeDriver: true  }),
-      Animated.timing(labelOp, { toValue: isFocused ? 1 : 0,      duration: 180,              useNativeDriver: true  }),
-      Animated.spring(pillW,   { toValue: isFocused ? 1 : 0,      tension: 60, friction: 12, useNativeDriver: false }),
+      Animated.spring(scale, {
+        toValue: isFocused ? 1.15 : 1,
+        friction: 7,
+        useNativeDriver: true,
+      }),
+      Animated.timing(labelOp, {
+        toValue: isFocused ? 1 : 0.6,
+        duration: 200,
+        useNativeDriver: true,
+      }),
     ]).start();
   }, [isFocused]);
 
-  const pillWidth = pillW.interpolate({ inputRange: [0, 1], outputRange: [0, 80] });
-
   const handlePress = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+
     Animated.sequence([
-      Animated.timing(scale, { toValue: 0.85, duration: 80, useNativeDriver: true }),
-      Animated.spring(scale,  { toValue: isFocused ? 1.18 : 1, tension: 80, friction: 8, useNativeDriver: true }),
+      Animated.timing(scale, {
+        toValue: 0.9,
+        duration: 80,
+        useNativeDriver: true,
+      }),
+      Animated.spring(scale, {
+        toValue: isFocused ? 1.15 : 1,
+        friction: 7,
+        useNativeDriver: true,
+      }),
     ]).start();
+
     onPress();
   };
 
   return (
-    <TouchableOpacity onPress={handlePress} activeOpacity={1} style={btnS.wrap}>
-      {/* Active pill background */}
-      <Animated.View style={[btnS.pill, { width: pillWidth, opacity: pillW }]} />
-
-      {/* Glow halo */}
-      <Animated.View style={[btnS.glow, { opacity: glowOp }]} />
-
+    <TouchableOpacity onPress={handlePress} style={btnS.wrap}>
       <Animated.View style={{ transform: [{ scale }], alignItems: "center" }}>
         <Ionicons
           name={(isFocused ? tab.icon : tab.iconOut) as any}
           size={22}
-          color={isFocused ? DARK_RED : "rgba(255,255,255,0.45)"}
+          color={isFocused ? GOLD : "rgba(255,255,255,0.4)"}
         />
-      </Animated.View>
 
-      <Animated.Text style={[btnS.label, { opacity: labelOp, color: DARK_RED }]}>
-        {tab.title}
-      </Animated.Text>
+        <Animated.Text
+          style={[
+            btnS.label,
+            {
+              opacity: labelOp,
+              color: isFocused ? GOLD : "rgba(255,255,255,0.5)",
+            },
+          ]}
+        >
+          {tab.title}
+        </Animated.Text>
+      </Animated.View>
     </TouchableOpacity>
   );
 }
@@ -77,105 +94,92 @@ const btnS = StyleSheet.create({
     flex: 1,
     alignItems: "center",
     justifyContent: "center",
-    height: "100%",
-    gap: 3,
-  },
-  pill: {
-    position: "absolute",
-    height: 46,
-    backgroundColor: GOLD,
-    borderRadius: 23,
-  },
-  glow: {
-    position: "absolute",
-    width: 55,
-    height: 55,
-    borderRadius: 28,
-    backgroundColor: GOLD,
-    opacity: 0,
-    // soft shadow-like halo via transform scale
   },
   label: {
-    fontSize: 9,
-    fontWeight: "800",
-    letterSpacing: 0.5,
-    textTransform: "uppercase",
+    fontSize: 10,
+    marginTop: 4,
+    fontWeight: "600",
   },
 });
 
-// ── Custom Tab Bar ──────────────────────────────────────────────────────
-function CustomTabBar({ state, descriptors, navigation }: any) {
+// ── Custom Tab Bar ─────────────────────────
+function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[barS.outer, { paddingBottom: insets.bottom + 6 }]}>
-      {/* Top gold accent line */}
-      <View style={barS.topLine} />
+    <View style={[barS.container, { paddingBottom: insets.bottom + 10 }]}>
+      <BlurView intensity={40} tint="dark" style={barS.blur}>
+        <View style={barS.inner}>
+          {state.routes.map((route: any, index: number) => {
+            const tab = TABS.find((t) => t.name === route.name);
+            if (!tab) return null;
 
-      <View style={barS.inner}>
-        {state.routes.map((route: any, index: number) => {
-          const tab = TABS.find((t) => t.name === route.name);
-          if (!tab) return null; // hidden tabs like cart
+            const isFocused = state.index === index;
 
-          const isFocused = state.index === index;
+            const onPress = () => {
+              const event = navigation.emit({
+                type: "tabPress",
+                target: route.key,
+                canPreventDefault: true,
+              });
 
-          const onPress = () => {
-            const event = navigation.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-            if (!isFocused && !event.defaultPrevented) {
-              navigation.navigate(route.name);
-            }
-          };
+              if (!isFocused && !event.defaultPrevented) {
+                navigation.navigate(route.name);
+              }
+            };
 
-          return (
-            <TabButton
-              key={route.key}
-              tab={tab}
-              isFocused={isFocused}
-              onPress={onPress}
-            />
-          );
-        })}
-      </View>
+            return (
+              <TabButton
+                key={route.key}
+                tab={tab}
+                isFocused={isFocused}
+                onPress={onPress}
+              />
+            );
+          })}
+        </View>
+      </BlurView>
     </View>
   );
 }
 
 const barS = StyleSheet.create({
-  outer: {
-    backgroundColor: BG,
-    borderTopWidth: 0,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: -4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 12,
-    elevation: 20,
+  container: {
+    position: "absolute",
+    left: 16,
+    right: 16,
+    bottom: 10,
   },
-  topLine: {
-    height: 1,
-    marginHorizontal: 24,
-    backgroundColor: "rgba(249,180,24,0.25)",
-    marginBottom: 4,
+  blur: {
+    borderRadius: 30,
+    overflow: "hidden",
+    backgroundColor: "rgba(13,15,20,0.6)",
+    height: 65,
+
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.5,
+    shadowRadius: 20,
+    elevation: 25,
   },
   inner: {
     flexDirection: "row",
-    height: 56,
-    paddingHorizontal: 8,
-    alignItems: "center",
+    flex: 1,
   },
 });
 
-// ── Layout ──────────────────────────────────────────────────────────────
+// ── Layout ────────────────────────────────
 export default function TabsLayout() {
   return (
     <Tabs
-      screenOptions={{ headerShown: false, animation: "fade" }}
+      screenOptions={{ headerShown: false }}
       tabBar={(props) => <CustomTabBar {...props} />}
     >
-      <Tabs.Screen name="home"      options={{ title: "Home"      }} />
-      <Tabs.Screen name="order"     options={{ title: "Orders"    }} />
-      <Tabs.Screen name="favorites" options={{ title: "Favorites" }} />
-      <Tabs.Screen name="profile"   options={{ title: "Profile"   }} />
-      <Tabs.Screen name="cart"      options={{ href: null         }} />
+      <Tabs.Screen name="home" />
+      <Tabs.Screen name="order" />
+      <Tabs.Screen name="favorites" />
+      <Tabs.Screen name="profile" />
+      <Tabs.Screen name="cart" options={{ href: null }} />
     </Tabs>
   );
 }
