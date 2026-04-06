@@ -11,10 +11,7 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
-<<<<<<< Updated upstream
-=======
 import { useCart } from "../../lib/context/CartContext";
->>>>>>> Stashed changes
 
 type MenuItem = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -136,11 +133,6 @@ export default function ProfileScreen() {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.headerTitle}>Profile</Text>
-<<<<<<< Updated upstream
-          <TouchableOpacity style={styles.settingsBtn}>
-            <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
-          </TouchableOpacity>
-=======
           <View style={styles.headerActions}>
             <TouchableOpacity style={styles.settingsBtn}>
               <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
@@ -154,7 +146,6 @@ export default function ProfileScreen() {
               )}
             </TouchableOpacity>
           </View>
->>>>>>> Stashed changes
         </View>
 
         <View style={styles.avatarSection}>
