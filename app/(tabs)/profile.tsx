@@ -46,6 +46,10 @@ export default function ProfileScreen() {
 
   const initials = `${USER.firstName[0]}${USER.lastName[0]}`;
 
+  const navigateToCart = () => {
+    router.push("/cart");
+  };
+
   const handleLogout = () => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
       { text: "Cancel", style: "cancel" },
@@ -264,6 +268,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#fff",
   },
+  headerActions: {
+    flexDirection: "row",
+    gap: scale(12),
+  },
   settingsBtn: {
     width: scale(38),
     height: scale(38),
@@ -271,6 +279,25 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.12)",
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+  },
+  cartDot: {
+    position: "absolute",
+    top: scale(6),
+    right: scale(6),
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: "#f9b418",
+    borderWidth: 1.5,
+    borderColor: "#111",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cartDotText: {
+    fontSize: scale(10),
+    fontWeight: "700",
+    color: "#9b1917",
   },
   avatarSection: {
     position: "relative",
