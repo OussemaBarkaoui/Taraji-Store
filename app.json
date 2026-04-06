@@ -6,11 +6,10 @@
     "orientation": "portrait",
     "icon": "./assets/tarajiLogo.png",
     "userInterfaceStyle": "light",
-    "newArchEnabled": true,
     "splash": {
       "image": "./assets/tarajiLogo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#00000000"
     },
     "ios": {
       "supportsTablet": true
@@ -20,7 +19,6 @@
         "foregroundImage": "./assets/tarajiLogo.png",
         "backgroundColor": "#ffffff"
       },
-      "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
@@ -36,7 +34,7 @@
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"
         }
-      ],
+      ]
     ],
     "scheme": "tarajimobile"
   }

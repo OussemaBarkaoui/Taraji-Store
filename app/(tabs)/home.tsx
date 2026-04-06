@@ -387,24 +387,6 @@ export default function HomeScreen() {
             <Ionicons name="options-outline" size={scale(20)} color={GOLD} />
           </TouchableOpacity>
         </View>
-
-        {/* Store locator hint strip */}
-        <TouchableOpacity
-          style={styles.storeHint}
-          onPress={() => setStoresVisible(true)}
-          activeOpacity={0.8}
-        >
-          <View style={styles.storeHintLeft}>
-            <Ionicons name="location" size={scale(13)} color={GOLD} />
-            <Text style={styles.storeHintText}>
-              6 big stores across Tunis
-            </Text>
-          </View>
-          <View style={styles.storeHintRight}>
-            <Text style={styles.storeHintCta}>Find nearest</Text>
-            <Ionicons name="chevron-forward" size={scale(12)} color={GOLD} />
-          </View>
-        </TouchableOpacity>
       </View>
 
       {/* ── Body ── */}
