@@ -11,6 +11,7 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
+import { useCart } from "../../lib/context/CartContext";
 
 type MenuItem = {
   icon: keyof typeof Ionicons.glyphMap;
@@ -37,8 +38,14 @@ const STATS = [
 export default function ProfileScreen() {
   const router = useRouter();
   const [notificationsEnabled, setNotificationsEnabled] = useState(true);
+  const { cartItems } = useCart();
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const initials = `${USER.firstName[0]}${USER.lastName[0]}`;
+
+  const navigateToCart = () => {
+    router.push("/cart");
+  };
 
   const handleLogout = () => {
     Alert.alert("Log Out", "Are you sure you want to log out?", [
@@ -126,9 +133,19 @@ export default function ProfileScreen() {
       <View style={styles.header}>
         <View style={styles.headerTop}>
           <Text style={styles.headerTitle}>Profile</Text>
-          <TouchableOpacity style={styles.settingsBtn}>
-            <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity style={styles.settingsBtn}>
+              <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
+            </TouchableOpacity>
+            <TouchableOpacity style={styles.settingsBtn} onPress={navigateToCart}>
+              <Ionicons name="cart-outline" size={scale(22)} color="#fff" />
+              {cartItemCount > 0 && (
+                <View style={styles.cartDot}>
+                  <Text style={styles.cartDotText}>{cartItemCount}</Text>
+                </View>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View style={styles.avatarSection}>
@@ -242,6 +259,10 @@ const styles = StyleSheet.create({
     fontWeight: "700",
     color: "#fff",
   },
+  headerActions: {
+    flexDirection: "row",
+    gap: scale(12),
+  },
   settingsBtn: {
     width: scale(38),
     height: scale(38),
@@ -249,6 +270,25 @@ const styles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.12)",
     alignItems: "center",
     justifyContent: "center",
+    position: "relative",
+  },
+  cartDot: {
+    position: "absolute",
+    top: scale(6),
+    right: scale(6),
+    width: scale(18),
+    height: scale(18),
+    borderRadius: scale(9),
+    backgroundColor: "#f9b418",
+    borderWidth: 1.5,
+    borderColor: "#111",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  cartDotText: {
+    fontSize: scale(10),
+    fontWeight: "700",
+    color: "#9b1917",
   },
   avatarSection: {
     position: "relative",
