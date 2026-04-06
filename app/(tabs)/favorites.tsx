@@ -11,8 +11,7 @@ import {
 } from "react-native";
 import { scale, verticalScale } from "../../lib/responsive";
 import { products } from "../../lib/data/products";
-
-const CART_ITEMS_COUNT = 4;
+import { useCart } from "../../lib/context/CartContext";
 
 type FavoriteItem = {
   productId: string;
@@ -20,13 +19,14 @@ type FavoriteItem = {
 
 const INITIAL_FAVORITES: FavoriteItem[] = [
   { productId: "1" },
-  { productId: "3" },
-  { productId: "8" },
+  { productId: "2" },
 ];
 
 export default function FavoritesScreen() {
   const router = useRouter();
   const [favorites, setFavorites] = useState<FavoriteItem[]>(INITIAL_FAVORITES);
+  const { cartItems } = useCart();
+  const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const getProduct = (id: string) => products.find((p) => p.id === id);
 
@@ -76,9 +76,9 @@ export default function FavoritesScreen() {
                 size={scale(20)}
                 color="#fff"
               />
-              {CART_ITEMS_COUNT > 0 && (
+              {cartItemCount > 0 && (
                 <View style={styles.cartBadge}>
-                  <Text style={styles.cartBadgeText}>{CART_ITEMS_COUNT}</Text>
+                  <Text style={styles.cartBadgeText}>{cartItemCount}</Text>
                 </View>
               )}
             </TouchableOpacity>
