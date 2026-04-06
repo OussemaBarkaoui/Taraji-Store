@@ -14,8 +14,10 @@ import {
 } from 'react-native';
 import { useCallback, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
+import { Ionicons } from '@expo/vector-icons';
 import { products } from '../../lib/data/products';
 import { scale, verticalScale } from '../../lib/responsive';
+import { useCart } from '../../lib/context/CartContext';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const SCREEN_HEIGHT = Dimensions.get('window').height;
@@ -24,25 +26,32 @@ const DISMISS_THRESHOLD = 80;
 const OVERSCROLL_DISMISS = 55;
 const HERO_HEIGHT = verticalScale(340);
 
+const COLOR_OPTIONS = [
+  { label: 'Red',   hex: '#C8102E' },
+  { label: 'Black', hex: '#111111' },
+  { label: 'White', hex: '#FFFFFF' },
+  { label: 'Gold',  hex: '#f9b418' },
+];
+
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const product = products.find((p) => p.id === id);
+  const { addToCart } = useCart();
 
   const allImages = product ? [product.heroImage, ...(product.gallery ?? [])] : [];
 
-  // ── Use a single ref as source of truth; state only for re-renders ──
   const activeIndexRef = useRef(0);
   const [activeIndex, setActiveIndex] = useState(0);
 
-  // ── Quantity state ──
   const [quantity, setQuantity] = useState(1);
+  const [selectedColor, setSelectedColor] = useState(COLOR_OPTIONS[0].label);
+  const [selectedSize, setSelectedSize] = useState('');
 
   const translateY = useRef(new Animated.Value(0)).current;
   const heroScrollRef = useRef<ScrollView>(null);
   const thumbScrollRef = useRef<ScrollView>(null);
 
-  // Thumbnail scale animations — one per image
   const thumbScales = useRef(
     allImages.map((_, i) => new Animated.Value(i === 0 ? 1 : 0.85))
   ).current;
@@ -89,13 +98,11 @@ export default function ProductDetailScreen() {
     [closeSheet]
   );
 
-  // ── FIX: animate immediately using ref, then sync state once ──
   const activateIndex = useCallback(
     (page: number) => {
       const prev = activeIndexRef.current;
       if (page === prev) return;
 
-      // Animate out the previous thumb
       Animated.spring(thumbScales[prev], {
         toValue: 0.85,
         useNativeDriver: true,
@@ -103,7 +110,6 @@ export default function ProductDetailScreen() {
         friction: 10,
       }).start();
 
-      // Animate in the new thumb
       Animated.spring(thumbScales[page], {
         toValue: 1,
         useNativeDriver: true,
@@ -111,11 +117,9 @@ export default function ProductDetailScreen() {
         friction: 10,
       }).start();
 
-      // Update ref first — then state (prevents stale closure flicker)
       activeIndexRef.current = page;
       setActiveIndex(page);
 
-      // Scroll the filmstrip to keep active thumb visible
       const thumbWidth = scale(72) + scale(10);
       thumbScrollRef.current?.scrollTo({
         x: Math.max(0, page * thumbWidth - scale(16)),
@@ -141,9 +145,19 @@ export default function ProductDetailScreen() {
     [activateIndex]
   );
 
-  // ── Quantity helpers ──
   const decrementQty = useCallback(() => setQuantity((q) => Math.max(1, q - 1)), []);
   const incrementQty = useCallback(() => setQuantity((q) => q + 1), []);
+
+  const handleAddToCart = useCallback(() => {
+    if (!product) return;
+    addToCart({
+      productId: product.id,
+      size: selectedSize || (product.sizes[0] ?? 'TU'),
+      color: selectedColor,
+      quantity,
+    });
+    dismiss();
+  }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss]);
 
   return (
     <View style={styles.root}>
@@ -196,7 +210,6 @@ export default function ProductDetailScreen() {
                 ))}
               </ScrollView>
 
-              {/* Floating counter badge */}
               {allImages.length > 1 && (
                 <View style={styles.counterBadge}>
                   <Text style={styles.counterText}>
@@ -205,7 +218,6 @@ export default function ProductDetailScreen() {
                 </View>
               )}
 
-              {/* Dot indicators */}
               {allImages.length > 1 && (
                 <View style={styles.dotsRow}>
                   {allImages.map((_, i) => (
@@ -231,7 +243,6 @@ export default function ProductDetailScreen() {
                 contentContainerStyle={styles.filmstripContent}
               >
                 {allImages.map((img, i) => {
-                  // ── FIX: read from ref for animation, state for render border ──
                   const isActive = i === activeIndex;
                   return (
                     <TouchableOpacity
@@ -251,14 +262,11 @@ export default function ProductDetailScreen() {
                           style={styles.thumbImage}
                           resizeMode="cover"
                         />
-                        {/* Active overlay tick — only render when truly active */}
                         {isActive && (
                           <View style={styles.thumbActiveTick}>
                             <Text style={styles.thumbTickIcon}>✓</Text>
                           </View>
                         )}
-
-                        {/* Inactive dim overlay */}
                         {!isActive && <View style={styles.thumbDimOverlay} />}
                       </Animated.View>
                     </TouchableOpacity>
@@ -266,6 +274,40 @@ export default function ProductDetailScreen() {
                 })}
               </ScrollView>
             )}
+
+            {/* ── COLORS (Under Images) ── */}
+            <View style={styles.colorSection}>
+              <Text style={styles.sectionLabel}>Color</Text>
+              <View style={styles.colorRow}>
+                {COLOR_OPTIONS.map((c) => {
+                  const isActive = c.label === selectedColor;
+                  return (
+                    <TouchableOpacity
+                      key={c.label}
+                      onPress={() => setSelectedColor(c.label)}
+                      activeOpacity={0.8}
+                      style={[
+                        styles.colorSwatch,
+                        { backgroundColor: c.hex },
+                        isActive && styles.colorSwatchActive,
+                        c.hex === '#FFFFFF' && styles.colorSwatchWhite,
+                      ]}
+                    >
+                      {isActive && (
+                        <Ionicons
+                          name="checkmark"
+                          size={scale(14)}
+                          color={
+                            c.hex === '#FFFFFF' || c.hex === '#f9b418' ? '#333' : '#fff'
+                          }
+                        />
+                      )}
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+              <Text style={styles.colorLabel}>{selectedColor}</Text>
+            </View>
 
             {/* ── PRODUCT BODY ── */}
             <View style={styles.body}>
@@ -313,21 +355,36 @@ export default function ProductDetailScreen() {
               <Text style={styles.sectionLabel}>Description</Text>
               <Text style={styles.description}>{product.description}</Text>
 
+              {/* ── SIZES ── */}
               {product.sizes.length > 0 && (
                 <>
                   <Text style={styles.sectionLabel}>Sizes</Text>
                   <View style={styles.sizeRow}>
-                    {product.sizes.map((size) => (
-                      <TouchableOpacity key={size} style={styles.sizeChip} activeOpacity={0.7}>
-                        <Text style={styles.sizeText}>{size}</Text>
-                      </TouchableOpacity>
-                    ))}
+                    {product.sizes.map((size) => {
+                      const isActive = selectedSize === size;
+                      return (
+                        <TouchableOpacity
+                          key={size}
+                          style={[styles.sizeChip, isActive && styles.sizeChipActive]}
+                          activeOpacity={0.7}
+                          onPress={() => setSelectedSize(size)}
+                        >
+                          <Text style={[styles.sizeText, isActive && styles.sizeTextActive]}>
+                            {size}
+                          </Text>
+                        </TouchableOpacity>
+                      );
+                    })}
                   </View>
                 </>
               )}
 
-              {/* ── ADD TO CART ── shows quantity in label */}
-              <TouchableOpacity style={styles.addButton} activeOpacity={0.85}>
+              {/* ── ADD TO CART ── */}
+              <TouchableOpacity
+                style={styles.addButton}
+                activeOpacity={0.85}
+                onPress={handleAddToCart}
+              >
                 <Text style={styles.addButtonText}>
                   Add {quantity > 1 ? `${quantity} ` : ''}to Cart
                   {quantity > 1
@@ -421,7 +478,6 @@ const styles = StyleSheet.create({
     width: '90%',
     height: '90%',
   },
-
   counterBadge: {
     position: 'absolute',
     top: verticalScale(14),
@@ -522,7 +578,6 @@ const styles = StyleSheet.create({
     gap: scale(10),
     marginBottom: verticalScale(4),
   },
-  // ── FIX: removed flex:1 + numberOfLines so full title renders ──
   title: {
     flexShrink: 1,
     fontSize: scale(20),
@@ -550,7 +605,7 @@ const styles = StyleSheet.create({
     marginBottom: verticalScale(10),
   },
 
-  // ── Price + Quantity on same row ──
+  // ── Price + Quantity ──
   priceQtyRow: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -621,6 +676,8 @@ const styles = StyleSheet.create({
     color: '#555',
     lineHeight: scale(22),
   },
+
+  // ── SIZES ──
   sizeRow: {
     flexDirection: 'row',
     flexWrap: 'wrap',
@@ -634,11 +691,58 @@ const styles = StyleSheet.create({
     paddingVertical: verticalScale(8),
     backgroundColor: '#fafafa',
   },
+  sizeChipActive: {
+    borderColor: '#f9b418',
+    backgroundColor: '#fff8e1',
+  },
   sizeText: {
     fontSize: scale(14),
     color: '#333',
     fontWeight: '600',
   },
+  sizeTextActive: {
+    color: '#C8102E',
+    fontWeight: '800',
+  },
+
+  // ── COLORS ──
+  colorSection: {
+    paddingHorizontal: scale(20),
+    marginTop: verticalScale(16),
+    marginBottom: verticalScale(16),
+  },
+  colorRow: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: scale(12),
+  },
+  colorSwatch: {
+    width: scale(36),
+    height: scale(36),
+    borderRadius: scale(18),
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.15,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  colorSwatchActive: {
+    // Removed border styling for cleaner look
+  },
+  colorSwatchWhite: {
+    borderWidth: 1.5,
+    borderColor: '#ddd',
+  },
+  colorLabel: {
+    marginTop: verticalScale(6),
+    fontSize: scale(12),
+    fontWeight: '600',
+    color: '#666',
+  },
+
+  // ── ADD TO CART ──
   addButton: {
     marginTop: verticalScale(28),
     backgroundColor: '#f9b418',
