@@ -14,7 +14,7 @@ import {
   scale,
   verticalScale,
   vw,
-} from "../../lib/responsive";
+} from "@/shared/utils/responsive";
 
 export type ProductCardProps = {
   title: string;

@@ -1,5 +1,5 @@
 import { Stack } from "expo-router";
-import { CartProvider } from "../lib/context/CartContext";
+import { CartProvider } from "@/features/cart/context/CartContext";
 
 export default function RootLayout() {
   return (

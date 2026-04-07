@@ -13,20 +13,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import MapView, { Marker } from "react-native-maps";
-import { scale, verticalScale } from "../../lib/responsive";
+import { scale, verticalScale } from "@/shared/utils/responsive";
+import { Store } from "@/features/store/types";
 
-// ── Types ──────────────────────────────────────────────────────────────────
-export type Store = {
-  id: string;
-  name: string;
-  address: string;
-  city: string;
-  phone: string;
-  hours: string;
-  mapsUrl: string;
-  lat: number;
-  lng: number;
-};
+export type { Store };
 
 // ── Constants ──────────────────────────────────────────────────────────────
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
