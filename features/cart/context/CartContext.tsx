@@ -1,17 +1,9 @@
 import { createContext, useCallback, useContext, useState } from 'react';
-import { CartItem, Coupon } from '@/features/cart/types';
+import { CartContextType, CartItem, Coupon } from '@/features/cart/types';
 
 export type { CartItem, Coupon };
 
-type CartContextType = {
-  cartItems: CartItem[];
-  addToCart: (item: CartItem) => void;
-  updateQuantity: (productId: string, color: string, size: string, delta: number) => void;
-  removeItem: (productId: string, color: string, size: string) => void;
-  appliedCoupon: Coupon | null;
-  applyCoupon: (coupon: Coupon) => void;
-  removeCoupon: () => void;
-};
+
 
 const CartContext = createContext<CartContextType | null>(null);
 

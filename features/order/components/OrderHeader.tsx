@@ -14,7 +14,6 @@ export function OrderHeader() {
     <View style={styles.header}>
       <View style={styles.headerTop}>
         <View>
-          <Text style={styles.greeting}>March 2026</Text>
           <Text style={styles.userName}>Orders</Text>
         </View>
         <View style={styles.headerActions}>
