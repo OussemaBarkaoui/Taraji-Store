@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, TextStyle, TouchableOpacity, ViewStyle } from "react-native";
-import { moderateScale, scale } from "../../lib/responsive";
+import { moderateScale, scale } from "@/shared/utils/responsive";
 
 type PrimaryButtonProps = {
   label: string;

@@ -6,7 +6,7 @@ import {
   TextInputProps,
   TextStyle,
 } from "react-native";
-import { scale } from "../../lib/responsive";
+import { scale } from "@/shared/utils/responsive";
 
 type FormTextInputProps = TextInputProps & {
   style?: StyleProp<TextStyle>;
