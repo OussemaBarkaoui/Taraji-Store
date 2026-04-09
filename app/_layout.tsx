@@ -24,6 +24,13 @@ export default function RootLayout() {
               contentStyle: { backgroundColor: "transparent" },
             }}
           />
+          <Stack.Screen
+            name="product/customize"
+            options={{
+              animation: "slide_from_right",
+              headerShown: false,
+            }}
+          />
         </Stack>
       </CartProvider>
     </FavoritesProvider>

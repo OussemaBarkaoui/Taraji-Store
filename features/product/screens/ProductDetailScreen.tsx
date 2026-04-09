@@ -157,12 +157,12 @@ export default function ProductDetailScreen() {
     dismiss();
   }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss]);
 
-  /*const handleCustomize = useCallback(() => {
+  const handleCustomize = useCallback(() => {
     router.push({
-      pathname: '/customize',
+      pathname: '/product/customize',
       params: { productId: id },
     });
-  }, [router, id]);*/
+  }, [router, id]);
 
   return (
     <View style={styles.root}>
@@ -254,6 +254,7 @@ export default function ProductDetailScreen() {
                 <TouchableOpacity
                   style={styles.customizeButton}
                   activeOpacity={0.85}
+                  onPress={handleCustomize}
                 >
                   <Ionicons name="brush-outline" size={scale(18)} color={GOLD} />
                   <Text style={styles.customizeButtonText}>Customize</Text>

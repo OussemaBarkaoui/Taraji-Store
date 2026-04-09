@@ -67,14 +67,24 @@ export default function CartScreen() {
 
   if (cartItems.length === 0) {
     return (
-      <View style={CartScreensStyles.emptyScreen}>
-        <View style={CartScreensStyles.emptyIconWrap}>
-          <Ionicons name="cart-outline" size={scale(64)} color="#ddd" />
+      <View style={CartScreensStyles.screen}>
+        <View style={CartScreensStyles.header}>
+          <Text style={CartScreensStyles.headerTitle}>My Cart</Text>
+          <View style={CartScreensStyles.headerBadge}>
+            <Text style={CartScreensStyles.headerBadgeText}>
+              0 items
+            </Text>
+          </View>
         </View>
-        <Text style={CartScreensStyles.emptyTitle}>Your Cart is Empty</Text>
-        <Text style={CartScreensStyles.emptySubtitle}>
-          Explore our collection and add your favorite Taraji gear
-        </Text>
+        <View style={CartScreensStyles.emptyScreen}>
+          <View style={CartScreensStyles.emptyIconWrap}>
+            <Ionicons name="cart-outline" size={scale(64)} color="#ddd" />
+          </View>
+          <Text style={CartScreensStyles.emptyTitle}>Your Cart is Empty</Text>
+          <Text style={CartScreensStyles.emptySubtitle}>
+            Explore our collection and add your favorite Taraji gear
+          </Text>
+        </View>
       </View>
     );
   }
