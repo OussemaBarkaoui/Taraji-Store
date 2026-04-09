@@ -65,6 +65,6 @@ export const bestSellersStyles = StyleSheet.create({
     lineHeight: scale(17),
   },
   priceRow: { flexDirection: "row", alignItems: "baseline" },
-  price: { fontSize: scale(15), fontWeight: "900", color: RED },
-  currency: { fontSize: scale(11), fontWeight: "600", color: RED },
+  price: { fontSize: scale(15), fontWeight: "900", color: GOLD },
+  currency: { fontSize: scale(11), fontWeight: "600", color: GOLD },
 });
