@@ -107,9 +107,9 @@ function CustomTabBar({ state, navigation }: any) {
   const insets = useSafeAreaInsets();
 
   return (
-    <View style={[barS.container, { paddingBottom: insets.bottom + 10 }]}>
-      <BlurView intensity={40} tint="dark" style={barS.blur}>
-        <View style={barS.inner}>
+    <View style={[barS.container, { paddingBottom: insets.bottom + 10 }]} pointerEvents="box-none">
+      <BlurView intensity={40} tint="dark" style={barS.blur} pointerEvents="none">
+        <View style={barS.inner} pointerEvents="auto">
           {state.routes.map((route: any, index: number) => {
             const tab = TABS.find((t) => t.name === route.name);
             if (!tab) return null;
@@ -149,13 +149,14 @@ const barS = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 10,
+    pointerEvents: "box-none",
   },
   blur: {
     borderRadius: 30,
     overflow: "hidden",
     backgroundColor: "rgba(13,15,20,0.6)",
     height: 65,
-
+    pointerEvents: "box-none",
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 10 },
     shadowOpacity: 0.5,
@@ -165,6 +166,7 @@ const barS = StyleSheet.create({
   inner: {
     flexDirection: "row",
     flex: 1,
+    pointerEvents: "box-none",
   },
 });
 
