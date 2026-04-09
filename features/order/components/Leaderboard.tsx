@@ -11,6 +11,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { COLORS, LEADERBOARD } from "@/features/order/data/OrderConstants";
 import { LeaderboardEntry } from "@/features/order/types";
+import { leaderboardStyles as styles } from "./Leaderboard.styles";
 
 export function Leaderboard() {
   const top3 = LEADERBOARD.slice(0, 3);
@@ -168,49 +169,3 @@ function LeaderRow({ entry, index }: { entry: LeaderboardEntry; index: number })
   );
 }
 
-// ─── Styles ────────────────────────────────────────────────────────────────
-
-const styles = StyleSheet.create({
-  wrap: { paddingHorizontal: scale(20), marginTop: verticalScale(22) },
-  sectionHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: verticalScale(12) },
-  sectionTitle: { fontSize: scale(18), fontWeight: "700", color: COLORS.TEXT },
-  sectionSubtitle: { fontSize: scale(11), color: COLORS.MUTED, marginTop: verticalScale(2) },
-  seeAll: { fontSize: scale(13), fontWeight: "600", color: COLORS.GOLD },
-
-  podiumCard: { borderRadius: scale(20), overflow: "hidden", elevation: 3, shadowColor: "#000", shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.08, shadowRadius: 8 },
-  arena: { paddingTop: verticalScale(28), paddingHorizontal: scale(10), overflow: "hidden", position: "relative" },
-  beam: { position: "absolute", top: 0, bottom: 0, width: scale(70) },
-  podiumRow: { flexDirection: "row", alignItems: "flex-end", justifyContent: "center", gap: scale(6) },
-  podiumCol: { flex: 1, alignItems: "center" },
-  aboveBar: { alignItems: "center", marginBottom: verticalScale(8), gap: verticalScale(3) },
-  podName: { fontSize: scale(11), fontWeight: "700", color: COLORS.WHITE, textAlign: "center" },
-  podPts: { fontSize: scale(10), fontWeight: "800", letterSpacing: 0.3 },
-
-  ring: { borderWidth: 2.5, alignItems: "center", justifyContent: "center" },
-  circle: { alignItems: "center", justifyContent: "center" },
-  initials: { fontWeight: "900" },
-
-  listWrap: { backgroundColor: COLORS.BG, padding: scale(12), paddingBottom: scale(6) },
-  row: { flexDirection: "row", alignItems: "center", backgroundColor: COLORS.WHITE, paddingVertical: verticalScale(10), paddingHorizontal: scale(14), marginBottom: verticalScale(6), borderRadius: scale(14), elevation: 1, shadowColor: "#000", shadowOffset: { width: 0, height: 1 }, shadowOpacity: 0.04, shadowRadius: 3, position: "relative", overflow: "hidden" },
-  rowHighlight: { backgroundColor: COLORS.GOLD_BG, borderWidth: 1.5, borderColor: COLORS.GOLD + "66" },
-  leftBar: { position: "absolute", left: 0, top: 0, bottom: 0, width: 4, backgroundColor: COLORS.GOLD, borderTopLeftRadius: scale(14), borderBottomLeftRadius: scale(14) },
-  rankWrap: { width: scale(40) },
-  rank: { fontSize: scale(12), fontWeight: "800", color: COLORS.MUTED },
-  rankGold: { color: COLORS.GOLD },
-  avatar: { width: scale(36), height: scale(36), borderRadius: scale(18), backgroundColor: "#f0f0f0", alignItems: "center", justifyContent: "center", marginRight: scale(10), borderWidth: 1.5, borderColor: "transparent" },
-  avatarText: { fontSize: scale(12), fontWeight: "900", color: "#777" },
-  nameWrap: { flex: 1, flexDirection: "row", alignItems: "center", gap: scale(6) },
-  name: { fontSize: scale(13), fontWeight: "700", color: COLORS.TEXT },
-  nameGold: { color: COLORS.DARK_RED },
-  youPill: { backgroundColor: COLORS.GOLD, borderRadius: scale(4), paddingHorizontal: scale(5), paddingVertical: 1 },
-  youText: { fontSize: scale(8), fontWeight: "900", color: COLORS.DARK_RED, letterSpacing: 0.5 },
-  trend: { fontSize: scale(10), fontWeight: "700", marginRight: scale(10) },
-  ptsWrap: { alignItems: "flex-end" },
-  pts: { fontSize: scale(15), fontWeight: "900", color: COLORS.TEXT },
-  ptsGold: { color: COLORS.DARK_RED },
-  ptLabel: { fontSize: scale(8), color: COLORS.MUTED, fontWeight: "600", letterSpacing: 0.5 },
-
-  divider: { flexDirection: "row", alignItems: "center", marginVertical: verticalScale(8), gap: scale(8) },
-  divLine: { flex: 1, height: 1, backgroundColor: "#e0e0e0" },
-  divText: { fontSize: scale(9), fontWeight: "800", color: COLORS.GOLD, letterSpacing: 1.5 },
-});
