@@ -120,6 +120,6 @@ export const FavoritesScreenStyles = StyleSheet.create({
   },
 
   bottomSpacer: {
-    height: verticalScale(20),
+    height: verticalScale(100),
   },
 });

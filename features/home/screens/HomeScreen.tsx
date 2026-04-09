@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import {
   Animated,
   Image,
+  Keyboard,
   NativeScrollEvent,
   NativeSyntheticEvent,
   ScrollView,
@@ -19,6 +20,7 @@ import { StoresModal } from "@/features/store/components/StoresModal";
 import { products } from "@/features/product/data/products";
 import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
+import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
@@ -27,23 +29,18 @@ import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 export default function HomeScreen() {
   const router = useRouter();
   const { cartItems } = useCart();
+  const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const [searchQuery, setSearchQuery] = useState("");
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
-  const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeBanner, setActiveBanner] = useState(0);
   const [storesVisible, setStoresVisible] = useState(false);
   const scrollX = useRef(new Animated.Value(0)).current;
 
-  const filteredProducts =
-    selectedCategory === "All"
-      ? products
-      : products.filter((p) => p.categories.includes(selectedCategory));
-
   const searchFiltered = searchQuery.trim()
-    ? filteredProducts.filter((p) =>
+    ? products.filter((p) =>
         p.title.toLowerCase().includes(searchQuery.toLowerCase()),
       )
-    : filteredProducts;
+    : products;
 
   const handleBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setActiveBanner(Math.round(e.nativeEvent.contentOffset.x / BANNER_WIDTH));
@@ -90,7 +87,9 @@ export default function HomeScreen() {
               <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
               {cartItemCount > 0 && (
                 <View style={homeScreenStyles.cartBadge}>
-                  <Text style={homeScreenStyles.cartBadgeText}>{cartItemCount}</Text>
+                  <Text style={homeScreenStyles.cartBadgeText}>
+                    {cartItemCount}
+                  </Text>
                 </View>
               )}
             </TouchableOpacity>
@@ -111,54 +110,115 @@ export default function HomeScreen() {
               <Ionicons name="close-circle" size={scale(18)} color="#999" />
             </TouchableOpacity>
           )}
-          <View style={homeScreenStyles.searchDivider} />
-          <TouchableOpacity>
-            <Ionicons name="options-outline" size={scale(20)} color={GOLD} />
-          </TouchableOpacity>
         </View>
       </View>
+
+      {/* Search Results Dropdown */}
+      {searchQuery.length > 0 && (
+        <View style={homeScreenStyles.searchDropdown}>
+          {/* Search header */}
+          <View style={homeScreenStyles.searchDropdownHeader}>
+            <Ionicons name="search" size={scale(14)} color={GOLD} />
+            <Text style={homeScreenStyles.searchDropdownHeaderText}>
+              {searchFiltered.length} result
+              {searchFiltered.length !== 1 ? "s" : ""} for "{searchQuery}"
+            </Text>
+          </View>
+
+          <ScrollView
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={homeScreenStyles.searchResultsContainer}
+            keyboardShouldPersistTaps="handled"
+          >
+            {searchFiltered.length > 0 ? (
+              searchFiltered.slice(0, 8).map((product, index) => (
+                <TouchableOpacity
+                  key={product.id}
+                  style={[
+                    homeScreenStyles.searchResultItem,
+                    index === Math.min(searchFiltered.length, 8) - 1 &&
+                      homeScreenStyles.searchResultItemLast,
+                  ]}
+                  activeOpacity={0.6}
+                  onPress={() => {
+                    Keyboard.dismiss();
+                    setSearchQuery("");
+                    router.push({
+                      pathname: "/product/[id]",
+                      params: { id: product.id },
+                    });
+                  }}
+                >
+                  <View style={homeScreenStyles.searchResultImageWrap}>
+                    <Image
+                      source={{ uri: product.heroImage }}
+                      style={homeScreenStyles.searchResultImage}
+                      resizeMode="cover"
+                    />
+                  </View>
+                  <View style={homeScreenStyles.searchResultInfo}>
+                    <Text
+                      style={homeScreenStyles.searchResultTitle}
+                      numberOfLines={1}
+                    >
+                      {product.title}
+                    </Text>
+                    <Text style={homeScreenStyles.searchResultCategory} numberOfLines={1}>
+                      {product.categories?.[0] ?? "Product"}
+                    </Text>
+                    <Text style={homeScreenStyles.searchResultPrice}>
+                      {product.price.toFixed(2)} {product.currency}
+                    </Text>
+                  </View>
+                  <View style={homeScreenStyles.searchResultArrow}>
+                    <Ionicons
+                      name="chevron-forward"
+                      size={scale(16)}
+                      color="#ccc"
+                    />
+                  </View>
+                </TouchableOpacity>
+              ))
+            ) : (
+              <View style={homeScreenStyles.searchEmptyState}>
+                <View style={homeScreenStyles.searchEmptyIcon}>
+                  <Ionicons
+                    name="search-outline"
+                    size={scale(32)}
+                    color="#ccc"
+                  />
+                </View>
+                <Text style={homeScreenStyles.searchEmptyTitle}>
+                  No products found
+                </Text>
+                <Text style={homeScreenStyles.searchEmptySubtitle}>
+                  Try searching with different keywords
+                </Text>
+              </View>
+            )}
+          </ScrollView>
+
+          {/* Quick action footer */}
+          {searchFiltered.length > 8 && (
+            <TouchableOpacity style={homeScreenStyles.searchFooter}>
+              <Text style={homeScreenStyles.searchFooterText}>
+                View all {searchFiltered.length} results
+              </Text>
+              <Ionicons
+                name="arrow-forward"
+                size={scale(14)}
+                color={GOLD}
+              />
+            </TouchableOpacity>
+          )}
+        </View>
+      )}
 
       {/* ── Body ── */}
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={homeScreenStyles.scrollContent}
       >
-        {/* Categories */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={homeScreenStyles.categoriesRow}
-        >
-          {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.label;
-            return (
-              <TouchableOpacity
-                key={cat.label}
-                style={[
-                  homeScreenStyles.categoryChip,
-                  isActive && homeScreenStyles.categoryChipActive,
-                ]}
-                activeOpacity={0.7}
-                onPress={() => setSelectedCategory(cat.label)}
-              >
-                <Ionicons
-                  name={cat.icon}
-                  size={scale(16)}
-                  color={isActive ? DARK_RED : "#777"}
-                />
-                <Text
-                  style={[
-                    homeScreenStyles.categoryLabel,
-                    isActive && homeScreenStyles.categoryLabelActive,
-                  ]}
-                >
-                  {cat.label}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
-
         {/* Banners */}
         <View style={homeScreenStyles.bannerSection}>
           <Animated.ScrollView
@@ -177,7 +237,10 @@ export default function HomeScreen() {
             {BANNERS.map((banner) => (
               <View
                 key={banner.id}
-                style={[homeScreenStyles.bannerCard, { backgroundColor: banner.bgColor }]}
+                style={[
+                  homeScreenStyles.bannerCard,
+                  { backgroundColor: banner.bgColor },
+                ]}
               >
                 <View
                   style={[
@@ -192,15 +255,24 @@ export default function HomeScreen() {
                   ]}
                 />
                 <View style={homeScreenStyles.bannerContent}>
-                  <Text style={homeScreenStyles.bannerTitle}>{banner.title}</Text>
-                  <Text style={homeScreenStyles.bannerSubtitle}>{banner.subtitle}</Text>
+                  <Text style={homeScreenStyles.bannerTitle}>
+                    {banner.title}
+                  </Text>
+                  <Text style={homeScreenStyles.bannerSubtitle}>
+                    {banner.subtitle}
+                  </Text>
                   <TouchableOpacity
                     style={[
                       homeScreenStyles.bannerCta,
                       { backgroundColor: banner.accentColor },
                     ]}
                   >
-                    <Text style={[homeScreenStyles.bannerCtaText, { color: DARK_RED }]}>
+                    <Text
+                      style={[
+                        homeScreenStyles.bannerCtaText,
+                        { color: DARK_RED },
+                      ]}
+                    >
                       {banner.cta}
                     </Text>
                     <Ionicons
@@ -218,20 +290,53 @@ export default function HomeScreen() {
             {BANNERS.map((_, i) => (
               <View
                 key={i}
-                style={[homeScreenStyles.dot, activeBanner === i && homeScreenStyles.dotActive]}
+                style={[
+                  homeScreenStyles.dot,
+                  activeBanner === i && homeScreenStyles.dotActive,
+                ]}
               />
             ))}
           </View>
         </View>
 
-        {/* Popular Products */}
+        {/* Categories */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={homeScreenStyles.categoriesRowUnderBanner}
+        >
+          {CATEGORIES.map((cat) => {
+            return (
+              <TouchableOpacity
+                key={cat.label}
+                style={homeScreenStyles.categoryChip}
+                activeOpacity={0.7}
+                onPress={() => {
+                  router.push({
+                    pathname: "/category/[label]",
+                    params: { label: cat.label },
+                  });
+                }}
+              >
+                <Ionicons
+                  name={cat.icon}
+                  size={scale(16)}
+                  color="#777"
+                />
+                <Text style={homeScreenStyles.categoryLabel}>
+                  {cat.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
+        {/* Recommanded for you */}
         <View style={homeScreenStyles.section}>
           <View style={homeScreenStyles.sectionHeader}>
             <View>
               <Text style={homeScreenStyles.sectionTitle}>
-                {selectedCategory === "All"
-                  ? "Popular Products"
-                  : selectedCategory}
+                Recommanded for you
               </Text>
               <Text style={homeScreenStyles.sectionSubtitle}>
                 {searchFiltered.length} product
@@ -265,6 +370,14 @@ export default function HomeScreen() {
                   currency={item.currency}
                   imageUri={item.heroImage}
                   stockLabel={item.stockLabel}
+                  isFavorite={isFavorite(item.id)}
+                  onPressFavorite={() => {
+                    if (isFavorite(item.id)) {
+                      removeFavorite(item.id);
+                    } else {
+                      addFavorite(item.id);
+                    }
+                  }}
                   onPress={() =>
                     router.push({
                       pathname: "/product/[id]",
@@ -288,7 +401,9 @@ export default function HomeScreen() {
         <View style={homeScreenStyles.promoSection}>
           <View style={homeScreenStyles.sectionHeader}>
             <View>
-              <Text style={homeScreenStyles.sectionTitle}>NOS MEILLEURES OFFRES</Text>
+              <Text style={homeScreenStyles.sectionTitle}>
+                NOS MEILLEURES OFFRES
+              </Text>
               <Text style={homeScreenStyles.sectionSubtitle}>
                 Faites glisser pour explorer
               </Text>

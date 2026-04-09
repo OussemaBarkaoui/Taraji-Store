@@ -71,11 +71,7 @@ export default function FavoriteCard({
             style={FavoriteCardStyles.addToCartBtn}
             onPress={() => onNavigate(productId)}
           >
-            <Ionicons
-              name="cart"
-              size={scale(16)}
-              color="#fff"
-            />
+            
             <Text style={FavoriteCardStyles.addToCartText}>
               View
             </Text>

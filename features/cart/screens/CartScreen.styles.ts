@@ -276,7 +276,7 @@ export const CartScreensStyles = StyleSheet.create({
     color: '#888',
   },
   scrollBottomSpacer: {
-    height: verticalScale(20),
+    height: verticalScale(10),
   },
   checkoutBar: {
     flexDirection: 'row',
@@ -285,7 +285,8 @@ export const CartScreensStyles = StyleSheet.create({
     backgroundColor: '#fff',
     paddingHorizontal: scale(24),
     paddingVertical: verticalScale(14),
-    paddingBottom: verticalScale(28),
+    paddingBottom: verticalScale(14),
+    marginBottom: verticalScale(110),
     borderTopWidth: 1,
     borderTopColor: '#eee',
     elevation: 10,

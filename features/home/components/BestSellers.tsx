@@ -1,6 +1,9 @@
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 import { products } from "@/features/product/data/products";
+import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
+import { scale } from "@/shared/utils/responsive";
 import { bestSellersStyles as styles } from "./BestSellers.styles";
 
 type Props = {
@@ -8,7 +11,16 @@ type Props = {
 };
 
 export default function BestSellers({ onPress }: Props) {
+  const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const best = products.slice(0, 6);
+
+  const handleFavorite = (id: string) => {
+    if (isFavorite(id)) {
+      removeFavorite(id);
+    } else {
+      addFavorite(id);
+    }
+  };
 
   return (
     <View style={styles.section}>
@@ -33,6 +45,17 @@ export default function BestSellers({ onPress }: Props) {
             onPress={() => onPress(item.id)}
             activeOpacity={0.88}
           >
+            <TouchableOpacity
+              style={styles.heartBtn}
+              onPress={() => handleFavorite(item.id)}
+              activeOpacity={0.7}
+            >
+              <Ionicons
+                name={isFavorite(item.id) ? "heart" : "heart-outline"}
+                size={scale(20)}
+                color={isFavorite(item.id) ? GOLD : "#fff"}
+              />
+            </TouchableOpacity>
             <View style={[styles.rank, i < 3 && { backgroundColor: GOLD }]}>
               <Text style={[styles.rankText, i < 3 && { color: DARK_RED }]}>
                 #{i + 1}

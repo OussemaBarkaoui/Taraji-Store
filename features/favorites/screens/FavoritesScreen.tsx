@@ -1,6 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import {
   Image,
   ScrollView,
@@ -12,21 +11,13 @@ import {
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { products } from "@/features/product/data/products";
 import { useCart } from "@/features/cart/context/CartContext";
+import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { FavoritesScreenStyles } from "./FavoritesScreen.styles";
 import FavoriteCard from "../components/FavoriteCard";
 
-type FavoriteItem = {
-  productId: string;
-};
-
-const INITIAL_FAVORITES: FavoriteItem[] = [
-  { productId: "1" },
-  { productId: "2" },
-];
-
 export default function FavoritesScreen() {
   const router = useRouter();
-  const [favorites, setFavorites] = useState<FavoriteItem[]>(INITIAL_FAVORITES);
+  const { favorites, removeFavorite } = useFavorites();
   const { cartItems } = useCart();
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -34,10 +25,6 @@ export default function FavoritesScreen() {
 
   const navigateToCart = () => {
     router.push("/cart");
-  };
-
-  const removeFavorite = (productId: string) => {
-    setFavorites((prev) => prev.filter((item) => item.productId !== productId));
   };
 
   const navigateToProduct = (id: string) => {

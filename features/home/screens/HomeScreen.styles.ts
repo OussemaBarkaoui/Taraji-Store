@@ -100,11 +100,149 @@ export const homeScreenStyles = StyleSheet.create({
     backgroundColor: "rgba(255,255,255,0.15)",
   },
 
+  // Search Results Dropdown
+  searchDropdown: {
+    position: "absolute",
+    top: verticalScale(155),
+    left: scale(16),
+    right: scale(16),
+    backgroundColor: "#fff",
+    borderRadius: scale(18),
+    elevation: 8,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 8 },
+    shadowOpacity: 0.18,
+    shadowRadius: 24,
+    maxHeight: verticalScale(420),
+    zIndex: 1000,
+    overflow: "hidden",
+  },
+  searchDropdownHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(8),
+    paddingHorizontal: scale(18),
+    paddingTop: verticalScale(14),
+    paddingBottom: verticalScale(10),
+    borderBottomWidth: 1,
+    borderBottomColor: "#f0f0f0",
+  },
+  searchDropdownHeaderText: {
+    fontSize: scale(12),
+    color: "#999",
+    fontWeight: "500",
+  },
+  searchResultsContainer: {
+    paddingVertical: verticalScale(4),
+  },
+  searchResultItem: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(10),
+    gap: scale(14),
+    borderBottomWidth: 1,
+    borderBottomColor: "#f5f5f5",
+  },
+  searchResultItemLast: {
+    borderBottomWidth: 0,
+  },
+  searchResultImageWrap: {
+    width: scale(56),
+    height: scale(56),
+    borderRadius: scale(14),
+    backgroundColor: "#f8f8f8",
+    overflow: "hidden",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.06,
+    shadowRadius: 4,
+  },
+  searchResultImage: {
+    width: "100%",
+    height: "100%",
+  },
+  searchResultInfo: {
+    flex: 1,
+    gap: verticalScale(2),
+  },
+  searchResultTitle: {
+    fontSize: scale(13),
+    fontWeight: "700",
+    color: BLACK,
+  },
+  searchResultCategory: {
+    fontSize: scale(11),
+    color: "#aaa",
+    fontWeight: "500",
+  },
+  searchResultPrice: {
+    fontSize: scale(13),
+    fontWeight: "800",
+    color: DARK_RED,
+    marginTop: verticalScale(1),
+  },
+  searchResultArrow: {
+    width: scale(28),
+    height: scale(28),
+    borderRadius: scale(14),
+    backgroundColor: "#f5f5f5",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  searchEmptyState: {
+    alignItems: "center",
+    paddingVertical: verticalScale(32),
+    paddingHorizontal: scale(20),
+  },
+  searchEmptyIcon: {
+    width: scale(64),
+    height: scale(64),
+    borderRadius: scale(32),
+    backgroundColor: "#f8f8f8",
+    alignItems: "center",
+    justifyContent: "center",
+    marginBottom: verticalScale(12),
+  },
+  searchEmptyTitle: {
+    fontSize: scale(15),
+    fontWeight: "700",
+    color: "#333",
+    marginBottom: verticalScale(4),
+  },
+  searchEmptySubtitle: {
+    fontSize: scale(12),
+    color: "#aaa",
+    textAlign: "center",
+  },
+  searchFooter: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(6),
+    paddingVertical: verticalScale(14),
+    borderTopWidth: 1,
+    borderTopColor: "#f0f0f0",
+    backgroundColor: "#fafafa",
+  },
+  searchFooterText: {
+    fontSize: scale(13),
+    fontWeight: "700",
+    color: GOLD,
+  },
+
   // Categories
   categoriesRow: {
     paddingHorizontal: scale(20),
     gap: scale(8),
     paddingBottom: verticalScale(4),
+  },
+  categoriesRowUnderBanner: {
+    paddingHorizontal: scale(20),
+    gap: scale(8),
+    paddingBottom: verticalScale(4),
+    marginTop: verticalScale(16),
   },
   categoryChip: {
     flexDirection: "row",
@@ -198,7 +336,7 @@ export const homeScreenStyles = StyleSheet.create({
   dotActive: { width: scale(22), backgroundColor: GOLD },
 
   // Products Section
-  section: { marginTop: verticalScale(22) },
+  section: { marginTop: verticalScale(32) },
   promoSection: { marginTop: verticalScale(28) },
   sectionHeader: {
     flexDirection: "row",

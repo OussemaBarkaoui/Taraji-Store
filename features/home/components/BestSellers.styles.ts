@@ -43,6 +43,18 @@ export const bestSellersStyles = StyleSheet.create({
     justifyContent: "center",
   },
   rankText: { fontSize: scale(10), fontWeight: "900", color: "#fff" },
+  heartBtn: {
+    position: "absolute",
+    top: scale(8),
+    right: scale(8),
+    zIndex: 11,
+    width: scale(32),
+    height: scale(32),
+    borderRadius: scale(16),
+    backgroundColor: "rgba(0,0,0,0.3)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   image: { width: "100%", height: verticalScale(148) },
   info: { padding: scale(10) },
   name: {

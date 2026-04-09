@@ -28,6 +28,6 @@ export const profileScreenStyles = StyleSheet.create({
     color: "#C8102E",
   },
   bottomSpacer: {
-    height: verticalScale(10),
+    height: verticalScale(100),
   },
 });
