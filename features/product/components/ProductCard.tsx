@@ -96,8 +96,8 @@ export default function ProductCard({
 
           {/* Cinematic gradient overlay */}
           <LinearGradient
-            colors={["transparent", "rgba(13,13,13,0.85)", "#0d0d0d"]}
-            locations={[0, 0.7, 1]}
+            colors={["transparent", "rgba(13,13,13,0.6)", "#0d0d0d"]}
+            locations={[0, 0.5, 1]}
             style={s.gradient}
           />
 
