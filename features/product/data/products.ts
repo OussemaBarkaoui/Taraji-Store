@@ -24,19 +24,33 @@ export const products: Product[] = [
   },
   {
     id: "2",
-    title: "Legend Training Top",
-    price: 109.5,
+    title: "SWEATSHIRT BALLON 25-26",
+    price: 79.90,
     currency: "TND",
-    sku: "TST-PR-3902",
+    sku: "UGS TST-FN-1041",
     stockLabel: "New",
     description:
       "Lightweight training top with breathable panels and water-repellent finish for intense sessions.",
-    heroImage: "https://taraji-store.com/wp-content/uploads/2025/12/26--scaled.jpg",
+    heroImage: "https://taraji-store.com/wp-content/uploads/2025/12/72--scaled.jpg",
     gallery: [
-      "https://taraji-store.com/wp-content/uploads/2025/12/68--scaled.jpg",
-      "https://taraji-store.com/wp-content/uploads/2025/12/67--scaled.jpg",
-      "https://taraji-store.com/wp-content/uploads/2025/12/69--scaled.jpg",
+      "https://taraji-store.com/wp-content/uploads/2025/12/75--scaled.jpg",
+      "https://taraji-store.com/wp-content/uploads/2025/12/82--scaled.jpg",
+      "https://taraji-store.com/wp-content/uploads/2025/12/80--scaled.jpg",
     ],
+    colorVariants: {
+      Red: {
+        heroImage: "https://taraji-store.com/wp-content/uploads/2025/12/72--scaled.jpg",
+        gallery: [
+          "https://taraji-store.com/wp-content/uploads/2025/12/75--scaled.jpg"
+        ],
+      },
+      Black: {
+        heroImage: "https://taraji-store.com/wp-content/uploads/2025/12/80--scaled.jpg",
+        gallery: [
+          "https://taraji-store.com/wp-content/uploads/2025/12/82--scaled.jpg"
+        ],
+      },
+    },
     sizes: ["S", "M", "L", "XL"],
     categories: ["Training"],
     collections: ["Elite Performance"],

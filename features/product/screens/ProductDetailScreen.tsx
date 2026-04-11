@@ -9,7 +9,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from 'react-native';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useMemo, useRef, useState } from 'react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { products } from '@/features/product/data/products';
@@ -30,6 +30,7 @@ import { SizeSelector } from '@/features/product/components/SizeSelector';
 
 const DISMISS_THRESHOLD = 80;
 const OVERSCROLL_DISMISS = 55;
+const MAX_GALLERY = 6;
 
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -37,22 +38,43 @@ export default function ProductDetailScreen() {
   const product = products.find((p) => p.id === id);
   const { addToCart } = useCart();
 
-  const allImages = product ? [product.heroImage, ...(product.gallery ?? [])] : [];
-
-  const activeIndexRef = useRef(0);
-  const [activeIndex, setActiveIndex] = useState(0);
-
   const [quantity, setQuantity] = useState(1);
   const [selectedColor, setSelectedColor] = useState(COLOR_OPTIONS[0].label);
   const [selectedSize, setSelectedSize] = useState('');
+
+  /* ── Derive images from selected color variant ── */
+  const allImages = useMemo(() => {
+    if (!product) return [];
+    const variant = product.colorVariants?.[selectedColor];
+    if (variant) {
+      return [variant.heroImage, ...variant.gallery];
+    }
+    return [product.heroImage, ...(product.gallery ?? [])];
+  }, [product, selectedColor]);
+
+  const activeIndexRef = useRef(0);
+  const [activeIndex, setActiveIndex] = useState(0);
 
   const translateY = useRef(new Animated.Value(0)).current;
   const heroScrollRef = useRef<ScrollView>(null);
   const thumbScrollRef = useRef<ScrollView>(null);
 
   const thumbScales = useRef(
-    allImages.map((_, i) => new Animated.Value(i === 0 ? 1 : 0.85))
+    Array.from({ length: MAX_GALLERY }, (_, i) => new Animated.Value(i === 0 ? 1 : 0.85))
   ).current;
+
+  /* Reset carousel to first image when color changes */
+  const handleSelectColor = useCallback(
+    (color: string) => {
+      setSelectedColor(color);
+      setActiveIndex(0);
+      activeIndexRef.current = 0;
+      heroScrollRef.current?.scrollTo({ x: 0, animated: false });
+      thumbScrollRef.current?.scrollTo({ x: 0, animated: false });
+      thumbScales.forEach((s, i) => s.setValue(i === 0 ? 1 : 0.85));
+    },
+    [thumbScales],
+  );
 
   const dismiss = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -208,7 +230,7 @@ export default function ProductDetailScreen() {
             <ColorPicker
               options={COLOR_OPTIONS}
               selectedColor={selectedColor}
-              onSelectColor={setSelectedColor}
+              onSelectColor={handleSelectColor}
             />
 
             {/* ── PRODUCT BODY ── */}
@@ -266,12 +288,7 @@ export default function ProductDetailScreen() {
                   activeOpacity={0.85}
                   onPress={handleAddToCart}
                 >
-                  <Text style={styles.addButtonText}>
-                    Add {quantity > 1 ? `${quantity} ` : ''}to Cart
-                    {quantity > 1
-                      ? ` · ${(product.price * quantity).toFixed(2)} ${product.currency}`
-                      : ''}
-                  </Text>
+                  <Text style={styles.addButtonText}>Add to Cart</Text>
                 </TouchableOpacity>
               </View>
             </View>

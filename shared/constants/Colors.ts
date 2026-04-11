@@ -7,6 +7,4 @@ export const BG = "#f5f5f5";
 export const COLOR_OPTIONS = [
   { label: 'Red',   hex: '#C8102E' },
   { label: 'Black', hex: '#111111' },
-  { label: 'White', hex: '#FFFFFF' },
-  { label: 'Gold',  hex: '#f9b418' },
 ];

@@ -110,7 +110,11 @@ export const categoryScreenStyles = StyleSheet.create({
   productsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: scale(12),
+    justifyContent: "space-between",
+  },
+  gridItem: {
+    width: "48%",
+    marginBottom: scale(10),
   },
   productCard: {
     width: "48%",
