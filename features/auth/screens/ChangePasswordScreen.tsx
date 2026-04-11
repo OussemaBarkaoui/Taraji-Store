@@ -62,7 +62,7 @@ export default function ChangePasswordScreen() {
       return;
     }
     Alert.alert("Success", "Your password has been updated.");
-    router.push("/LoginScreen");
+    router.push("/auth/login");
 	
   };
 
@@ -224,7 +224,7 @@ export default function ChangePasswordScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.backBtn}
-              onPress={() => router.push("/otpVerification")}
+              onPress={() => router.push("/auth/otpVerification")}
             >
               <Ionicons
                 name="arrow-back-outline"

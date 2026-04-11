@@ -295,7 +295,7 @@ export default function RegisterScreen() {
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push("/LoginScreen")}>
+            <TouchableOpacity onPress={() => router.push("/auth/login")}>
   <Text style={styles.footerLink}>Sign in →</Text>
 </TouchableOpacity>
           </View>

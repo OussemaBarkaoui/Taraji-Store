@@ -104,7 +104,7 @@ export default function LoginScreen() {
             <View style={[styles.fieldWrapper, { marginBottom: 0 }]}>
               <View style={styles.labelRow}>
                 <Text style={styles.fieldLabel}>PASSWORD</Text>
-                <TouchableOpacity onPress={() => router.push("/forgotPassword")}>
+                <TouchableOpacity onPress={() => router.push("/auth/forgotPassword")}>
                   <Text style={styles.forgotText}>Forgot?</Text>
                 </TouchableOpacity>
               </View>
@@ -143,7 +143,7 @@ export default function LoginScreen() {
           {/* CTA */}
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
-            {/* Sign in button */}
+            {/* Sign in button */} 
             <TouchableOpacity
               activeOpacity={0.88}
               style={styles.loginBtn}
@@ -177,7 +177,7 @@ export default function LoginScreen() {
             {/* Footer */}
             <View style={styles.footer}>
               <Text style={styles.footerText}>New to Taraji? </Text>
-              <Link href="/register">
+              <Link href="/auth/register">
                 <Text style={styles.footerLink}>Create account →</Text>
               </Link>
             </View>

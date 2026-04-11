@@ -1,1 +1,5 @@
-export { default } from "@/features/auth/screens/LoginScreen";
+import { Redirect } from "expo-router";
+
+export default function RootScreen() {
+  return <Redirect href="/auth/login" />;
+}

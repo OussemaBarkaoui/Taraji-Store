@@ -47,7 +47,7 @@ export default function OtpVerificationScreen() {
       );
       return;
     }
-    router.push("/changePassword");
+    router.push("/auth/changePassword");
   };
 
   const handleDigitChange = (value: string, index: number) => {
@@ -179,7 +179,7 @@ export default function OtpVerificationScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.backBtn}
-              onPress={() => router.push("/forgotPassword")}
+              onPress={() => router.push("/auth/forgotPassword")}
             >
               <Ionicons
                 name="arrow-back-outline"

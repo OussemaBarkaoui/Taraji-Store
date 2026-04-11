@@ -40,7 +40,7 @@ export default function ForgotPasswordScreen() {
       return;
     }
     Alert.alert("Check your inbox", "We sent you reset instructions.");
-    router.push("/otpVerification");
+    router.push("/auth/otpVerification");
   };
 
   return (
@@ -135,7 +135,7 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.backBtn}
-              onPress={() => router.push("/LoginScreen")}
+              onPress={() => router.push("/auth/login")}
             >
               <Ionicons name="arrow-back-outline" size={moderateScale(16)} color="rgba(255,255,255,0.5)" style={{ marginRight: scale(8) }} />
               <Text style={styles.backBtnText}>Back to Sign In</Text>
