@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from "react";
 import {
   Animated,
+  Modal,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
   Image,
+  TextInput,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
@@ -24,12 +26,42 @@ export default function CategoryScreen() {
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
+  const [searchQuery, setSearchQuery] = useState("");
+  const [filterModalVisible, setFilterModalVisible] = useState(false);
+  const [minPrice, setMinPrice] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
   // Filter products by category
   const categoryProducts =
     selectedCategory === "All"
       ? products
       : products.filter((p) => p.categories.includes(selectedCategory as string));
+
+  // Filter by search query
+  const searchFiltered = searchQuery.trim()
+    ? categoryProducts.filter((p) =>
+        p.title.toLowerCase().includes(searchQuery.toLowerCase()),
+      )
+    : categoryProducts;
+
+  // Apply price filter
+  const priceFiltered = (() => {
+    const min = minPrice ? parseFloat(minPrice) : 0;
+    const max = maxPrice ? parseFloat(maxPrice) : Infinity;
+    return searchFiltered.filter((p) => p.price >= min && p.price <= max);
+  })();
+
+  // Apply sorting
+  const finalProducts = (() => {
+    const sorted = [...priceFiltered];
+    if (sortBy === "priceLow") {
+      return sorted.sort((a, b) => a.price - b.price);
+    } else if (sortBy === "priceHigh") {
+      return sorted.sort((a, b) => b.price - a.price);
+    }
+    return sorted;
+  })();
 
   // Animation on mount
   useEffect(() => {
@@ -69,11 +101,17 @@ export default function CategoryScreen() {
     });
   };
 
+  const resetFilters = () => {
+    setMinPrice("");
+    setMaxPrice("");
+    setSortBy("none");
+  };
+
   return (
     <View style={categoryScreenStyles.screen}>
-      {/* Header */}
+      {/* Header with Search */}
       <View style={categoryScreenStyles.header}>
-        <View style={categoryScreenStyles.headerLeft}>
+        <View style={categoryScreenStyles.headerTop}>
           <TouchableOpacity
             style={categoryScreenStyles.backButton}
             onPress={handleBackPress}
@@ -81,6 +119,28 @@ export default function CategoryScreen() {
             <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
           </TouchableOpacity>
           <Text style={categoryScreenStyles.categoryTitle}>{selectedCategory}</Text>
+        </View>
+        <View style={categoryScreenStyles.searchBar}>
+          <Ionicons name="search" size={scale(18)} color="#999" />
+          <TextInput
+            style={categoryScreenStyles.searchInput}
+            placeholder="Search products..."
+            placeholderTextColor="#999"
+            value={searchQuery}
+            onChangeText={setSearchQuery}
+          />
+          {searchQuery.length > 0 && (
+            <TouchableOpacity onPress={() => setSearchQuery("")}>
+              <Ionicons name="close-circle" size={scale(18)} color="#999" />
+            </TouchableOpacity>
+          )}
+          <View style={categoryScreenStyles.searchDivider} />
+          <TouchableOpacity
+            style={categoryScreenStyles.filterButton}
+            onPress={() => setFilterModalVisible(true)}
+          >
+            <Ionicons name="options-outline" size={scale(20)} color={GOLD} />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -133,7 +193,7 @@ export default function CategoryScreen() {
         </ScrollView>
 
         {/* Products Grid */}
-        {categoryProducts.length === 0 ? (
+        {finalProducts.length === 0 ? (
           <View style={categoryScreenStyles.emptyState}>
             <Ionicons
               name="search-outline"
@@ -150,7 +210,7 @@ export default function CategoryScreen() {
           </View>
         ) : (
           <View style={categoryScreenStyles.productsGrid}>
-            {categoryProducts.map((product) => (
+            {finalProducts.map((product) => (
               <TouchableOpacity
                 key={product.id}
                 style={categoryScreenStyles.productCard}
@@ -210,6 +270,109 @@ export default function CategoryScreen() {
           </View>
         )}
       </Animated.ScrollView>
+
+      {/* Filter Modal */}
+      <Modal
+        visible={filterModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setFilterModalVisible(false)}
+      >
+        <View style={categoryScreenStyles.modalOverlay}>
+          <View style={categoryScreenStyles.filterModal}>
+            {/* Modal Header */}
+            <View style={categoryScreenStyles.filterModalHeader}>
+              <Text style={categoryScreenStyles.filterModalTitle}>Filters</Text>
+              <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
+                <Ionicons name="close" size={scale(24)} color="#333" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView
+              showsVerticalScrollIndicator={false}
+              contentContainerStyle={categoryScreenStyles.filterModalContent}
+            >
+              {/* Price Range Filter */}
+              <View style={categoryScreenStyles.filterSection}>
+                <Text style={categoryScreenStyles.filterSectionTitle}>Price Range</Text>
+                <View style={categoryScreenStyles.priceInputsRow}>
+                  <View style={categoryScreenStyles.priceInputWrapper}>
+                    <Text style={categoryScreenStyles.priceLabel}>Min</Text>
+                    <TextInput
+                      style={categoryScreenStyles.priceInput}
+                      placeholder="0"
+                      placeholderTextColor="#ccc"
+                      keyboardType="decimal-pad"
+                      value={minPrice}
+                      onChangeText={setMinPrice}
+                    />
+                  </View>
+                  <View style={categoryScreenStyles.priceDash}>
+                    <Text style={categoryScreenStyles.priceDashText}>-</Text>
+                  </View>
+                  <View style={categoryScreenStyles.priceInputWrapper}>
+                    <Text style={categoryScreenStyles.priceLabel}>Max</Text>
+                    <TextInput
+                      style={categoryScreenStyles.priceInput}
+                      placeholder="999999"
+                      placeholderTextColor="#ccc"
+                      keyboardType="decimal-pad"
+                      value={maxPrice}
+                      onChangeText={setMaxPrice}
+                    />
+                  </View>
+                </View>
+              </View>
+
+              {/* Sort Options */}
+              <View style={categoryScreenStyles.filterSection}>
+                <Text style={categoryScreenStyles.filterSectionTitle}>Sort By</Text>
+                {[
+                  { label: "None", value: "none" as const },
+                  { label: "Price: Low to High", value: "priceLow" as const },
+                  { label: "Price: High to Low", value: "priceHigh" as const },
+                ].map((option) => (
+                  <TouchableOpacity
+                    key={option.value}
+                    style={categoryScreenStyles.sortOption}
+                    onPress={() => setSortBy(option.value)}
+                  >
+                    <View
+                      style={[
+                        categoryScreenStyles.sortRadio,
+                        sortBy === option.value && categoryScreenStyles.sortRadioActive,
+                      ]}
+                    >
+                      {sortBy === option.value && (
+                        <View style={categoryScreenStyles.sortRadioDot} />
+                      )}
+                    </View>
+                    <Text style={categoryScreenStyles.sortOptionText}>{option.label}</Text>
+                  </TouchableOpacity>
+                ))}
+              </View>
+            </ScrollView>
+
+            {/* Modal Footer */}
+            <View style={categoryScreenStyles.filterModalFooter}>
+              <TouchableOpacity
+                style={categoryScreenStyles.resetButton}
+                onPress={resetFilters}
+              >
+                <Text style={categoryScreenStyles.resetButtonText}>Reset</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={categoryScreenStyles.applyButton}
+                onPress={() => setFilterModalVisible(false)}
+              >
+                <Text style={categoryScreenStyles.applyButtonText}>Apply</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 }
+
+
