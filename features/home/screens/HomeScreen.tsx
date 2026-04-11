@@ -25,6 +25,7 @@ import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
+import ForKids from "../components/ForKids";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -163,7 +164,10 @@ export default function HomeScreen() {
                     >
                       {product.title}
                     </Text>
-                    <Text style={homeScreenStyles.searchResultCategory} numberOfLines={1}>
+                    <Text
+                      style={homeScreenStyles.searchResultCategory}
+                      numberOfLines={1}
+                    >
                       {product.categories?.[0] ?? "Product"}
                     </Text>
                     <Text style={homeScreenStyles.searchResultPrice}>
@@ -204,11 +208,7 @@ export default function HomeScreen() {
               <Text style={homeScreenStyles.searchFooterText}>
                 View all {searchFiltered.length} results
               </Text>
-              <Ionicons
-                name="arrow-forward"
-                size={scale(14)}
-                color={GOLD}
-              />
+              <Ionicons name="arrow-forward" size={scale(14)} color={GOLD} />
             </TouchableOpacity>
           )}
         </View>
@@ -318,14 +318,8 @@ export default function HomeScreen() {
                   });
                 }}
               >
-                <Ionicons
-                  name={cat.icon}
-                  size={scale(16)}
-                  color="#777"
-                />
-                <Text style={homeScreenStyles.categoryLabel}>
-                  {cat.label}
-                </Text>
+                <Ionicons name={cat.icon} size={scale(16)} color="#777" />
+                <Text style={homeScreenStyles.categoryLabel}>{cat.label}</Text>
               </TouchableOpacity>
             );
           })}
@@ -366,10 +360,13 @@ export default function HomeScreen() {
                 <ProductCard
                   key={item.id}
                   title={item.title}
+                  subtitle={item.categories?.[0]}
                   price={item.price}
                   currency={item.currency}
                   imageUri={item.heroImage}
                   stockLabel={item.stockLabel}
+                  badge={item.stockLabel === "New" ? "new" : undefined}
+                  sizes={item.sizes?.slice(0, 4)}
                   isFavorite={isFavorite(item.id)}
                   onPressFavorite={() => {
                     if (isFavorite(item.id)) {
@@ -389,7 +386,11 @@ export default function HomeScreen() {
             </ScrollView>
           )}
         </View>
-
+        <ForKids
+          onPress={(id: string) =>
+            router.push({ pathname: "/product/[id]", params: { id } })
+          }
+        />
         {/* Best Sellers */}
         <BestSellers
           onPress={(id: string) =>

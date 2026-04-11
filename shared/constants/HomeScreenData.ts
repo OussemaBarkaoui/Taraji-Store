@@ -39,8 +39,8 @@ export const BANNERS = [
 
 export const PROMOS = [
   { id: "1", label: "HOME\nKITS", icon: "👕" },
-  { id: "2", label: "ENFANTS ET\nBÉBÉS", icon: "🍼" },
-  { id: "3", label: "ACCESSOIRES", icon: "🎽" },
+  { id: "2", label: "KIDS AND\nBABYS", icon: "🍼" },
+  { id: "3", label: "ACCESSORIES", icon: "🎽" },
   { id: "4", label: "TRAINING\nGEAR", icon: "⚡" },
   { id: "5", label: "LIFESTYLE", icon: "🏆" },
 ];

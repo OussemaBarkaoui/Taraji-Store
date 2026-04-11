@@ -103,7 +103,7 @@ export const homeScreenStyles = StyleSheet.create({
   // Search Results Dropdown
   searchDropdown: {
     position: "absolute",
-    top: verticalScale(155),
+    top: verticalScale(172),
     left: scale(16),
     right: scale(16),
     backgroundColor: "#fff",

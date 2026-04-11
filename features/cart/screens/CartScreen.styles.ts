@@ -293,7 +293,8 @@ export const CartScreensStyles = StyleSheet.create({
     shadowColor: '#000',
     shadowOffset: { width: 0, height: -3 },
     shadowOpacity: 0.08,
-    shadowRadius: 6,
+    shadowRadius: 20,
+    borderRadius: scale(18),
   },
   checkoutLeft: {},
   checkoutTotalLabel: {

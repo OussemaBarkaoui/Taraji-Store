@@ -45,7 +45,7 @@ export default function PromoStrip() {
           </View>
           <Text style={styles.label}>{promo.label}</Text>
           <View style={styles.btn}>
-            <Text style={styles.btnText}>DÉCOUVRIR</Text>
+            <Text style={styles.btnText}>DISCOVER</Text>
             <Text style={styles.btnArrow}>→</Text>
           </View>
         </TouchableOpacity>
