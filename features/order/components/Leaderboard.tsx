@@ -373,11 +373,7 @@ function LeaderRow({
           />
         </View>
 
-        {entry.isCurrentUser && (
-          <View style={styles.youPill}>
-            <Text style={styles.youText}>YOU</Text>
-          </View>
-        )}
+        
 
         <View style={styles.ptsWrap}>
           <Text

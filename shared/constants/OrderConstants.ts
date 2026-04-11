@@ -52,7 +52,7 @@ export const LEADERBOARD: LeaderboardEntry[] = [
   { rank: 3, name: "Mohamed Khouaja", initials: "MK", points: 4650, badge: "bronze", trend: "down" },
   { rank: 4, name: "Leila Hassan", initials: "LH", points: 3920, trend: "up" },
   { rank: 5, name: "Karim Mkhallef", initials: "KM", points: 3200, trend: "same" },
-  { rank: 287, name: "Oussema Barkaoui", initials: "OB", points: 2450, isCurrentUser: true, trend: "up" },
+  { rank: 287, name: "You", initials: "OB", points: 2450, isCurrentUser: true, trend: "up" },
 ];
 
 export const CART_ITEMS_COUNT = 4;
