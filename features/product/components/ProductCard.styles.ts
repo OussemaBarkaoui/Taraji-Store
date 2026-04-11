@@ -32,7 +32,7 @@ export const productCardStyles = StyleSheet.create({
   /* ── image section ── */
   imageWrap: {
     width: "100%",
-    height: verticalScale(220),
+    height: verticalScale(170),
     backgroundColor: "#1a1a1a",
     position: "relative",
     overflow: "hidden",
@@ -48,7 +48,7 @@ export const productCardStyles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: "55%",
+    height: "30%",
   },
 
   /* ── top row: badge left, heart right ── */
@@ -144,9 +144,9 @@ export const productCardStyles = StyleSheet.create({
 
   /* ── info section ── */
   infoBar: {
-    paddingHorizontal: scale(12),
-    paddingTop: verticalScale(10),
-    paddingBottom: verticalScale(12),
+    paddingHorizontal: scale(10),
+    paddingTop: verticalScale(8),
+    paddingBottom: verticalScale(10),
     backgroundColor: "#0d0d0d",
   },
   title: {
@@ -161,7 +161,7 @@ export const productCardStyles = StyleSheet.create({
     fontWeight: "500",
     color: "rgba(249,180,24,0.35)",
     letterSpacing: 0.3,
-    marginBottom: verticalScale(8),
+    marginBottom: verticalScale(4),
     textTransform: "uppercase",
   },
 
@@ -179,7 +179,7 @@ export const productCardStyles = StyleSheet.create({
     alignItems: "baseline",
   },
   price: {
-    fontSize: responsiveFontSize(20),
+    fontSize: responsiveFontSize(17),
     fontWeight: "800",
     color: "#f9b418",
     letterSpacing: -0.5,
@@ -201,9 +201,9 @@ export const productCardStyles = StyleSheet.create({
 
   /* add-to-cart button */
   cartBtn: {
-    width: moderateScale(36),
-    height: moderateScale(36),
-    borderRadius: moderateScale(12),
+    width: moderateScale(32),
+    height: moderateScale(32),
+    borderRadius: moderateScale(10),
     backgroundColor: "#f9b418",
     alignItems: "center",
     justifyContent: "center",
@@ -222,8 +222,8 @@ export const productCardStyles = StyleSheet.create({
   sizesRow: {
     flexDirection: "row",
     gap: scale(4),
-    marginTop: verticalScale(8),
-    marginBottom: verticalScale(2),
+    marginTop: verticalScale(5),
+    marginBottom: verticalScale(1),
   },
   sizePill: {
     paddingHorizontal: scale(7),
