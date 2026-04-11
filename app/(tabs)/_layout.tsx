@@ -108,7 +108,7 @@ function CustomTabBar({ state, navigation }: any) {
 
   return (
     <View style={[barS.container, { paddingBottom: insets.bottom + 10 }]} pointerEvents="box-none">
-      <BlurView intensity={40} tint="dark" style={barS.blur} pointerEvents="none">
+      <BlurView intensity={90} tint="dark" style={barS.blur} pointerEvents="none">
         <View style={barS.inner} pointerEvents="auto">
           {state.routes.map((route: any, index: number) => {
             const tab = TABS.find((t) => t.name === route.name);

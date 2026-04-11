@@ -7,11 +7,8 @@ export default function RootLayout() {
     <FavoritesProvider>
       <CartProvider>
         <Stack screenOptions={{ headerShown: false }}>
-          <Stack.Screen name="index" />
-          <Stack.Screen name="register" />
-          <Stack.Screen name="forgotPassword" options={{ presentation: "modal" }} />
-          <Stack.Screen name="otpVerification" />
-          <Stack.Screen name="changePassword" />
+          <Stack.Screen name="index" options={{ headerShown: false }} />
+          <Stack.Screen name="auth" options={{ headerShown: false }} />
           <Stack.Screen name="(tabs)" />
           <Stack.Screen
             name="product/[id]"
@@ -31,6 +28,7 @@ export default function RootLayout() {
               headerShown: false,
             }}
           />
+          <Stack.Screen name="category/[label]" />
         </Stack>
       </CartProvider>
     </FavoritesProvider>

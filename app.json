@@ -11,13 +11,14 @@
       "resizeMode": "contain",
       "backgroundColor": "#00000000"
     },
+    "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/tarajiLogo.png",
-        "backgroundColor": "#ffffff"
+        "foregroundImage": "./assets/tarajistore.png",
+        "backgroundColor": "#00000000"
       },
       "predictiveBackGestureEnabled": false
     },
