@@ -6,17 +6,17 @@ import {
   Text,
   TouchableOpacity,
   View,
-  Image,
   TextInput,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { categoryScreenStyles } from "./CategoryScreen.styles";
-import { scale, verticalScale } from "@/shared/utils/responsive";
+import { scale } from "@/shared/utils/responsive";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { products } from "@/features/product/data/products";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { CATEGORIES } from "@/shared/constants/HomeScreenData";
+import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -211,61 +211,31 @@ export default function CategoryScreen() {
         ) : (
           <View style={categoryScreenStyles.productsGrid}>
             {finalProducts.map((product) => (
-              <TouchableOpacity
-                key={product.id}
-                style={categoryScreenStyles.productCard}
-                activeOpacity={0.85}
+              <View key={product.id} style={categoryScreenStyles.gridItem}>
+              <CategoryProductCard
+                title={product.title}
+                subtitle={product.categories?.[0]}
+                price={product.price}
+                currency={product.currency}
+                imageUri={product.heroImage}
+                stockLabel={product.stockLabel}
+                badge={product.stockLabel === "New" ? "new" : undefined}
+                isFavorite={isFavorite(product.id)}
+                onPressFavorite={() => {
+                  if (isFavorite(product.id)) {
+                    removeFavorite(product.id);
+                  } else {
+                    addFavorite(product.id);
+                  }
+                }}
                 onPress={() =>
                   router.push({
                     pathname: "/product/[id]",
                     params: { id: product.id },
                   })
                 }
-              >
-                <TouchableOpacity
-                  style={categoryScreenStyles.heartBtn}
-                  onPress={() => {
-                    if (isFavorite(product.id)) {
-                      removeFavorite(product.id);
-                    } else {
-                      addFavorite(product.id);
-                    }
-                  }}
-                  activeOpacity={0.7}
-                >
-                  <Ionicons
-                    name={isFavorite(product.id) ? "heart" : "heart-outline"}
-                    size={scale(20)}
-                    color={isFavorite(product.id) ? GOLD : "#fff"}
-                  />
-                </TouchableOpacity>
-                <Image
-                  source={{ uri: product.heroImage }}
-                  style={categoryScreenStyles.productImage}
-                  resizeMode="cover"
-                />
-                <View style={categoryScreenStyles.productInfo}>
-                  <View>
-                    <Text
-                      numberOfLines={2}
-                      style={categoryScreenStyles.productName}
-                    >
-                      {product.title}
-                    </Text>
-                    <Text style={categoryScreenStyles.productPrice}>
-                      {product.currency} {product.price}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    style={categoryScreenStyles.addButton}
-                    activeOpacity={0.8}
-                  >
-                    <Text style={categoryScreenStyles.addButtonText}>
-                      Add to Cart
-                    </Text>
-                  </TouchableOpacity>
-                </View>
-              </TouchableOpacity>
+              />
+              </View>
             ))}
           </View>
         )}
