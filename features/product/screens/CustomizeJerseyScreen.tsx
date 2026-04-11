@@ -431,8 +431,8 @@ export default function CustomizeJerseyScreen() {
           activeOpacity={0.85}
           onPress={handleAddToCart}
         >
-          <Ionicons name="cart-outline" size={scale(18)} color={DARK_RED} />
-          <Text style={styles.addToCartText}>Add to Cart</Text>
+          <Ionicons name="arrow-forward" size={scale(18)} color={DARK_RED} />
+          <Text style={styles.addToCartText}>Checkout</Text>
         </TouchableOpacity>
       </View>
     </View>
