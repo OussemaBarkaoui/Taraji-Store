@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
@@ -18,6 +19,7 @@ import { CartScreensStyles } from './CartScreen.styles';
 const SHIPPING_FEE = 7.0;
 
 export default function CartScreen() {
+  const router = useRouter();
   const { cartItems, updateQuantity, removeItem, appliedCoupon, removeCoupon, applyCoupon } = useCart();
   const [couponInput, setCouponInput] = useState('');
 
@@ -252,7 +254,11 @@ export default function CartScreen() {
           <Text style={CartScreensStyles.checkoutTotalLabel}>Total</Text>
           <Text style={CartScreensStyles.checkoutTotal}>{total.toFixed(2)} TND</Text>
         </View>
-        <TouchableOpacity style={CartScreensStyles.checkoutBtn} activeOpacity={0.85}>
+        <TouchableOpacity
+          style={CartScreensStyles.checkoutBtn}
+          activeOpacity={0.85}
+          onPress={() => router.push('/checkout')}
+        >
           <Text style={CartScreensStyles.checkoutBtnText}>Checkout</Text>
           <Ionicons name="arrow-forward" size={scale(18)} color="#9b1917" />
         </TouchableOpacity>

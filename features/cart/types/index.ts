@@ -18,4 +18,5 @@ export type CartContextType = {
   appliedCoupon: Coupon | null;
   applyCoupon: (coupon: Coupon) => void;
   removeCoupon: () => void;
+  clearCart: () => void;
 };
