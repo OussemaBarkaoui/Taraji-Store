@@ -29,6 +29,13 @@ export default function RootLayout() {
             }}
           />
           <Stack.Screen name="category/[label]" />
+          <Stack.Screen
+            name="checkout"
+            options={{
+              animation: 'slide_from_right',
+              headerShown: false,
+            }}
+          />
         </Stack>
       </CartProvider>
     </FavoritesProvider>
