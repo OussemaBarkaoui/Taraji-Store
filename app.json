@@ -5,9 +5,8 @@
     "slug": "TarajiMobile",
     "orientation": "portrait",
     "icon": "./assets/tarajiLogo.png",
-    "userInterfaceStyle": "light",
     "splash": {
-      "image": "./assets/tarajiLogo.png",
+      "image": "./assets/tarajiapplogo.png",
       "resizeMode": "contain",
       "backgroundColor": "#00000000"
     },
@@ -17,20 +16,20 @@
     },
     "android": {
       "adaptiveIcon": {
-        "foregroundImage": "./assets/tarajistore.png",
+        "foregroundImage": "./assets/tarajiapplogo.png",
         "backgroundColor": "#00000000"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/tarajiLogo.png"
+      "favicon": "./assets/tarajiapplogo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/tarajiLogo.png",
+          "image": "./assets/tarajiLogo.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff"

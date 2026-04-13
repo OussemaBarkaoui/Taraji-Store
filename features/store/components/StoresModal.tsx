@@ -93,8 +93,8 @@ export const STORES: Store[] = [
     phone: "98813319",
     hours: "Lun–Dim  10h00 – 22h00",
     mapsUrl: "https://maps.app.goo.gl/FJtnBb1oZHLKKuiL6",
-    lat: 36.8600,
-    lng: 10.2040,
+    lat: 36.85260575679685,
+    lng:  10.257713447545436
   },
 ];
 
