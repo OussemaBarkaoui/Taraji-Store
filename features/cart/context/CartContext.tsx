@@ -65,6 +65,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     setAppliedCoupon(null);
   }, []);
 
+  const clearCart = useCallback(() => {
+    setCartItems([]);
+    setAppliedCoupon(null);
+  }, []);
+
   return (
     <CartContext.Provider
       value={{
@@ -75,6 +80,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         appliedCoupon,
         applyCoupon,
         removeCoupon,
+        clearCart,
       }}
     >
       {children}
