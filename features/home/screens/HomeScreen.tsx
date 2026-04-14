@@ -26,6 +26,7 @@ import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 import ForKids from "../components/ForKids";
+import NewArrival from "../components/NewArrival";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -386,16 +387,24 @@ export default function HomeScreen() {
             </ScrollView>
           )}
         </View>
+        <NewArrival
+          onPress={(id: string) =>
+            router.push({ pathname: "/product/[id]", params: { id } })
+          }
+          onSeeAll={() => router.push("/newArrival")}
+        />
         <ForKids
           onPress={(id: string) =>
             router.push({ pathname: "/product/[id]", params: { id } })
           }
+          onSeeAll={() => router.push("/forKids")}
         />
         {/* Best Sellers */}
         <BestSellers
           onPress={(id: string) =>
             router.push({ pathname: "/product/[id]", params: { id } })
           }
+          onSeeAll={() => router.push("/bestSellers")}
         />
 
         {/* Promos */}

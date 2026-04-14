@@ -6,9 +6,10 @@ import { bestSellersStyles as styles } from "./BestSellers.styles";
 
 type Props = {
   onPress: (id: string) => void;
+  onSeeAll?: () => void;
 };
 
-export default function BestSellers({ onPress }: Props) {
+export default function BestSellers({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const best = products.slice(0, 6);
 
@@ -25,9 +26,9 @@ export default function BestSellers({ onPress }: Props) {
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>Best Sellers</Text>
-          <Text style={styles.subtitle}>Most loved by fans</Text>
+          <Text style={styles.subtitle}>Discover our most popular items</Text>
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onSeeAll}>
           <Text style={styles.seeAll}>See All</Text>
         </TouchableOpacity>
       </View>

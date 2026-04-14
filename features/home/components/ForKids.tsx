@@ -6,9 +6,10 @@ import { forKidsStyles as styles } from "./ForKids.styles";
 
 type Props = {
   onPress: (id: string) => void;
+  onSeeAll?: () => void;
 };
 
-export default function ForKids({ onPress }: Props) {
+export default function ForKids({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const best = products.slice(0, 6);
 
@@ -25,9 +26,9 @@ export default function ForKids({ onPress }: Props) {
       <View style={styles.header}>
         <View>
           <Text style={styles.title}>For Kids</Text>
-          <Text style={styles.subtitle}>Most loved by fans</Text>
+          <Text style={styles.subtitle}>Discover our collection for little ones</Text>
         </View>
-        <TouchableOpacity>
+        <TouchableOpacity onPress={onSeeAll}>
           <Text style={styles.seeAll}>See All</Text>
         </TouchableOpacity>
       </View>
