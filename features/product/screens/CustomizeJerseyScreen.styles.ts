@@ -1,4 +1,4 @@
-import { Dimensions, StyleSheet } from "react-native";
+import { Dimensions, Platform, StyleSheet } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
@@ -19,7 +19,7 @@ export const customizeStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
-    paddingTop: verticalScale(52),
+    paddingTop: Platform.OS === "ios" ? verticalScale(7) : verticalScale(52),
     paddingHorizontal: scale(20),
     paddingBottom: verticalScale(12),
   },
@@ -51,7 +51,6 @@ export const customizeStyles = StyleSheet.create({
 
   // ── Jersey Preview
   jerseySection: {
-    flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     paddingVertical: verticalScale(8),
@@ -60,170 +59,71 @@ export const customizeStyles = StyleSheet.create({
   },
   jerseyGlow: {
     position: "absolute",
-    width: SCREEN_WIDTH * 0.6,
-    height: SCREEN_WIDTH * 0.6,
-    borderRadius: SCREEN_WIDTH * 0.3,
-    left: SCREEN_WIDTH * 0.05,
-    top: verticalScale(20),
+    width: SCREEN_WIDTH * 0.7,
+    height: SCREEN_WIDTH * 0.7,
+    borderRadius: SCREEN_WIDTH * 0.35,
+    top: verticalScale(10),
   },
 
-  // Back jersey (main)
+  // Jersey (single view)
   jerseyBackWrap: {
-    width: SCREEN_WIDTH * 0.70,
-    height: SCREEN_WIDTH * 0.68,
+    width: SCREEN_WIDTH * 0.85,
+    height: SCREEN_WIDTH * 0.85,
     position: "relative",
     alignItems: "center",
     justifyContent: "center",
-    zIndex: 2,
+  },
+  flipBtn: {
+    position: "absolute",
+    bottom: verticalScale(50),
+    right: scale(20),
+    width: scale(38),
+    height: scale(38),
+    borderRadius: scale(19),
+    backgroundColor: "rgba(255,255,255,0.15)",
+    alignItems: "center",
+    justifyContent: "center",
   },
   jerseyImage: {
     width: "100%",
     height: "100%",
   },
+  jerseyImageStacked: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+  },
 
   // Name + Number overlay — positioned higher
   jerseyNameOverlay: {
     position: "absolute",
-    top: "18%",
+    top: "25%",
     alignItems: "center",
-    width: "100%",
+    width: "50%",
   },
-  // Arc container for the name letters
-  arcContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    alignItems: "flex-end",
-    height: scale(28),
-    marginBottom: verticalScale(0),
-  },
-  arcLetter: {
-    fontSize: scale(14),
-    fontWeight: "900",
+  jerseyNameText: {
+    fontFamily: "BebasNeue",
+    fontWeight: "400",
+    fontStyle: "normal",
     color: "#fff",
     letterSpacing: 1.5,
-    textTransform: "uppercase",
-    textShadowColor: "rgba(0,0,0,0.8)",
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 4,
     textAlign: "center",
+    textTransform: "uppercase",
+    right: scale(2.8),
   },
-  jerseyNumberText: {
-    fontSize: scale(46),
-    fontWeight: "900",
-    color: "#fff",
-    lineHeight: scale(50),
-    textShadowColor: "rgba(0,0,0,0.8)",
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 8,
+  jerseyNumberRow: {
+    flexDirection: "row",
+    justifyContent: "center",
+    alignItems: "center",
     marginTop: verticalScale(-2),
+    gap: scale(2),
+    top: scale(15),
+    right: scale(3),
   },
-
-  // Side jersey with CAF badge
-  jerseySideWrap: {
-    width: SCREEN_WIDTH * 0.70,
-    height: SCREEN_WIDTH * 0.68,
-    position: "relative",
-    marginLeft: -scale(90),
-    zIndex: 1,
-  },
-  jerseySideImage: {
-    width: "100%",
-    height: "100%",
-  },
-  cafBadgeWrap: {
-    position: "absolute",
-    top: "25%",
-    left: "38%",
-    width: scale(40),
-    height: scale(38),
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  cafBadge: {
-    width: "60%",
-    height: "100%",
-  },
-
-  // ── CAF Toggle
-  cafToggleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    backgroundColor: "#f8f8f8",
-    borderRadius: scale(16),
-    paddingVertical: verticalScale(14),
-    paddingHorizontal: scale(16),
-    marginBottom: verticalScale(16),
-    borderWidth: 2,
-    borderColor: "#f0f0f0",
-  },
-  cafToggleRowActive: {
-    borderColor: GOLD + "55",
-    backgroundColor: "#fffdf5",
-  },
-  cafToggleLeft: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: scale(12),
-    flex: 1,
-  },
-  cafToggleIcon: {
-    width: scale(36),
-    height: scale(36),
-    borderRadius: scale(10),
-    backgroundColor: "#fff",
-    alignItems: "center",
-    justifyContent: "center",
-    elevation: 1,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-  },
-  cafToggleIconImage: {
-    width: scale(24),
-    height: scale(24),
-  },
-  cafToggleInfo: {
-    flex: 1,
-  },
-  cafToggleTitle: {
-    fontSize: scale(13),
-    fontWeight: "700",
-    color: BLACK,
-  },
-  cafToggleSub: {
-    fontSize: scale(11),
-    color: "#999",
-    fontWeight: "500",
-    marginTop: verticalScale(1),
-  },
-  cafToggleFee: {
-    fontWeight: "800",
-    color: DARK_RED,
-  },
-  // Toggle switch
-  toggleTrack: {
-    width: scale(48),
-    height: scale(28),
-    borderRadius: scale(14),
-    backgroundColor: "#ddd",
-    justifyContent: "center",
-    paddingHorizontal: scale(3),
-  },
-  toggleTrackActive: {
-    backgroundColor: GOLD,
-  },
-  toggleThumb: {
-    width: scale(22),
-    height: scale(22),
-    borderRadius: scale(11),
-    backgroundColor: "#fff",
-    elevation: 2,
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.15,
-    shadowRadius: 2,
+  jerseyDigitImage: {
+    width: scale(30),
+    height: scale(55),
+    tintColor: "#fff",
   },
 
   // ── Form Panel
@@ -232,6 +132,7 @@ export const customizeStyles = StyleSheet.create({
     backgroundColor: "#fff",
     borderTopLeftRadius: scale(30),
     borderTopRightRadius: scale(30),
+    marginTop: verticalScale(-40),
     paddingTop: verticalScale(24),
     paddingHorizontal: scale(24),
     elevation: 20,
@@ -239,6 +140,7 @@ export const customizeStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: -8 },
     shadowOpacity: 0.2,
     shadowRadius: 20,
+    zIndex: 3,
   },
   formScrollContent: {
     paddingBottom: verticalScale(120),
@@ -368,6 +270,36 @@ export const customizeStyles = StyleSheet.create({
     color: DARK_RED,
   },
 
+  // ── Size Selector
+  sizeRow: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: scale(8),
+  },
+  sizeChip: {
+    minWidth: scale(48),
+    height: scale(44),
+    borderRadius: scale(12),
+    backgroundColor: "#f5f5f5",
+    alignItems: "center",
+    justifyContent: "center",
+    borderWidth: 1.5,
+    borderColor: "transparent",
+    paddingHorizontal: scale(12),
+  },
+  sizeChipActive: {
+    backgroundColor: GOLD + "18",
+    borderColor: GOLD,
+  },
+  sizeChipText: {
+    fontSize: scale(14),
+    fontWeight: "800",
+    color: "#777",
+  },
+  sizeChipTextActive: {
+    color: DARK_RED,
+  },
+
   // ── Preview Badge
   previewBadge: {
     flexDirection: "row",
@@ -411,6 +343,7 @@ export const customizeStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: -4 },
     shadowOpacity: 0.08,
     shadowRadius: 8,
+    zIndex: 5,
   },
   priceCol: {
     gap: verticalScale(2),
