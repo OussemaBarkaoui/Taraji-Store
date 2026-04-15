@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useState } from "react";
 import {
   Image,
+  KeyboardAvoidingView,
+  Platform,
   ScrollView,
   Text,
   TextInput,
@@ -12,73 +14,65 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale } from "@/shared/utils/responsive";
 import { products } from "@/features/product/data/products";
-import { useCart } from "@/features/cart/context/CartContext";
 import {
   customizeStyles as styles,
   GOLD,
   DARK_RED,
-  SCREEN_WIDTH,
 } from "./CustomizeJerseyScreen.styles";
 
 const QUICK_NUMBERS = ["7", "10", "14", "23", "99"];
 const CUSTOMIZATION_FEE = 25;
-const CAF_BADGE_FEE = 15;
 
-// Arc geometry for name across shoulders
-function ArcName({ name }: { name: string }) {
-  const letters = name.split("");
-  const count = letters.length;
+const DIGIT_IMAGES: Record<string, any> = {
+  "0": require("@/assets/customization/numbers/0.png"),
+  "1": require("@/assets/customization/numbers/1.png"),
+  "2": require("@/assets/customization/numbers/2.png"),
+  "3": require("@/assets/customization/numbers/3.png"),
+  "4": require("@/assets/customization/numbers/4.png"),
+  "5": require("@/assets/customization/numbers/5.png"),
+  "6": require("@/assets/customization/numbers/6.png"),
+  "7": require("@/assets/customization/numbers/7.png"),
+  "8": require("@/assets/customization/numbers/8.png"),
+  "9": require("@/assets/customization/numbers/9.png"),
+};
 
-  // Arc params: total arc angle spreads with more letters
-  const totalArc = Math.min(count * 5, 40); // degrees
-  const radius = SCREEN_WIDTH * 0.38;
-
-  const positions = useMemo(() => {
-    return letters.map((_, i) => {
-      const angle =
-        count === 1
-          ? 0
-          : -totalArc / 2 + (i / (count - 1)) * totalArc;
-      const rad = (angle * Math.PI) / 180;
-      // Y offset creates the arc curve (higher at edges, lower in center)
-      const yOffset = radius - radius * Math.cos(rad);
-      return { angle, yOffset };
-    });
-  }, [count, totalArc, radius, letters]);
-
+function JerseyNumber({ number }: { number: string }) {
+  const digits = number.split("");
   return (
-    <View style={styles.arcContainer}>
-      {letters.map((letter, i) => (
-        <Text
-          key={`${i}-${letter}`}
-          style={[
-            styles.arcLetter,
-            {
-              transform: [
-                { translateY: positions[i].yOffset },
-                { rotate: `${positions[i].angle}deg` },
-              ],
-            },
-          ]}
-        >
-          {letter}
-        </Text>
+    <View style={styles.jerseyNumberRow}>
+      {digits.map((d, i) => (
+        <Image
+          key={`${i}-${d}`}
+          source={DIGIT_IMAGES[d]}
+          style={styles.jerseyDigitImage}
+          resizeMode="contain"
+        />
       ))}
     </View>
+  );
+}
+
+function JerseyName({ name }: { name: string }) {
+  const count = name.length;
+  const base = scale(count <= 8 ? 18 : 18 - (count - 7));
+  const fontSize = Platform.OS === "ios" ? base * 1.4 : base;
+
+  return (
+    <Text style={[styles.jerseyNameText, { fontSize }]}>{name}</Text>
   );
 }
 
 export default function CustomizeJerseyScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const router = useRouter();
-  const { addToCart } = useCart();
   const product = products.find((p) => p.id === productId);
 
   const [playerName, setPlayerName] = useState("");
   const [playerNumber, setPlayerNumber] = useState("");
+  const [selectedSize, setSelectedSize] = useState(product?.sizes[0] ?? "");
   const [nameFocused, setNameFocused] = useState(false);
   const [numberFocused, setNumberFocused] = useState(false);
-  const [cafBadgeEnabled, setCafBadgeEnabled] = useState(false);
+  const [showBack, setShowBack] = useState(true);
 
   const displayName = playerName.trim() || "YOUR NAME";
   const displayNumber = playerNumber || "00";
@@ -87,9 +81,7 @@ export default function CustomizeJerseyScreen() {
   const hasCustomization =
     playerName.trim().length > 0 || playerNumber.length > 0;
   const totalPrice =
-    basePrice +
-    (hasCustomization ? CUSTOMIZATION_FEE : 0) +
-    (cafBadgeEnabled ? CAF_BADGE_FEE : 0);
+    basePrice + (hasCustomization ? CUSTOMIZATION_FEE : 0);
 
   const incrementNumber = useCallback(() => {
     setPlayerNumber((prev) => {
@@ -108,28 +100,21 @@ export default function CustomizeJerseyScreen() {
   const handleReset = useCallback(() => {
     setPlayerName("");
     setPlayerNumber("");
-    setCafBadgeEnabled(false);
+    setSelectedSize(product?.sizes[0] ?? "");
   }, []);
 
-  const handleAddToCart = useCallback(() => {
+  const handleCheckout = useCallback(() => {
     if (!product) return;
-    const customName = playerName.trim();
-    const customNum = playerNumber;
-    const customLabel =
-      customName || customNum
-        ? ` (${[customName, customNum ? `#${customNum}` : ""].filter(Boolean).join(" ")})`
-        : "";
-
-    addToCart({
-      productId: product.id,
-      size: product.sizes[0] ?? "TU",
-      color: `Custom${customLabel}`,
-      quantity: 1,
+    router.push({
+      pathname: "/custom-checkout",
+      params: {
+        productId: product.id,
+        playerName: playerName.trim(),
+        playerNumber,
+        selectedSize: selectedSize || (product.sizes[0] ?? "TU"),
+      },
     });
-
-    if (router.canGoBack()) router.back();
-    else router.replace("/(tabs)/home");
-  }, [addToCart, product, playerName, playerNumber, router]);
+  }, [product, playerName, playerNumber, selectedSize, router]);
 
   const goBack = useCallback(() => {
     if (router.canGoBack()) router.back();
@@ -171,40 +156,40 @@ export default function CustomizeJerseyScreen() {
           style={styles.jerseyGlow}
         />
 
-        {/* Back jersey with name + number */}
         <View style={styles.jerseyBackWrap}>
           <Image
-            source={require("@/assets/taraji-jersey-back.png")}
-            style={styles.jerseyImage}
+            source={require("@/assets/customization/jerseys/home-wd-back (1).png")}
+            style={[styles.jerseyImage, styles.jerseyImageStacked, { opacity: showBack ? 1 : 0 }]}
             resizeMode="contain"
           />
-          <View style={styles.jerseyNameOverlay}>
-            <ArcName name={displayName} />
-            <Text style={styles.jerseyNumberText}>{displayNumber}</Text>
-          </View>
-        </View>
-
-        {/* Side jersey with optional CAF badge */}
-        <View style={styles.jerseySideWrap}>
           <Image
-            source={require("@/assets/taraji-jersey-side.png")}
-            style={styles.jerseySideImage}
+            source={require("@/assets/customization/jerseys/home-wd-front (1).png")}
+            style={[styles.jerseyImage, styles.jerseyImageStacked, { opacity: showBack ? 0 : 1 }]}
             resizeMode="contain"
           />
-          {cafBadgeEnabled && (
-            <View style={styles.cafBadgeWrap}>
-              <Image
-                source={require("@/assets/caf-logo.png")}
-                style={styles.cafBadge}
-                resizeMode="contain"
-              />
+          {showBack && (
+            <View style={styles.jerseyNameOverlay}>
+              <JerseyName name={displayName} />
+              <JerseyNumber number={displayNumber} />
             </View>
           )}
         </View>
+
+        <TouchableOpacity
+          style={styles.flipBtn}
+          onPress={() => setShowBack((prev) => !prev)}
+          activeOpacity={0.7}
+        >
+          <Ionicons name="sync-outline" size={scale(18)} color="#fff" />
+        </TouchableOpacity>
       </View>
 
       {/* ── Form Panel ── */}
-      <View style={styles.formPanel}>
+      <KeyboardAvoidingView
+        style={styles.formPanel}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={0}
+      >
         <View style={styles.dragHandle} />
 
         <ScrollView
@@ -231,10 +216,10 @@ export default function CustomizeJerseyScreen() {
                 placeholder="Enter name"
                 placeholderTextColor="#ccc"
                 value={playerName}
-                onChangeText={(t) => setPlayerName(t.slice(0, 14))}
+                onChangeText={(t) => setPlayerName(t.slice(0, 12))}
                 onFocus={() => setNameFocused(true)}
                 onBlur={() => setNameFocused(false)}
-                maxLength={14}
+                maxLength={12}
                 autoCapitalize="characters"
               />
               {playerName.length > 0 && (
@@ -248,7 +233,7 @@ export default function CustomizeJerseyScreen() {
               )}
             </View>
             <Text style={styles.inputHint}>
-              Max 14 characters ({14 - playerName.length} left)
+              Max 12 characters ({12 - playerName.length} left)
             </Text>
           </View>
 
@@ -338,49 +323,31 @@ export default function CustomizeJerseyScreen() {
             </View>
           </View>
 
-          {/* CAF Badge Toggle */}
-          <TouchableOpacity
-            activeOpacity={0.7}
-            onPress={() => setCafBadgeEnabled((prev) => !prev)}
-            style={[
-              styles.cafToggleRow,
-              cafBadgeEnabled && styles.cafToggleRowActive,
-            ]}
-          >
-            <View style={styles.cafToggleLeft}>
-              <View style={styles.cafToggleIcon}>
-                <Image
-                  source={require("@/assets/caf-logo.png")}
-                  style={styles.cafToggleIconImage}
-                  resizeMode="contain"
-                />
-              </View>
-              <View style={styles.cafToggleInfo}>
-                <Text style={styles.cafToggleTitle}>
-                  CAF Champions League Badge
-                </Text>
-                <Text style={styles.cafToggleSub}>
-                  Sleeve patch ·{" "}
-                  <Text style={styles.cafToggleFee}>
-                    +{CAF_BADGE_FEE.toFixed(2)} TND
+          {/* Jersey Size */}
+          <View style={styles.inputGroup}>
+            <Text style={styles.inputLabel}>Size</Text>
+            <View style={styles.sizeRow}>
+              {product.sizes.map((size) => (
+                <TouchableOpacity
+                  key={size}
+                  style={[
+                    styles.sizeChip,
+                    selectedSize === size && styles.sizeChipActive,
+                  ]}
+                  onPress={() => setSelectedSize(size)}
+                >
+                  <Text
+                    style={[
+                      styles.sizeChipText,
+                      selectedSize === size && styles.sizeChipTextActive,
+                    ]}
+                  >
+                    {size}
                   </Text>
-                </Text>
-              </View>
+                </TouchableOpacity>
+              ))}
             </View>
-            <View
-              style={[
-                styles.toggleTrack,
-                cafBadgeEnabled && styles.toggleTrackActive,
-              ]}
-            >
-              <View
-                style={[
-                  styles.toggleThumb,
-                  { alignSelf: cafBadgeEnabled ? "flex-end" : "flex-start" },
-                ]}
-              />
-            </View>
-          </TouchableOpacity>
+          </View>
 
           {/* Preview Summary */}
           <View style={styles.previewBadge}>
@@ -394,7 +361,7 @@ export default function CustomizeJerseyScreen() {
             </Text>
           </View>
 
-          {(hasCustomization || cafBadgeEnabled) && (
+          {hasCustomization && (
             <View style={[styles.previewBadge, { marginTop: scale(8) }]}>
               <Ionicons
                 name="pricetag-outline"
@@ -404,18 +371,13 @@ export default function CustomizeJerseyScreen() {
               <Text style={styles.previewBadgeText}>
                 Extras:{" "}
                 <Text style={styles.previewBadgeHighlight}>
-                  +
-                  {(
-                    (hasCustomization ? CUSTOMIZATION_FEE : 0) +
-                    (cafBadgeEnabled ? CAF_BADGE_FEE : 0)
-                  ).toFixed(2)}{" "}
-                  {product.currency}
+                  +{CUSTOMIZATION_FEE.toFixed(2)} {product.currency}
                 </Text>
               </Text>
             </View>
           )}
         </ScrollView>
-      </View>
+      </KeyboardAvoidingView>
 
       {/* ── Bottom CTA ── */}
       <View style={styles.bottomBar}>
@@ -429,7 +391,7 @@ export default function CustomizeJerseyScreen() {
         <TouchableOpacity
           style={styles.addToCartBtn}
           activeOpacity={0.85}
-          onPress={handleAddToCart}
+          onPress={handleCheckout}
         >
           <Ionicons name="arrow-forward" size={scale(18)} color={DARK_RED} />
           <Text style={styles.addToCartText}>Checkout</Text>

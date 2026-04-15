@@ -1,8 +1,15 @@
 import { Stack } from "expo-router";
+import { useFonts } from "expo-font";
 import { CartProvider } from "@/features/cart/context/CartContext";
 import { FavoritesProvider } from "@/features/favorites/context/FavoritesContext";
 
 export default function RootLayout() {
+  const [fontsLoaded] = useFonts({
+    "BebasNeue": require("@/assets/fonts/BebasNeue-Regular.ttf"),
+  });
+
+  if (!fontsLoaded) return null;
+
   return (
     <FavoritesProvider>
       <CartProvider>
