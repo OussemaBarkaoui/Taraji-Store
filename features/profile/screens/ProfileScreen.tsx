@@ -127,6 +127,7 @@ export default function ProfileScreen() {
         user={USER}
         cartItemCount={cartItemCount}
         onCartPress={navigateToCart}
+        onEditPress={() => router.push("/edit-profile")}
       />
 
       <ProfileStats stats={STATS} />
@@ -140,6 +141,28 @@ export default function ProfileScreen() {
       >
         <Ionicons name="log-out-outline" size={scale(20)} color="#C8102E" />
         <Text style={styles.logoutText}>Log Out</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity
+        style={styles.deleteButton}
+        activeOpacity={0.8}
+        onPress={() =>
+          Alert.alert(
+            "Delete Account",
+            "This action is permanent and cannot be undone. All your data, orders, and preferences will be permanently deleted.\n\nAre you sure you want to continue?",
+            [
+              { text: "Cancel", style: "cancel" },
+              {
+                text: "Delete My Account",
+                style: "destructive",
+                onPress: () => router.replace("/"),
+              },
+            ],
+          )
+        }
+      >
+        <Ionicons name="trash-outline" size={scale(18)} color="#999" />
+        <Text style={styles.deleteText}>Delete My Account</Text>
       </TouchableOpacity>
 
       <View style={styles.bottomSpacer} />

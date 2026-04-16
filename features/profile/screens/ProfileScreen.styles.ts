@@ -27,6 +27,21 @@ export const profileScreenStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#C8102E",
   },
+  deleteButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    marginTop: verticalScale(14),
+    marginHorizontal: scale(20),
+    paddingVertical: verticalScale(12),
+    gap: scale(6),
+  },
+  deleteText: {
+    fontSize: scale(13),
+    fontWeight: "500",
+    color: "#999",
+    textDecorationLine: "underline",
+  },
   bottomSpacer: {
     height: verticalScale(100),
   },

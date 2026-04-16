@@ -14,15 +14,15 @@ type User = {
 type ProfileHeaderProps = {
   user: User;
   cartItemCount: number;
-  onSettingsPress?: () => void;
   onCartPress: () => void;
+  onEditPress: () => void;
 };
 
 export function ProfileHeader({
   user,
   cartItemCount,
-  onSettingsPress,
   onCartPress,
+  onEditPress,
 }: ProfileHeaderProps) {
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
@@ -31,9 +31,6 @@ export function ProfileHeader({
       <View style={styles.headerTop}>
         <Text style={styles.headerTitle}>Profile</Text>
         <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.settingsBtn} onPress={onSettingsPress}>
-            <Ionicons name="settings-outline" size={scale(22)} color="#fff" />
-          </TouchableOpacity>
           <TouchableOpacity style={styles.settingsBtn} onPress={onCartPress}>
             <Ionicons name="cart-outline" size={scale(22)} color="#fff" />
             {cartItemCount > 0 && (
@@ -53,8 +50,8 @@ export function ProfileHeader({
             <Text style={styles.avatarInitials}>{initials}</Text>
           </View>
         )}
-        <TouchableOpacity style={styles.editAvatarBtn}>
-          <Ionicons name="camera" size={scale(14)} color="#fff" />
+        <TouchableOpacity style={styles.editAvatarBtn} onPress={onEditPress}>
+          <Ionicons name="create-outline" size={scale(14)} color="#fff" />
         </TouchableOpacity>
       </View>
 
