@@ -27,6 +27,7 @@ import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 import ForKids from "../components/ForKids";
 import NewArrival from "../components/NewArrival";
+import Collections from "../components/Collections";
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -406,21 +407,31 @@ export default function HomeScreen() {
           }
           onSeeAll={() => router.push("/bestSellers")}
         />
-
+{/* Collections */}
+        <Collections
+          onPressCollection={(name) =>
+            router.push({
+              pathname: "/collection/[name]",
+              params: { name },
+            })
+          }
+        />
         {/* Promos */}
         <View style={homeScreenStyles.promoSection}>
           <View style={homeScreenStyles.sectionHeader}>
             <View>
               <Text style={homeScreenStyles.sectionTitle}>
-                NOS MEILLEURES OFFRES
+                Our Best Promos
               </Text>
               <Text style={homeScreenStyles.sectionSubtitle}>
-                Faites glisser pour explorer
+                Don't miss out on our exclusive offers
               </Text>
             </View>
           </View>
           <PromoStrip />
         </View>
+
+        
 
         <View style={homeScreenStyles.bottomSpacer} />
       </ScrollView>
