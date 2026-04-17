@@ -42,13 +42,13 @@ export const productCardStyles = StyleSheet.create({
     height: "100%",
   },
 
-  /* gradient overlay at bottom of image */
+  /* softer gradient, smaller footprint */
   gradient: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    height: "30%",
+    height: "18%",
   },
 
   /* ── top row: badge left, heart right ── */
@@ -103,29 +103,6 @@ export const productCardStyles = StyleSheet.create({
     borderColor: "rgba(249,180,24,0.15)",
   },
 
-  /* stock badge — bottom-left of image, on top of gradient */
-  stockBadge: {
-    position: "absolute",
-    bottom: verticalScale(10),
-    left: scale(10),
-    flexDirection: "row",
-    alignItems: "center",
-    gap: scale(4),
-    zIndex: 5,
-  },
-  stockDot: {
-    width: scale(5),
-    height: scale(5),
-    borderRadius: scale(3),
-    backgroundColor: "#5cb85c",
-  },
-  stockText: {
-    color: "rgba(249,180,24,0.65)",
-    fontSize: responsiveFontSize(9),
-    fontWeight: "600",
-    letterSpacing: 0.3,
-  },
-
   /* ── rating — bottom-right of image ── */
   ratingBadge: {
     position: "absolute",
@@ -154,29 +131,35 @@ export const productCardStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#f9b418",
     letterSpacing: 0.15,
-    marginBottom: verticalScale(2),
-  },
-  subtitle: {
-    fontSize: responsiveFontSize(10),
-    fontWeight: "500",
-    color: "rgba(249,180,24,0.35)",
-    letterSpacing: 0.3,
     marginBottom: verticalScale(4),
-    textTransform: "uppercase",
   },
 
-  /* price + cart row */
-  bottomRow: {
+  /* color swatches row */
+  colorsRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: scale(4),
+    marginBottom: verticalScale(6),
   },
-  priceCol: {
-    flexDirection: "column",
+  colorDot: {
+    width: scale(10),
+    height: scale(10),
+    borderRadius: scale(5),
+    borderWidth: 1,
+    borderColor: "rgba(249,180,24,0.3)",
   },
+  colorMore: {
+    fontSize: responsiveFontSize(9),
+    fontWeight: "600",
+    color: "rgba(249,180,24,0.55)",
+    marginLeft: scale(2),
+  },
+
+  /* price row — inline current + optional discount */
   priceRow: {
     flexDirection: "row",
     alignItems: "baseline",
+    flexWrap: "wrap",
   },
   price: {
     fontSize: responsiveFontSize(17),
@@ -194,49 +177,15 @@ export const productCardStyles = StyleSheet.create({
   oldPrice: {
     fontSize: responsiveFontSize(11),
     fontWeight: "600",
-    color: "rgba(249,180,24,0.3)",
+    color: "rgba(249,180,24,0.35)",
     textDecorationLine: "line-through",
-    marginTop: verticalScale(1),
+    marginLeft: scale(8),
   },
-
-  /* add-to-cart button */
-  cartBtn: {
-    width: moderateScale(32),
-    height: moderateScale(32),
-    borderRadius: moderateScale(10),
-    backgroundColor: "#f9b418",
-    alignItems: "center",
-    justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#f9b418",
-        shadowOffset: { width: 0, height: 4 },
-        shadowOpacity: 0.45,
-        shadowRadius: 10,
-      },
-      android: { elevation: 8 },
-    }),
-  },
-
-  /* ── size pills row ── */
-  sizesRow: {
-    flexDirection: "row",
-    gap: scale(4),
-    marginTop: verticalScale(5),
-    marginBottom: verticalScale(1),
-  },
-  sizePill: {
-    paddingHorizontal: scale(7),
-    paddingVertical: verticalScale(2),
-    borderRadius: moderateScale(6),
-    borderWidth: 1,
-    borderColor: "rgba(249,180,24,0.15)",
-    backgroundColor: "rgba(249,180,24,0.06)",
-  },
-  sizePillText: {
-    color: "rgba(249,180,24,0.4)",
+  oldCurrency: {
     fontSize: responsiveFontSize(8.5),
-    fontWeight: "600",
-    letterSpacing: 0.3,
+    fontWeight: "500",
+    color: "rgba(249,180,24,0.35)",
+    textDecorationLine: "line-through",
+    marginLeft: scale(2),
   },
 });

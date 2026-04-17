@@ -10,50 +10,68 @@ export type BadgeType = "new" | "sale" | "hot";
 
 export type ProductCardProps = {
   title: string;
-  subtitle?: string;
   price: number | string;
   oldPrice?: number | string;
   currency?: string;
   imageUri: string;
   badge?: BadgeType;
-  stockLabel?: string;
   rating?: number;
-  sizes?: string[];
+  colors?: string[];
   isFavorite?: boolean;
   onPressFavorite?: () => void;
-  onPressAddToCart?: () => void;
   onPress?: () => void;
 };
 
+/**
+ * Brand overrides — falls through to the raw color name (lowercased)
+ * for anything else, which covers CSS named colors like "red", "black".
+ */
+const COLOR_MAP: Record<string, string> = {
+  red: "#C8102E",
+  yellow: "#f9b418",
+  gold: "#f9b418",
+  black: "#111",
+  white: "#fafafa",
+};
+
+const resolveColor = (name: string) => {
+  const key = name.trim().toLowerCase();
+  return COLOR_MAP[key] ?? key;
+};
+
+const MAX_COLOR_DOTS = 4;
+
 const badgeConfig: Record<BadgeType, { style: object; label: string; icon: string }> = {
-  new:  { style: s.badgeNew,  label: "NEW",  icon: "flash" },
+  new:  { style: s.badgeNew,  label: "Promo",  icon: "flash" },
   sale: { style: s.badgeSale, label: "SALE", icon: "pricetag" },
   hot:  { style: s.badgeHot,  label: "HOT",  icon: "flame" },
 };
 
+const formatPrice = (value: number | string) =>
+  typeof value === "number" ? value.toFixed(2) : String(value);
+
 export default function ProductCard({
   title,
-  subtitle,
   price,
   oldPrice,
   currency = "TND",
   imageUri,
   badge,
-  stockLabel,
   rating,
-  sizes,
+  colors,
   isFavorite = false,
   onPressFavorite,
-  onPressAddToCart,
   onPress,
 }: ProductCardProps) {
-  const formattedPrice =
-    typeof price === "number" ? price.toFixed(2) : String(price);
-  const formattedOldPrice = oldPrice
-    ? typeof oldPrice === "number"
-      ? oldPrice.toFixed(2)
-      : String(oldPrice)
-    : null;
+  const visibleColors = colors?.slice(0, MAX_COLOR_DOTS) ?? [];
+  const extraColors =
+    colors && colors.length > MAX_COLOR_DOTS
+      ? colors.length - MAX_COLOR_DOTS
+      : 0;
+  const formattedPrice = formatPrice(price);
+  const hasDiscount =
+    oldPrice !== undefined && Number(oldPrice) > Number(price);
+  const formattedOldPrice = hasDiscount ? formatPrice(oldPrice!) : null;
 
   /* ── press animation ── */
   const scaleAnim = useRef(new Animated.Value(1)).current;
@@ -94,10 +112,10 @@ export default function ProductCard({
             resizeMode="cover"
           />
 
-          {/* Cinematic gradient overlay */}
+          {/* Softer gradient so product stays visible */}
           <LinearGradient
-            colors={["transparent", "rgba(13,13,13,0.6)", "#0d0d0d"]}
-            locations={[0, 0.5, 1]}
+            colors={["transparent", "rgba(13,13,13,0.35)", "#0d0d0d"]}
+            locations={[0, 0.7, 1]}
             style={s.gradient}
           />
 
@@ -131,14 +149,6 @@ export default function ProductCard({
             </Pressable>
           </View>
 
-          {/* Stock label — bottom left */}
-          {stockLabel ? (
-            <View style={s.stockBadge}>
-              <View style={s.stockDot} />
-              <Text style={s.stockText}>{stockLabel}</Text>
-            </View>
-          ) : null}
-
           {/* Rating — bottom right */}
           {rating != null ? (
             <View style={s.ratingBadge}>
@@ -153,42 +163,32 @@ export default function ProductCard({
           <Text numberOfLines={1} style={s.title}>
             {title}
           </Text>
-          {subtitle ? (
-            <Text numberOfLines={1} style={s.subtitle}>
-              {subtitle}
-            </Text>
-          ) : null}
 
-          {/* Size pills */}
-          {sizes && sizes.length > 0 ? (
-            <View style={s.sizesRow}>
-              {sizes.map((sz) => (
-                <View key={sz} style={s.sizePill}>
-                  <Text style={s.sizePillText}>{sz}</Text>
-                </View>
+          {/* Color swatches */}
+          {visibleColors.length > 0 ? (
+            <View style={s.colorsRow}>
+              {visibleColors.map((c, i) => (
+                <View
+                  key={`${c}-${i}`}
+                  style={[s.colorDot, { backgroundColor: resolveColor(c) }]}
+                />
               ))}
-            </View>
-          ) : null}
-
-          {/* Price + cart button */}
-          <View style={s.bottomRow}>
-            <View style={s.priceCol}>
-              <View style={s.priceRow}>
-                <Text style={s.price}>{formattedPrice}</Text>
-                <Text style={s.currency}>{currency}</Text>
-              </View>
-              {formattedOldPrice ? (
-                <Text style={s.oldPrice}>{formattedOldPrice} {currency}</Text>
+              {extraColors > 0 ? (
+                <Text style={s.colorMore}>+{extraColors}</Text>
               ) : null}
             </View>
+          ) : null}
 
-            <Pressable
-              style={s.cartBtn}
-              onPress={onPressAddToCart ?? onPress}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
-            >
-              <Ionicons name="bag-add" size={scale(16)} color="#0d0d0d" />
-            </Pressable>
+          {/* Price + optional discount, inline */}
+          <View style={s.priceRow}>
+            <Text style={s.price}>{formattedPrice}</Text>
+            <Text style={s.currency}>{currency}</Text>
+            {formattedOldPrice ? (
+              <>
+                <Text style={s.oldPrice}>{formattedOldPrice}</Text>
+                <Text style={s.oldCurrency}>{currency}</Text>
+              </>
+            ) : null}
           </View>
         </View>
 

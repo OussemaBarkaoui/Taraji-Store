@@ -7,6 +7,7 @@ export type Product = {
   id: string;
   title: string;
   price: number;
+  originalPrice?: number;
   currency: string;
   sku: string;
   stockLabel?: string;

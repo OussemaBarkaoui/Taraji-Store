@@ -19,6 +19,8 @@ export function ColorPicker({
   selectedColor,
   onSelectColor,
 }: ColorPickerProps) {
+  const activeOption = options.find((c) => c.label === selectedColor);
+
   return (
     <View style={styles.colorSection}>
       <Text style={styles.sectionLabel}>Color</Text>
@@ -50,7 +52,14 @@ export function ColorPicker({
           );
         })}
       </View>
-      <Text style={styles.colorLabel}>{selectedColor}</Text>
+      <Text
+        style={[
+          styles.colorLabel,
+          activeOption && { color: activeOption.hex },
+        ]}
+      >
+        {selectedColor}
+      </Text>
     </View>
   );
 }
