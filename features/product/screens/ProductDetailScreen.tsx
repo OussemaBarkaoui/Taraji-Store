@@ -1,4 +1,5 @@
 import {
+  Alert,
   Animated,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -39,7 +40,7 @@ export default function ProductDetailScreen() {
   const { addToCart } = useCart();
 
   const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState(COLOR_OPTIONS[0].label);
+  const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
 
   /* ── Derive images from selected color variant ── */
@@ -170,9 +171,21 @@ export default function ProductDetailScreen() {
 
   const handleAddToCart = useCallback(() => {
     if (!product) return;
+
+    const missing: string[] = [];
+    if (!selectedColor) missing.push('color');
+    if (!selectedSize) missing.push('size');
+    if (missing.length > 0) {
+      Alert.alert(
+        'Selection required',
+        `Please select a ${missing.join(' and ')} before adding to cart.`,
+      );
+      return;
+    }
+
     addToCart({
       productId: product.id,
-      size: selectedSize || (product.sizes[0] ?? 'TU'),
+      size: selectedSize,
       color: selectedColor,
       quantity,
     });
@@ -235,6 +248,12 @@ export default function ProductDetailScreen() {
 
             {/* ── PRODUCT BODY ── */}
             <View style={styles.body}>
+              <SizeSelector
+                sizes={product.sizes}
+                selectedSize={selectedSize}
+                onSelectSize={setSelectedSize}
+              />
+
               {/* Title + Stock badge */}
               <View style={styles.titleRow}>
                 <Text style={styles.title}>{product.title}</Text>
@@ -263,12 +282,6 @@ export default function ProductDetailScreen() {
 
               <Text style={styles.sectionLabel}>Description</Text>
               <Text style={styles.description}>{product.description}</Text>
-
-              <SizeSelector
-                sizes={product.sizes}
-                selectedSize={selectedSize}
-                onSelectSize={setSelectedSize}
-              />
 
               {/* ── ACTION BUTTONS ROW ── */}
               <View style={styles.actionRow}>

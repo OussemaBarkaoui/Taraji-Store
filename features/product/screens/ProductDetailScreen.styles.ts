@@ -55,6 +55,7 @@ export const productDetailStyles = StyleSheet.create({
   // Body
   body: {
     paddingHorizontal: scale(20),
+    gap: verticalScale(10),
   },
   titleRow: {
     flexDirection: "row",
