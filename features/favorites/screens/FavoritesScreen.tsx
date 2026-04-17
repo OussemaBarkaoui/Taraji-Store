@@ -24,7 +24,7 @@ export default function FavoritesScreen() {
   const getProduct = (id: string) => products.find((p) => p.id === id);
 
   const navigateToCart = () => {
-    router.push("/cart");
+    router.push("/(tabs)/cart");
   };
 
   const navigateToProduct = (id: string) => {

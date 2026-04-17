@@ -147,7 +147,7 @@ export default function LoginScreen() {
             <TouchableOpacity
               activeOpacity={0.88}
               style={styles.loginBtn}
-              onPress={() => router.replace("/home")}
+              onPress={() => router.replace("/(tabs)/home")}
             >
               <View style={styles.loginBtnSheen} />
               <Text style={styles.loginBtnText}>SIGN IN</Text>

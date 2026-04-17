@@ -37,7 +37,7 @@ export default function ProfileScreen() {
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
   const navigateToCart = () => {
-    router.push("/cart");
+    router.push("/(tabs)/cart");
   };
 
   const handleLogout = () => {

@@ -85,7 +85,7 @@ export default function HomeScreen() {
             </TouchableOpacity>
             <TouchableOpacity
               style={homeScreenStyles.headerBtn}
-              onPress={() => router.push("/cart")}
+              onPress={() => router.push("/(tabs)/cart")}
             >
               <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
               {cartItemCount > 0 && (
