@@ -362,13 +362,12 @@ export default function HomeScreen() {
                 <ProductCard
                   key={item.id}
                   title={item.title}
-                  subtitle={item.categories?.[0]}
                   price={item.price}
+                  oldPrice={item.originalPrice}
                   currency={item.currency}
                   imageUri={item.heroImage}
-                  stockLabel={item.stockLabel}
                   badge={item.stockLabel === "New" ? "new" : undefined}
-                  sizes={item.sizes?.slice(0, 4)}
+                  colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
                   isFavorite={isFavorite(item.id)}
                   onPressFavorite={() => {
                     if (isFavorite(item.id)) {

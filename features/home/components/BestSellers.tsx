@@ -41,13 +41,12 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
           <ProductCard
             key={item.id}
             title={item.title}
-            subtitle={item.categories?.[0]}
             price={item.price}
+            oldPrice={item.originalPrice}
             currency={item.currency}
             imageUri={item.heroImage}
-            stockLabel={item.stockLabel}
             badge={item.stockLabel === "New" ? "new" : undefined}
-            sizes={item.sizes?.slice(0, 4)}
+            colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
             isFavorite={isFavorite(item.id)}
             onPressFavorite={() => handleFavorite(item.id)}
             onPress={() => onPress(item.id)}
