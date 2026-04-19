@@ -3,6 +3,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
 import { Animated, Image, Pressable, Text, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
+import { resolveColorHex } from "@/shared/constants/Colors";
 import { productCardStyles as s } from "./ProductCard.styles";
 
 /* ── Badge variants ── */
@@ -17,32 +18,16 @@ export type ProductCardProps = {
   badge?: BadgeType;
   rating?: number;
   colors?: string[];
+  stockLabel?: string;
   isFavorite?: boolean;
   onPressFavorite?: () => void;
   onPress?: () => void;
 };
 
-/**
- * Brand overrides — falls through to the raw color name (lowercased)
- * for anything else, which covers CSS named colors like "red", "black".
- */
-const COLOR_MAP: Record<string, string> = {
-  red: "#C8102E",
-  yellow: "#f9b418",
-  gold: "#f9b418",
-  black: "#111",
-  white: "#fafafa",
-};
-
-const resolveColor = (name: string) => {
-  const key = name.trim().toLowerCase();
-  return COLOR_MAP[key] ?? key;
-};
-
 const MAX_COLOR_DOTS = 4;
 
 const badgeConfig: Record<BadgeType, { style: object; label: string; icon: string }> = {
-  new:  { style: s.badgeNew,  label: "Promo",  icon: "flash" },
+  new:  { style: s.badgeNew,  label: "NEW",  icon: "flash" },
   sale: { style: s.badgeSale, label: "SALE", icon: "pricetag" },
   hot:  { style: s.badgeHot,  label: "HOT",  icon: "flame" },
 };
@@ -59,6 +44,7 @@ export default function ProductCard({
   badge,
   rating,
   colors,
+  stockLabel,
   isFavorite = false,
   onPressFavorite,
   onPress,
@@ -125,7 +111,7 @@ export default function ProductCard({
               <View style={[s.badge, bc.style]}>
                 <Ionicons
                   name={bc.icon as any}
-                  size={scale(10)}
+                  size={scale(9)}
                   color="#0d0d0d"
                 />
                 <Text style={s.badgeText}>
@@ -149,6 +135,22 @@ export default function ProductCard({
             </Pressable>
           </View>
 
+          {/* Stock label — bottom left */}
+          {stockLabel ? (() => {
+            const tone =
+              stockLabel === "Sold Out"
+                ? { dot: "#e74c3c", text: "#e74c3c", border: "rgba(231,76,60,0.35)" }
+                : stockLabel === "Limited"
+                ? { dot: "#f9b418", text: "#f9b418", border: "rgba(249,180,24,0.35)" }
+                : { dot: "#5cb85c", text: "#f9b418", border: "rgba(249,180,24,0.25)" };
+            return (
+              <View style={[s.stockBadge, { borderColor: tone.border }]}>
+                <View style={[s.stockDot, { backgroundColor: tone.dot }]} />
+                <Text style={[s.stockText, { color: tone.text }]}>{stockLabel}</Text>
+              </View>
+            );
+          })() : null}
+
           {/* Rating — bottom right */}
           {rating != null ? (
             <View style={s.ratingBadge}>
@@ -164,20 +166,20 @@ export default function ProductCard({
             {title}
           </Text>
 
-          {/* Color swatches */}
-          {visibleColors.length > 0 ? (
-            <View style={s.colorsRow}>
-              {visibleColors.map((c, i) => (
-                <View
-                  key={`${c}-${i}`}
-                  style={[s.colorDot, { backgroundColor: resolveColor(c) }]}
-                />
-              ))}
-              {extraColors > 0 ? (
-                <Text style={s.colorMore}>+{extraColors}</Text>
-              ) : null}
-            </View>
-          ) : null}
+          {/* Color swatches — always reserves the row height so cards stay uniform */}
+          <View style={s.colorsRow}>
+            {visibleColors.length > 1
+              ? visibleColors.map((c, i) => (
+                  <View
+                    key={`${c}-${i}`}
+                    style={[s.colorDot, { backgroundColor: resolveColorHex(c) }]}
+                  />
+                ))
+              : null}
+            {visibleColors.length > 1 && extraColors > 0 ? (
+              <Text style={s.colorMore}>+{extraColors}</Text>
+            ) : null}
+          </View>
 
           {/* Price + optional discount, inline */}
           <View style={s.priceRow}>

@@ -69,10 +69,10 @@ export const productCardStyles = StyleSheet.create({
   badge: {
     flexDirection: "row",
     alignItems: "center",
-    paddingHorizontal: scale(10),
-    paddingVertical: verticalScale(4),
-    borderRadius: moderateScale(20),
-    gap: scale(4),
+    paddingHorizontal: scale(6),
+    paddingVertical: verticalScale(2),
+    borderRadius: moderateScale(12),
+    gap: scale(3),
   },
   badgeNew: {
     backgroundColor: "#f9b418",
@@ -85,9 +85,9 @@ export const productCardStyles = StyleSheet.create({
   },
   badgeText: {
     color: "#0d0d0d",
-    fontSize: responsiveFontSize(9.5),
+    fontSize: responsiveFontSize(8),
     fontWeight: "800",
-    letterSpacing: 0.8,
+    letterSpacing: 0.5,
     textTransform: "uppercase",
   },
 
@@ -101,6 +101,35 @@ export const productCardStyles = StyleSheet.create({
     justifyContent: "center",
     borderWidth: 1,
     borderColor: "rgba(249,180,24,0.15)",
+  },
+
+  /* stock badge — bottom-left of image, on top of gradient */
+  stockBadge: {
+    position: "absolute",
+    bottom: verticalScale(10),
+    left: scale(10),
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(4),
+    paddingHorizontal: scale(7),
+    paddingVertical: verticalScale(3),
+    borderRadius: moderateScale(10),
+    backgroundColor: "rgba(0,0,0,0.55)",
+    borderWidth: 1,
+    borderColor: "rgba(249,180,24,0.25)",
+    zIndex: 5,
+  },
+  stockDot: {
+    width: scale(6),
+    height: scale(6),
+    borderRadius: scale(3),
+    backgroundColor: "#5cb85c",
+  },
+  stockText: {
+    color: "#f9b418",
+    fontSize: responsiveFontSize(9),
+    fontWeight: "700",
+    letterSpacing: 0.3,
   },
 
   /* ── rating — bottom-right of image ── */
@@ -139,6 +168,7 @@ export const productCardStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: scale(4),
+    height: scale(10),
     marginBottom: verticalScale(6),
   },
   colorDot: {
@@ -177,7 +207,7 @@ export const productCardStyles = StyleSheet.create({
   oldPrice: {
     fontSize: responsiveFontSize(11),
     fontWeight: "600",
-    color: "rgba(249,180,24,0.35)",
+    color: "rgb(223, 178, 73)",
     textDecorationLine: "line-through",
     marginLeft: scale(8),
   },

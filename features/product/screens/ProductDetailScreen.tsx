@@ -22,7 +22,7 @@ import {
   SHEET_HEIGHT,
   GOLD,
 } from './ProductDetailScreen.styles';
-import { COLOR_OPTIONS } from '@/shared/constants/Colors';
+import { resolveColorHex } from '@/shared/constants/Colors';
 import { HeroCarousel } from '@/features/product/components/HeroCarousel';
 import { ImageFilmstrip } from '@/features/product/components/ImageFilmstrip';
 import { ColorPicker } from '@/features/product/components/ColorPicker';
@@ -43,6 +43,12 @@ export default function ProductDetailScreen() {
   const [selectedColor, setSelectedColor] = useState('');
   const [selectedSize, setSelectedSize] = useState('');
 
+  /* ── Color options derived from the product itself ── */
+  const colorOptions = useMemo(() => {
+    const names = product?.colorVariants ? Object.keys(product.colorVariants) : [];
+    return names.map((label) => ({ label, hex: resolveColorHex(label) }));
+  }, [product]);
+
   /* ── Derive images from selected color variant ── */
   const allImages = useMemo(() => {
     if (!product) return [];
@@ -60,9 +66,14 @@ export default function ProductDetailScreen() {
   const heroScrollRef = useRef<ScrollView>(null);
   const thumbScrollRef = useRef<ScrollView>(null);
 
-  const thumbScales = useRef(
-    Array.from({ length: MAX_GALLERY }, (_, i) => new Animated.Value(i === 0 ? 1 : 0.85))
-  ).current;
+  // Grow the scale array as the image list grows (products may exceed MAX_GALLERY).
+  const thumbScalesRef = useRef<Animated.Value[]>([]);
+  while (thumbScalesRef.current.length < Math.max(allImages.length, MAX_GALLERY)) {
+    thumbScalesRef.current.push(
+      new Animated.Value(thumbScalesRef.current.length === 0 ? 1 : 0.85),
+    );
+  }
+  const thumbScales = thumbScalesRef.current;
 
   /* Reset carousel to first image when color changes */
   const handleSelectColor = useCallback(
@@ -173,7 +184,7 @@ export default function ProductDetailScreen() {
     if (!product) return;
 
     const missing: string[] = [];
-    if (!selectedColor) missing.push('color');
+    if (colorOptions.length > 0 && !selectedColor) missing.push('color');
     if (!selectedSize) missing.push('size');
     if (missing.length > 0) {
       Alert.alert(
@@ -190,7 +201,7 @@ export default function ProductDetailScreen() {
       quantity,
     });
     dismiss();
-  }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss]);
+  }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss, colorOptions.length]);
 
   const handleCustomize = useCallback(() => {
     router.push({
@@ -240,11 +251,13 @@ export default function ProductDetailScreen() {
               onSelectImage={goToImage}
             />
 
-            <ColorPicker
-              options={COLOR_OPTIONS}
-              selectedColor={selectedColor}
-              onSelectColor={handleSelectColor}
-            />
+            {colorOptions.length > 0 ? (
+              <ColorPicker
+                options={colorOptions}
+                selectedColor={selectedColor}
+                onSelectColor={handleSelectColor}
+              />
+            ) : null}
 
             {/* ── PRODUCT BODY ── */}
             <View style={styles.body}>
@@ -271,6 +284,10 @@ export default function ProductDetailScreen() {
                 <Text style={styles.price}>
                   {product.price.toFixed(2)}{' '}
                   <Text style={styles.currency}>{product.currency}</Text>
+                  <Text style={styles.oldPrice}>
+                    {product.originalPrice ? product.originalPrice.toFixed(2) : ''}
+                  </Text>
+                  <Text style={styles.oldCurrency}>{product.currency}</Text>
                 </Text>
 
                 <QuantitySelector
