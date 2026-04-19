@@ -536,7 +536,7 @@ export default function CheckoutScreen() {
           if (!product) return null;
           return (
             <View key={`${item.productId}-${item.color}-${item.size}`} style={s.reviewItem}>
-              <Image source={{ uri: product.heroImage }} style={s.reviewItemImage} />
+              <Image source={{ uri: product.thumbnail }} style={s.reviewItemImage} />
               <View style={s.reviewItemInfo}>
                 <Text style={s.reviewItemTitle} numberOfLines={1}>{product.title}</Text>
                 <Text style={s.reviewItemMeta}>

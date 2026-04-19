@@ -200,7 +200,7 @@ export default function CustomCheckoutScreen() {
       {/* Product summary */}
       {product && (
         <View style={s.productCard}>
-          <Image source={{ uri: product.heroImage }} style={s.productImage} />
+          <Image source={{ uri: product.thumbnail }} style={s.productImage} />
           <View style={s.productInfo}>
             <Text style={s.productTitle} numberOfLines={1}>
               {product.title}
@@ -456,7 +456,7 @@ export default function CustomCheckoutScreen() {
           </View>
           <View style={s.productCard}>
             <Image
-              source={{ uri: product.heroImage }}
+              source={{ uri: product.thumbnail }}
               style={s.productImage}
             />
             <View style={s.productInfo}>
