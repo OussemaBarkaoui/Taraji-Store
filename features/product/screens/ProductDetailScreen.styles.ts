@@ -1,5 +1,5 @@
 import { Dimensions, StyleSheet } from "react-native";
-import { scale, verticalScale } from "@/shared/utils/responsive";
+import { responsiveFontSize, scale, verticalScale } from "@/shared/utils/responsive";
 
 export const SCREEN_WIDTH = Dimensions.get("window").width;
 const SCREEN_HEIGHT = Dimensions.get("window").height;
@@ -165,5 +165,19 @@ export const productDetailStyles = StyleSheet.create({
     fontSize: scale(16),
     fontWeight: "800",
     letterSpacing: 0.6,
+  },
+  oldPrice: {
+    fontSize: responsiveFontSize(15),
+    fontWeight: "600",
+    color: "rgb(223, 178, 73)",
+    textDecorationLine: "line-through",
+    marginLeft: scale(8),
+  },
+  oldCurrency: {
+    fontSize: responsiveFontSize(10),
+    fontWeight: "500",
+    color: "rgb(223, 178, 73)",
+    textDecorationLine: "line-through",
+    marginLeft: scale(2),
   },
 });
