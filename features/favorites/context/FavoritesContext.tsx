@@ -21,8 +21,6 @@ export function FavoritesProvider({
   children: React.ReactNode;
 }) {
   const [favorites, setFavorites] = useState<FavoriteItem[]>([
-    { productId: "1" },
-    { productId: "2" },
   ]);
 
   const addFavorite = (productId: string) => {

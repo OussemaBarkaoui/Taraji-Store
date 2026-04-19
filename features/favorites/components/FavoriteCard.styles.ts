@@ -51,7 +51,7 @@ export const FavoriteCardStyles = StyleSheet.create({
   stockLabel: {
     fontSize: scale(10),
     fontWeight: "600",
-    color: "#C8102E",
+    color: "#2d8a3e",
     marginTop: verticalScale(2),
   },
 
@@ -64,13 +64,13 @@ export const FavoriteCardStyles = StyleSheet.create({
   itemPrice: {
     fontSize: scale(16),
     fontWeight: "800",
-    color: "#C8102E",
+    color: "#f9b418",
   },
 
   itemCurrency: {
     fontSize: scale(11),
     fontWeight: "600",
-    color: "#999",
+    color: "#f9b418",
   },
 
   addToCartBtn: {

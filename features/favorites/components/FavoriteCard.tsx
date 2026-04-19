@@ -26,7 +26,7 @@ export default function FavoriteCard({
         activeOpacity={0.8}
       >
         <Image
-          source={{ uri: product.heroImage }}
+          source={{ uri: product.thumbnail }}
           style={FavoriteCardStyles.itemImage}
         />
       </TouchableOpacity>
