@@ -32,11 +32,35 @@ export default function CategoryScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
-  // Filter products by category
+  // Each UI label matches product.categories / collections case-insensitively.
+  // Lifestyle is a bucket over several sub-categories, so list them explicitly.
+  const CATEGORY_ALIASES: Record<string, string[]> = {
+    "Home Kits": ["Home Kits", "Away Kits", "Match Day"],
+    Training: ["Training", "Pre-Match & Training", "Pre-Match Training"],
+    Accessories: ["Accessories"],
+    Lifestyle: [
+      "Lifestyle",
+      "T-Shirts & Polos",
+      "Sweatshirts",
+      "Jackets & Coats",
+      "Pants & Shorts",
+      "Tracksuits",
+    ],
+    Goalkeeper: ["Goalkeeper"],
+  };
+
   const categoryProducts =
     selectedCategory === "All"
       ? products
-      : products.filter((p) => p.categories.includes(selectedCategory as string));
+      : products.filter((p) => {
+          const terms = (CATEGORY_ALIASES[selectedCategory as string] ?? [
+            selectedCategory as string,
+          ]).map((t) => t.toLowerCase());
+          return (
+            p.categories.some((c) => terms.includes(c.toLowerCase())) ||
+            p.collections.some((c) => terms.includes(c.toLowerCase()))
+          );
+        });
 
   // Filter by search query
   const searchFiltered = searchQuery.trim()
@@ -217,9 +241,9 @@ export default function CategoryScreen() {
                 subtitle={product.categories?.[0]}
                 price={product.price}
                 currency={product.currency}
-                imageUri={product.heroImage}
+                imageUri={product.thumbnail}
                 stockLabel={product.stockLabel}
-                badge={product.stockLabel === "New" ? "new" : undefined}
+                badge={product.badge === "New" ? "new" : undefined}
                 isFavorite={isFavorite(product.id)}
                 onPressFavorite={() => {
                   if (isFavorite(product.id)) {

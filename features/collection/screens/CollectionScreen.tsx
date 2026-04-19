@@ -46,13 +46,29 @@ export default function CollectionScreen() {
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
 
-  // Filter by collection
+  // UI collection labels don't match the scrape's French/parent names, so each label
+  // resolves to a list of keywords matched against title, categories, and collections.
+  const COLLECTION_ALIASES: Record<string, string[]> = {
+    "Afro Collection": ["afro"],
+    "107 Anniversary": ["107", "anniversary", "retro 50"],
+    "Hardcore Collection": ["hardcore"],
+    "Winter Collection": ["winter", "puffer", "jacket", "jackets", "coats", "sweatshirt"],
+    "Training Collection": ["training", "pre-match"],
+  };
+
   const collectionProducts =
     selectedCollection === "All"
       ? products
-      : products.filter((p) =>
-          p.collections.includes(selectedCollection),
-        );
+      : products.filter((p) => {
+          const terms = (COLLECTION_ALIASES[selectedCollection] ?? [selectedCollection])
+            .map((t) => t.toLowerCase());
+          const title = p.title.toLowerCase();
+          return (
+            terms.some((t) => title.includes(t)) ||
+            p.categories.some((c) => terms.some((t) => c.toLowerCase().includes(t))) ||
+            p.collections.some((c) => terms.some((t) => c.toLowerCase().includes(t)))
+          );
+        });
 
   // Filter by search
   const searchFiltered = searchQuery.trim()
@@ -212,9 +228,9 @@ export default function CollectionScreen() {
                   subtitle={product.collections?.[0]}
                   price={product.price}
                   currency={product.currency}
-                  imageUri={product.heroImage}
+                  imageUri={product.thumbnail}
                   stockLabel={product.stockLabel}
-                  badge={product.stockLabel === "New" ? "new" : undefined}
+                  badge={product.badge === "New" ? "new" : undefined}
                   isFavorite={isFavorite(product.id)}
                   onPressFavorite={() => {
                     if (isFavorite(product.id)) {
