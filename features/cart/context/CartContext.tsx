@@ -9,9 +9,6 @@ const CartContext = createContext<CartContextType | null>(null);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
   const [cartItems, setCartItems] = useState<CartItem[]>([
-    { productId: '1', size: 'L',  color: 'Red',   quantity: 1 },
-    { productId: '4', size: 'TU', color: 'Black', quantity: 2 },
-    { productId: '5', size: 'XL', color: 'White', quantity: 1 },
   ]);
 
   const [appliedCoupon, setAppliedCoupon] = useState<Coupon | null>(null);

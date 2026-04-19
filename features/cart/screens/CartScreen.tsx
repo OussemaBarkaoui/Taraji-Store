@@ -114,7 +114,7 @@ export default function CartScreen() {
           return (
             <View key={`${item.productId}-${item.color}-${item.size}`} style={CartScreensStyles.cartItem}>
               <Image
-                source={{ uri: product.heroImage }}
+                source={{ uri: product.thumbnail }}
                 style={CartScreensStyles.itemImage}
               />
               <View style={CartScreensStyles.itemDetails}>
