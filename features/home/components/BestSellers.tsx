@@ -44,8 +44,9 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
             price={item.price}
             oldPrice={item.originalPrice}
             currency={item.currency}
-            imageUri={item.heroImage}
-            badge={item.stockLabel === "New" ? "new" : undefined}
+            imageUri={item.thumbnail}
+            badge={item.badge === "New" ? "new" : undefined}
+            stockLabel={item.stockLabel}
             colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
             isFavorite={isFavorite(item.id)}
             onPressFavorite={() => handleFavorite(item.id)}

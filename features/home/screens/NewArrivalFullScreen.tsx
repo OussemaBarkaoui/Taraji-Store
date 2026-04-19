@@ -127,9 +127,9 @@ export default function NewArrivalFullScreen() {
                   subtitle={product.categories?.[0]}
                   price={product.price}
                   currency={product.currency}
-                  imageUri={product.heroImage}
+                  imageUri={product.thumbnail}
                   stockLabel={product.stockLabel}
-                  badge={product.stockLabel === "New" ? "new" : undefined}
+                  badge={product.badge === "New" ? "new" : undefined}
                   isFavorite={isFavorite(product.id)}
                   onPressFavorite={() => {
                     if (isFavorite(product.id)) removeFavorite(product.id);

@@ -154,7 +154,7 @@ export default function HomeScreen() {
                 >
                   <View style={homeScreenStyles.searchResultImageWrap}>
                     <Image
-                      source={{ uri: product.heroImage }}
+                      source={{ uri: product.thumbnail }}
                       style={homeScreenStyles.searchResultImage}
                       resizeMode="cover"
                     />
@@ -365,8 +365,9 @@ export default function HomeScreen() {
                   price={item.price}
                   oldPrice={item.originalPrice}
                   currency={item.currency}
-                  imageUri={item.heroImage}
-                  badge={item.stockLabel === "New" ? "new" : undefined}
+                  imageUri={item.thumbnail}
+                  badge={item.badge === "New" ? "new" : undefined}
+                  stockLabel={item.stockLabel}
                   colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
                   isFavorite={isFavorite(item.id)}
                   onPressFavorite={() => {
