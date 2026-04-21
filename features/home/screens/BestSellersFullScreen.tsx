@@ -124,10 +124,11 @@ export default function BestSellersFullScreen() {
               <View key={product.id} style={styles.gridItem}>
                 <HomeProductCard
                   title={product.title}
-                  subtitle={product.categories?.[0]}
                   price={product.price}
+                  oldPrice={product.originalPrice}
                   currency={product.currency}
                   imageUri={product.thumbnail}
+                  colors={product.colorVariants ? Object.keys(product.colorVariants) : undefined}
                   stockLabel={product.stockLabel}
                   badge={product.badge === "New" ? "new" : undefined}
                   isFavorite={isFavorite(product.id)}
