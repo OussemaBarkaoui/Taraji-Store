@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Alert,
   Animated,
@@ -70,6 +70,7 @@ export default function CheckoutScreen() {
   });
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
+  // Note: the hasCustomItems -> force card effect is applied inline below.
   const [cardInfo, setCardInfo] = useState<CardInfo>({
     number: '',
     holder: '',
@@ -81,11 +82,20 @@ export default function CheckoutScreen() {
 
   const subtotal = cartItems.reduce((sum, item) => {
     const product = getProduct(item.productId);
-    return sum + (product?.price ?? 0) * item.quantity;
+    const unit = (product?.price ?? 0) + (item.customizationFee ?? 0);
+    return sum + unit * item.quantity;
   }, 0);
   const discount = appliedCoupon?.discountAmount ?? 0;
   const total = subtotal + SHIPPING_FEE - discount;
   const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const hasCustomItems = cartItems.some((i) => i.isCustom);
+  const [customConsent, setCustomConsent] = useState(false);
+
+  useEffect(() => {
+    if (hasCustomItems && paymentMethod === 'cod') {
+      setPaymentMethod('card');
+    }
+  }, [hasCustomItems, paymentMethod]);
 
   const animateProgress = (toStep: number) => {
     Animated.timing(progressAnim, {
@@ -99,6 +109,13 @@ export default function CheckoutScreen() {
     if (step === 0 && !validateShipping()) return;
     if (step === 1 && !validatePayment()) return;
     if (step === 2) {
+      if (hasCustomItems && !customConsent) {
+        Alert.alert(
+          'Confirmation Required',
+          'Please confirm you understand that customized items are non-refundable.'
+        );
+        return;
+      }
       handlePlaceOrder();
       return;
     }
@@ -364,10 +381,26 @@ export default function CheckoutScreen() {
       <Text style={s.sectionTitle}>Payment Method</Text>
       <Text style={s.sectionSubtitle}>Choose how you'd like to pay</Text>
 
+      {hasCustomItems && (
+        <View style={s.codDisabledNote}>
+          <Ionicons name="information-circle" size={scale(16)} color="#e65100" />
+          <Text style={s.codDisabledText}>
+            Cash on delivery is unavailable — your cart contains customized items which must be paid by card.
+          </Text>
+        </View>
+      )}
+
       <TouchableOpacity
-        style={[s.paymentOption, paymentMethod === 'cod' && s.paymentOptionActive]}
-        onPress={() => setPaymentMethod('cod')}
-        activeOpacity={0.7}
+        style={[
+          s.paymentOption,
+          paymentMethod === 'cod' && s.paymentOptionActive,
+          hasCustomItems && s.paymentOptionDisabled,
+        ]}
+        onPress={() => {
+          if (hasCustomItems) return;
+          setPaymentMethod('cod');
+        }}
+        activeOpacity={hasCustomItems ? 1 : 0.7}
       >
         <View style={[s.radioOuter, paymentMethod === 'cod' && s.radioOuterActive]}>
           {paymentMethod === 'cod' && <View style={s.radioInner} />}
@@ -473,6 +506,18 @@ export default function CheckoutScreen() {
       <Text style={s.sectionTitle}>Order Review</Text>
       <Text style={s.sectionSubtitle}>Please confirm your order details</Text>
 
+      {hasCustomItems && (
+        <View style={s.customWarning}>
+          <Ionicons name="warning" size={scale(20)} color="#e65100" />
+          <View style={{ flex: 1 }}>
+            <Text style={s.customWarningTitle}>Non-refundable custom items</Text>
+            <Text style={s.customWarningText}>
+              Your order contains customized products. These are made-to-order and cannot be returned, cancelled, or refunded.
+            </Text>
+          </View>
+        </View>
+      )}
+
       {/* Shipping summary */}
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
@@ -534,22 +579,54 @@ export default function CheckoutScreen() {
         {cartItems.map((item) => {
           const product = getProduct(item.productId);
           if (!product) return null;
+          const unitPrice = product.price + (item.customizationFee ?? 0);
+          const customLabel =
+            item.customization &&
+            [
+              item.customization.playerName,
+              item.customization.playerNumber ? `#${item.customization.playerNumber}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
           return (
-            <View key={`${item.productId}-${item.color}-${item.size}`} style={s.reviewItem}>
+            <View
+              key={item.lineId ?? `${item.productId}-${item.color}-${item.size}`}
+              style={s.reviewItem}
+            >
               <Image source={{ uri: product.thumbnail }} style={s.reviewItemImage} />
               <View style={s.reviewItemInfo}>
                 <Text style={s.reviewItemTitle} numberOfLines={1}>{product.title}</Text>
                 <Text style={s.reviewItemMeta}>
-                  {item.color} · {item.size} · Qty: {item.quantity}
+                  {item.isCustom && customLabel
+                    ? `${customLabel} · ${item.size} · Qty: ${item.quantity}`
+                    : `${item.color} · ${item.size} · Qty: ${item.quantity}`}
                 </Text>
+                {item.isCustom && (
+                  <Text style={s.reviewItemNonRefundable}>Customized · Non-refundable</Text>
+                )}
               </View>
               <Text style={s.reviewItemPrice}>
-                {(product.price * item.quantity).toFixed(2)}
+                {(unitPrice * item.quantity).toFixed(2)}
               </Text>
             </View>
           );
         })}
       </View>
+
+      {hasCustomItems && (
+        <TouchableOpacity
+          style={[s.consentRow, customConsent && s.consentRowActive]}
+          onPress={() => setCustomConsent((v) => !v)}
+          activeOpacity={0.7}
+        >
+          <View style={[s.checkbox, customConsent && s.checkboxActive]}>
+            {customConsent && <Ionicons name="checkmark" size={scale(14)} color="#fff" />}
+          </View>
+          <Text style={s.consentText}>
+            I understand that customized items are made-to-order and cannot be returned or refunded.
+          </Text>
+        </TouchableOpacity>
+      )}
 
       {/* Price summary */}
       <View style={s.priceSummary}>
