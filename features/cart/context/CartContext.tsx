@@ -15,8 +15,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const addToCart = useCallback((incoming: CartItem) => {
     setCartItems((prev) => {
+      if (incoming.isCustom) {
+        const lineId =
+          incoming.lineId ?? `custom-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+        return [...prev, { ...incoming, lineId, quantity: 1 }];
+      }
       const idx = prev.findIndex(
         (i) =>
+          !i.isCustom &&
           i.productId === incoming.productId &&
           i.size === incoming.size &&
           i.color === incoming.color
@@ -30,12 +36,22 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
+  const matchItem = (item: CartItem, productId: string, color: string, size: string, lineId?: string) => {
+    if (lineId) return item.lineId === lineId;
+    return (
+      !item.isCustom &&
+      item.productId === productId &&
+      item.color === color &&
+      item.size === size
+    );
+  };
+
   const updateQuantity = useCallback(
-    (productId: string, color: string, size: string, delta: number) => {
+    (productId: string, color: string, size: string, delta: number, lineId?: string) => {
       setCartItems((prev) =>
         prev
           .map((item) =>
-            item.productId === productId && item.color === color && item.size === size
+            matchItem(item, productId, color, size, lineId)
               ? { ...item, quantity: Math.max(0, item.quantity + delta) }
               : item
           )
@@ -45,14 +61,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     []
   );
 
-  const removeItem = useCallback((productId: string, color: string, size: string) => {
-    setCartItems((prev) =>
-      prev.filter(
-        (item) =>
-          !(item.productId === productId && item.color === color && item.size === size)
-      )
-    );
-  }, []);
+  const removeItem = useCallback(
+    (productId: string, color: string, size: string, lineId?: string) => {
+      setCartItems((prev) =>
+        prev.filter((item) => !matchItem(item, productId, color, size, lineId))
+      );
+    },
+    []
+  );
 
   const applyCoupon = useCallback((coupon: Coupon) => {
     setAppliedCoupon(coupon);
