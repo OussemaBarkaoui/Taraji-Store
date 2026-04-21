@@ -1,5 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
+  Animated,
   Image,
   KeyboardAvoidingView,
   Platform,
@@ -14,6 +15,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale } from "@/shared/utils/responsive";
 import { products } from "@/features/product/data/products";
+import { useCart } from "@/features/cart/context/CartContext";
 import {
   customizeStyles as styles,
   GOLD,
@@ -65,6 +67,7 @@ function JerseyName({ name }: { name: string }) {
 export default function CustomizeJerseyScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const router = useRouter();
+  const { addToCart } = useCart();
   const product = products.find((p) => p.id === productId);
 
   const [playerName, setPlayerName] = useState("");
@@ -73,9 +76,28 @@ export default function CustomizeJerseyScreen() {
   const [nameFocused, setNameFocused] = useState(false);
   const [numberFocused, setNumberFocused] = useState(false);
   const [showBack, setShowBack] = useState(true);
+  const [toastVisible, setToastVisible] = useState(false);
+  const toastAnim = useRef(new Animated.Value(0)).current;
 
-  const displayName = playerName.trim() || "YOUR NAME";
-  const displayNumber = playerNumber || "00";
+  const showAddedToast = useCallback(() => {
+    setToastVisible(true);
+    Animated.sequence([
+      Animated.timing(toastAnim, {
+        toValue: 1,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+      Animated.delay(1800),
+      Animated.timing(toastAnim, {
+        toValue: 0,
+        duration: 220,
+        useNativeDriver: true,
+      }),
+    ]).start(() => setToastVisible(false));
+  }, [toastAnim]);
+
+  const displayName = playerName.trim() || "";
+  const displayNumber = playerNumber || "";
 
   const basePrice = product?.price ?? 0;
   const hasCustomization =
@@ -103,7 +125,32 @@ export default function CustomizeJerseyScreen() {
     setSelectedSize(product?.sizes[0] ?? "");
   }, []);
 
-  const handleCheckout = useCallback(() => {
+  const buildCartItem = useCallback(() => {
+    if (!product) return null;
+    return {
+      productId: product.id,
+      size: selectedSize || (product.sizes[0] ?? "TU"),
+      color: Object.keys(product.colorVariants ?? {})[0] ?? "Default",
+      quantity: 1,
+      isCustom: true,
+      customization: {
+        playerName: playerName.trim(),
+        playerNumber,
+      },
+      customizationFee: hasCustomization ? CUSTOMIZATION_FEE : 0,
+      nonRefundable: true,
+    };
+  }, [product, playerName, playerNumber, selectedSize, hasCustomization]);
+
+  const handleAddToCart = useCallback(() => {
+    const item = buildCartItem();
+    if (!item) return;
+    addToCart(item);
+    handleReset();
+    showAddedToast();
+  }, [buildCartItem, addToCart, handleReset, showAddedToast]);
+
+  const handleBuyNow = useCallback(() => {
     if (!product) return;
     router.push({
       pathname: "/custom-checkout",
@@ -138,6 +185,36 @@ export default function CustomizeJerseyScreen() {
 
   return (
     <View style={styles.screen}>
+      {/* ── Added-to-cart toast ── */}
+      {toastVisible && (
+        <Animated.View
+          pointerEvents="box-none"
+          style={[
+            styles.toast,
+            {
+              opacity: toastAnim,
+              transform: [
+                {
+                  translateY: toastAnim.interpolate({
+                    inputRange: [0, 1],
+                    outputRange: [-20, 0],
+                  }),
+                },
+              ],
+            },
+          ]}
+        >
+          <Ionicons name="checkmark-circle" size={scale(20)} color="#fff" />
+          <Text style={styles.toastText}>Added to cart</Text>
+          <TouchableOpacity
+            style={styles.toastLink}
+            onPress={() => router.push("/(tabs)/cart")}
+          >
+            <Text style={styles.toastLinkText}>View</Text>
+          </TouchableOpacity>
+        </Animated.View>
+      )}
+
       {/* ── Header ── */}
       <View style={styles.header}>
         <TouchableOpacity style={styles.backBtn} onPress={goBack}>
@@ -388,14 +465,48 @@ export default function CustomizeJerseyScreen() {
             <Text style={styles.priceCurrency}>{product.currency}</Text>
           </Text>
         </View>
-        <TouchableOpacity
-          style={styles.addToCartBtn}
-          activeOpacity={0.85}
-          onPress={handleCheckout}
-        >
-          <Ionicons name="arrow-forward" size={scale(18)} color={DARK_RED} />
-          <Text style={styles.addToCartText}>Checkout</Text>
-        </TouchableOpacity>
+        <View style={styles.ctaCol}>
+          <TouchableOpacity
+            style={[styles.addToCartBtn, !hasCustomization && styles.ctaDisabled]}
+            activeOpacity={0.85}
+            onPress={handleAddToCart}
+            disabled={!hasCustomization}
+          >
+            <Ionicons
+              name="cart-outline"
+              size={scale(16)}
+              color={hasCustomization ? DARK_RED : "#999"}
+            />
+            <Text
+              style={[
+                styles.addToCartText,
+                !hasCustomization && styles.ctaDisabledText,
+              ]}
+            >
+              Add to Cart
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.buyNowBtn, !hasCustomization && styles.ctaDisabled]}
+            activeOpacity={0.85}
+            onPress={handleBuyNow}
+            disabled={!hasCustomization}
+          >
+            <Text
+              style={[
+                styles.buyNowText,
+                !hasCustomization && styles.ctaDisabledText,
+              ]}
+            >
+              Buy Now
+            </Text>
+            <Ionicons
+              name="arrow-forward"
+              size={scale(14)}
+              color={hasCustomization ? "#fff" : "#999"}
+            />
+          </TouchableOpacity>
+        </View>
       </View>
     </View>
   );
