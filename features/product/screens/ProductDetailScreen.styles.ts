@@ -85,6 +85,12 @@ export const productDetailStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#2e7d32",
   },
+  stockBadgeSoldOut: {
+    backgroundColor: "#ffebee",
+  },
+  stockBadgeTextSoldOut: {
+    color: "#c62828",
+  },
   sku: {
     fontSize: scale(12),
     color: "#999",
@@ -166,18 +172,20 @@ export const productDetailStyles = StyleSheet.create({
     fontWeight: "800",
     letterSpacing: 0.6,
   },
+  actionBtnDisabled: {
+    backgroundColor: "#e5e5e5",
+    borderColor: "#d0d0d0",
+    shadowOpacity: 0,
+    elevation: 0,
+  },
+  actionBtnDisabledText: {
+    color: "#999",
+  },
   oldPrice: {
     fontSize: responsiveFontSize(15),
     fontWeight: "600",
     color: "rgb(223, 178, 73)",
     textDecorationLine: "line-through",
     marginLeft: scale(8),
-  },
-  oldCurrency: {
-    fontSize: responsiveFontSize(10),
-    fontWeight: "500",
-    color: "rgb(223, 178, 73)",
-    textDecorationLine: "line-through",
-    marginLeft: scale(2),
   },
 });
