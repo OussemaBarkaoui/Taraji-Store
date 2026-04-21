@@ -3,47 +3,64 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
 import { Animated, Image, Pressable, Text, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
+import { resolveColorHex } from "@/shared/constants/Colors";
 import { homeProductCardStyles as s } from "./HomeProductCard.styles";
+
+export type BadgeType = "new" | "sale" | "hot";
 
 type HomeProductCardProps = {
   title: string;
-  subtitle?: string;
   price: number | string;
+  oldPrice?: number | string;
   currency?: string;
   imageUri: string;
-  badge?: "new" | "sale" | "hot";
+  badge?: BadgeType;
+  colors?: string[];
   stockLabel?: string;
   isFavorite?: boolean;
   onPressFavorite?: () => void;
   onPress?: () => void;
 };
 
-const badgeLabels: Record<string, { label: string; icon: string }> = {
-  new:  { label: "NEW",  icon: "flash" },
-  sale: { label: "SALE", icon: "pricetag" },
-  hot:  { label: "HOT",  icon: "flame" },
+const MAX_COLOR_DOTS = 4;
+
+const badgeConfig: Record<BadgeType, { style: object; label: string; icon: string }> = {
+  new:  { style: s.badgeNew,  label: "NEW",  icon: "flash" },
+  sale: { style: s.badgeSale, label: "SALE", icon: "pricetag" },
+  hot:  { style: s.badgeHot,  label: "HOT",  icon: "flame" },
 };
+
+const formatPrice = (value: number | string) =>
+  typeof value === "number" ? value.toFixed(2) : String(value);
 
 export default function HomeProductCard({
   title,
-  subtitle,
   price,
+  oldPrice,
   currency = "TND",
   imageUri,
   badge,
+  colors,
   stockLabel,
   isFavorite = false,
   onPressFavorite,
   onPress,
 }: HomeProductCardProps) {
-  const formattedPrice =
-    typeof price === "number" ? price.toFixed(2) : String(price);
+  const visibleColors = colors?.slice(0, MAX_COLOR_DOTS) ?? [];
+  const extraColors =
+    colors && colors.length > MAX_COLOR_DOTS
+      ? colors.length - MAX_COLOR_DOTS
+      : 0;
+  const formattedPrice = formatPrice(price);
+  const hasDiscount =
+    oldPrice !== undefined && Number(oldPrice) > Number(price);
+  const formattedOldPrice = hasDiscount ? formatPrice(oldPrice!) : null;
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const onPressIn = () =>
     Animated.spring(scaleAnim, {
-      toValue: 0.96,
+      toValue: 0.955,
       useNativeDriver: true,
       damping: 14,
       stiffness: 280,
@@ -57,7 +74,7 @@ export default function HomeProductCard({
       stiffness: 280,
     }).start();
 
-  const bc = badge ? badgeLabels[badge] : null;
+  const bc = badge ? badgeConfig[badge] : null;
 
   return (
     <Pressable
@@ -68,68 +85,103 @@ export default function HomeProductCard({
       accessibilityLabel={`${title} ${formattedPrice} ${currency}`}
     >
       <Animated.View style={[s.card, { transform: [{ scale: scaleAnim }] }]}>
+
+        {/* ─── Image ─── */}
         <View style={s.imageWrap}>
           <Image
             source={{ uri: imageUri }}
             style={s.image}
             resizeMode="cover"
           />
+
+          {/* Softer gradient so product stays visible */}
           <LinearGradient
-            colors={["transparent", "rgba(13,13,13,0.6)", "#0d0d0d"]}
-            locations={[0, 0.5, 1]}
+            colors={["transparent", "rgba(13,13,13,0.35)", "#0d0d0d"]}
+            locations={[0, 0.7, 1]}
             style={s.gradient}
           />
 
+          {/* Top row: badge + heart */}
           <View style={s.topRow}>
             {bc ? (
-              <View style={s.badge}>
-                <Ionicons name={bc.icon as any} size={scale(8)} color="#0d0d0d" />
-                <Text style={s.badgeText}>{bc.label}</Text>
+              <View style={[s.badge, bc.style]}>
+                <Ionicons
+                  name={bc.icon as any}
+                  size={scale(9)}
+                  color="#0d0d0d"
+                />
+                <Text style={s.badgeText}>
+                  {bc.label}
+                </Text>
               </View>
             ) : (
               <View />
             )}
+
             <Pressable
               onPress={onPressFavorite}
               style={s.heartBtn}
-              hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+              hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
             >
               <Ionicons
                 name={isFavorite ? "heart" : "heart-outline"}
-                size={scale(13)}
+                size={scale(16)}
                 color={isFavorite ? "#f9b418" : "rgba(249,180,24,0.45)"}
               />
             </Pressable>
           </View>
 
-          {stockLabel ? (
-            <View style={s.stockBadge}>
-              <View style={s.stockDot} />
-              <Text style={s.stockText}>{stockLabel}</Text>
-            </View>
-          ) : null}
+          {/* Stock label — bottom left */}
+          {stockLabel ? (() => {
+            const tone =
+              stockLabel === "Sold Out"
+                ? { dot: "#e74c3c", text: "#e74c3c", border: "rgba(231,76,60,0.35)" }
+                : stockLabel === "Limited"
+                ? { dot: "#f9b418", text: "#f9b418", border: "rgba(249,180,24,0.35)" }
+                : { dot: "#5cb85c", text: "#f9b418", border: "rgba(249,180,24,0.25)" };
+            return (
+              <View style={[s.stockBadge, { borderColor: tone.border }]}>
+                <View style={[s.stockDot, { backgroundColor: tone.dot }]} />
+                <Text style={[s.stockText, { color: tone.text }]}>{stockLabel}</Text>
+              </View>
+            );
+          })() : null}
         </View>
 
+        {/* ─── Info ─── */}
         <View style={s.infoBar}>
-          <Text numberOfLines={1} style={s.title}>{title}</Text>
-          {subtitle ? (
-            <Text numberOfLines={1} style={s.subtitle}>{subtitle}</Text>
-          ) : null}
+          <Text numberOfLines={1} style={s.title}>
+            {title}
+          </Text>
 
-          <View style={s.bottomRow}>
-            <View style={s.priceRow}>
-              <Text style={s.price}>{formattedPrice}</Text>
-              <Text style={s.currency}>{currency}</Text>
-            </View>
-            <Pressable
-              style={s.cartBtn}
-              onPress={onPress}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            >
-              <Ionicons name="bag-add" size={scale(13)} color="#0d0d0d" />
-            </Pressable>
+          {/* Color swatches — reserves the row height so cards stay uniform */}
+          <View style={s.colorsRow}>
+            {visibleColors.length > 1
+              ? visibleColors.map((c, i) => (
+                  <View
+                    key={`${c}-${i}`}
+                    style={[s.colorDot, { backgroundColor: resolveColorHex(c) }]}
+                  />
+                ))
+              : null}
+            {visibleColors.length > 1 && extraColors > 0 ? (
+              <Text style={s.colorMore}>+{extraColors}</Text>
+            ) : null}
+          </View>
+
+          {/* Price + optional discount, inline */}
+          <View style={s.priceRow}>
+            <Text style={s.price}>{formattedPrice}</Text>
+            <Text style={s.currency}>{currency}</Text>
+            {formattedOldPrice ? (
+              <>
+                <Text style={s.oldPrice}>{formattedOldPrice}</Text>
+                <Text style={s.oldCurrency}>{currency}</Text>
+              </>
+            ) : null}
           </View>
         </View>
+
       </Animated.View>
     </Pressable>
   );
