@@ -6,7 +6,6 @@ import { collectionsStyles as styles } from "./Collections.styles";
 
 type Collection = {
   name: string;
-  // TODO: replace `undefined` with a require("@/assets/collections/...") image
   image: ImageSourcePropType | undefined;
 };
 
@@ -27,7 +26,7 @@ export default function Collections({ onPressCollection }: Props) {
     <View style={styles.section}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Collections du moment</Text>
+          <Text style={styles.title}>Collection of the Moment</Text>
           <Text style={styles.subtitle}>
             Explore our curated collections
           </Text>

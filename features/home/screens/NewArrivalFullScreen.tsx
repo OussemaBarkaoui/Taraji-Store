@@ -29,7 +29,10 @@ export default function NewArrivalFullScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
-  const allProducts = products;
+  const NEW_ARRIVAL_IDS = ["33209", "31295", "30654", "29723"];
+  const allProducts = NEW_ARRIVAL_IDS
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const searchFiltered = searchQuery.trim()
     ? allProducts.filter((p) =>

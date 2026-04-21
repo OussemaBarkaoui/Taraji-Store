@@ -11,7 +11,10 @@ type Props = {
 
 export default function NewArrival({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  const best = products.slice(0, 6);
+  const NEW_ARRIVAL_IDS = ["33209", "31295", "30654", "29723"];
+  const best = NEW_ARRIVAL_IDS
+    .map((id) => products.find((p) => p.id === id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p));
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {

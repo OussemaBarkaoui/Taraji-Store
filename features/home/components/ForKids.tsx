@@ -11,7 +11,7 @@ type Props = {
 
 export default function ForKids({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  const best = products.slice(0, 6);
+  const best = products.filter((p) => p.collections?.includes("Kids"));
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {

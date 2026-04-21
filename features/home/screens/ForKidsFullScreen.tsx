@@ -29,7 +29,7 @@ export default function ForKidsFullScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
-  const allProducts = products;
+  const allProducts = products.filter((p) => p.collections?.includes("Kids"));
 
   const searchFiltered = searchQuery.trim()
     ? allProducts.filter((p) =>

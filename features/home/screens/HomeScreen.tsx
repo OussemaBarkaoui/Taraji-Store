@@ -44,6 +44,7 @@ export default function HomeScreen() {
         p.title.toLowerCase().includes(searchQuery.toLowerCase()),
       )
     : products;
+  const recommended = searchFiltered.slice(0, 6);
 
   const handleBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setActiveBanner(Math.round(e.nativeEvent.contentOffset.x / BANNER_WIDTH));
@@ -327,7 +328,38 @@ export default function HomeScreen() {
           })}
         </ScrollView>
 
-        {/* Recommanded for you */}
+        {/* New Arrival — freshest drops first */}
+        <NewArrival
+          onPress={(id: string) =>
+            router.push({ pathname: "/product/[id]", params: { id } })
+          }
+          onSeeAll={() => router.push("/newArrival")}
+        />
+
+        {/* Promos — grab attention with deals early */}
+        <View style={homeScreenStyles.promoSection}>
+          <View style={homeScreenStyles.sectionHeader}>
+            <View>
+              <Text style={homeScreenStyles.sectionTitle}>
+                Our Best Promos
+              </Text>
+              <Text style={homeScreenStyles.sectionSubtitle}>
+                Don't miss out on our exclusive offers
+              </Text>
+            </View>
+          </View>
+          <PromoStrip />
+        </View>
+
+        {/* Best Sellers — social proof */}
+        <BestSellers
+          onPress={(id: string) =>
+            router.push({ pathname: "/product/[id]", params: { id } })
+          }
+          onSeeAll={() => router.push("/bestSellers")}
+        />
+
+        {/* Recommanded for you — personalized picks */}
         <View style={homeScreenStyles.section}>
           <View style={homeScreenStyles.sectionHeader}>
             <View>
@@ -335,8 +367,8 @@ export default function HomeScreen() {
                 Recommanded for you
               </Text>
               <Text style={homeScreenStyles.sectionSubtitle}>
-                {searchFiltered.length} product
-                {searchFiltered.length !== 1 ? "s" : ""} available
+                {recommended.length} product
+                {recommended.length !== 1 ? "s" : ""} available
               </Text>
             </View>
             <TouchableOpacity>
@@ -344,7 +376,7 @@ export default function HomeScreen() {
             </TouchableOpacity>
           </View>
 
-          {searchFiltered.length === 0 ? (
+          {recommended.length === 0 ? (
             <View style={homeScreenStyles.emptyState}>
               <Ionicons name="search-outline" size={scale(48)} color="#ddd" />
               <Text style={homeScreenStyles.emptyTitle}>No products found</Text>
@@ -358,7 +390,7 @@ export default function HomeScreen() {
               showsHorizontalScrollIndicator={false}
               contentContainerStyle={homeScreenStyles.productsScroll}
             >
-              {searchFiltered.map((item) => (
+              {recommended.map((item) => (
                 <ProductCard
                   key={item.id}
                   title={item.title}
@@ -388,26 +420,8 @@ export default function HomeScreen() {
             </ScrollView>
           )}
         </View>
-        <NewArrival
-          onPress={(id: string) =>
-            router.push({ pathname: "/product/[id]", params: { id } })
-          }
-          onSeeAll={() => router.push("/newArrival")}
-        />
-        <ForKids
-          onPress={(id: string) =>
-            router.push({ pathname: "/product/[id]", params: { id } })
-          }
-          onSeeAll={() => router.push("/forKids")}
-        />
-        {/* Best Sellers */}
-        <BestSellers
-          onPress={(id: string) =>
-            router.push({ pathname: "/product/[id]", params: { id } })
-          }
-          onSeeAll={() => router.push("/bestSellers")}
-        />
-{/* Collections */}
+
+        {/* Collections — themed browsing */}
         <Collections
           onPressCollection={(name) =>
             router.push({
@@ -416,22 +430,14 @@ export default function HomeScreen() {
             })
           }
         />
-        {/* Promos */}
-        <View style={homeScreenStyles.promoSection}>
-          <View style={homeScreenStyles.sectionHeader}>
-            <View>
-              <Text style={homeScreenStyles.sectionTitle}>
-                Our Best Promos
-              </Text>
-              <Text style={homeScreenStyles.sectionSubtitle}>
-                Don't miss out on our exclusive offers
-              </Text>
-            </View>
-          </View>
-          <PromoStrip />
-        </View>
 
-        
+        {/* For Kids — niche segment, last */}
+        <ForKids
+          onPress={(id: string) =>
+            router.push({ pathname: "/product/[id]", params: { id } })
+          }
+          onSeeAll={() => router.push("/forKids")}
+        />
 
         <View style={homeScreenStyles.bottomSpacer} />
       </ScrollView>
