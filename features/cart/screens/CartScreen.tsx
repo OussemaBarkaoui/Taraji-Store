@@ -25,15 +25,27 @@ export default function CartScreen() {
 
   const getProduct = (id: string) => products.find((p) => p.id === id);
 
-  const handleRemove = (productId: string, color: string, size: string) => {
-    Alert.alert('Remove Item', 'Remove this item from your cart?', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Remove',
-        style: 'destructive',
-        onPress: () => removeItem(productId, color, size),
-      },
-    ]);
+  const handleRemove = (
+    productId: string,
+    color: string,
+    size: string,
+    lineId?: string,
+    isCustom?: boolean,
+  ) => {
+    Alert.alert(
+      'Remove Item',
+      isCustom
+        ? 'This customized item will be lost. Remove it from your cart?'
+        : 'Remove this item from your cart?',
+      [
+        { text: 'Cancel', style: 'cancel' },
+        {
+          text: 'Remove',
+          style: 'destructive',
+          onPress: () => removeItem(productId, color, size, lineId),
+        },
+      ],
+    );
   };
 
   const handleApplyCoupon = () => {
@@ -60,8 +72,11 @@ export default function CartScreen() {
 
   const subtotal = cartItems.reduce((sum, item) => {
     const product = getProduct(item.productId);
-    return sum + (product?.price ?? 0) * item.quantity;
+    const unit = (product?.price ?? 0) + (item.customizationFee ?? 0);
+    return sum + unit * item.quantity;
   }, 0);
+
+  const hasCustomItems = cartItems.some((i) => i.isCustom);
 
   const discount = appliedCoupon?.discountAmount ?? 0;
   const total = subtotal + SHIPPING_FEE - discount;
@@ -111,19 +126,42 @@ export default function CartScreen() {
           const product = getProduct(item.productId);
           if (!product) return null;
 
+          const unitPrice = product.price + (item.customizationFee ?? 0);
+          const customLabel =
+            item.customization &&
+            [
+              item.customization.playerName,
+              item.customization.playerNumber ? `#${item.customization.playerNumber}` : '',
+            ]
+              .filter(Boolean)
+              .join(' ');
+
           return (
-            <View key={`${item.productId}-${item.color}-${item.size}`} style={CartScreensStyles.cartItem}>
+            <View
+              key={item.lineId ?? `${item.productId}-${item.color}-${item.size}`}
+              style={CartScreensStyles.cartItem}
+            >
               <Image
                 source={{ uri: product.thumbnail }}
                 style={CartScreensStyles.itemImage}
               />
               <View style={CartScreensStyles.itemDetails}>
                 <View style={CartScreensStyles.itemTopRow}>
-                  <Text style={CartScreensStyles.itemTitle} numberOfLines={2}>
-                    {product.title}
-                  </Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={CartScreensStyles.itemTitle} numberOfLines={2}>
+                      {product.title}
+                    </Text>
+                    {item.isCustom && (
+                      <View style={CartScreensStyles.customBadge}>
+                        <Ionicons name="color-wand" size={scale(11)} color="#9b1917" />
+                        <Text style={CartScreensStyles.customBadgeText}>CUSTOMIZED</Text>
+                      </View>
+                    )}
+                  </View>
                   <TouchableOpacity
-                    onPress={() => handleRemove(item.productId, item.color, item.size)}
+                    onPress={() =>
+                      handleRemove(item.productId, item.color, item.size, item.lineId, item.isCustom)
+                    }
                     hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                   >
                     <Ionicons name="trash-outline" size={scale(18)} color="#C8102E" />
@@ -134,50 +172,78 @@ export default function CartScreen() {
                   <View style={CartScreensStyles.metaBadge}>
                     <Text style={CartScreensStyles.metaBadgeText}>Size: {item.size}</Text>
                   </View>
-                  <View style={[CartScreensStyles.metaBadge, CartScreensStyles.colorBadge]}>
-                    <View
-                      style={[
-                        CartScreensStyles.colorDot,
-                        {
-                          backgroundColor:
-                            item.color === 'White' ? '#eee' : item.color.toLowerCase(),
-                        },
-                      ]}
-                    />
-                    <Text style={[CartScreensStyles.metaBadgeText, CartScreensStyles.colorBadgeText]}>
-                      {item.color}
-                    </Text>
-                  </View>
-                  {product.stockLabel && (
-                    <Text style={CartScreensStyles.stockLabel}>{product.stockLabel}</Text>
+                  {item.isCustom && customLabel ? (
+                    <View style={[CartScreensStyles.metaBadge, CartScreensStyles.customMetaBadge]}>
+                      <Text style={[CartScreensStyles.metaBadgeText, CartScreensStyles.customMetaText]}>
+                        {customLabel}
+                      </Text>
+                    </View>
+                  ) : (
+                    <View style={[CartScreensStyles.metaBadge, CartScreensStyles.colorBadge]}>
+                      <View
+                        style={[
+                          CartScreensStyles.colorDot,
+                          {
+                            backgroundColor:
+                              item.color === 'White' ? '#eee' : item.color.toLowerCase(),
+                          },
+                        ]}
+                      />
+                      <Text style={[CartScreensStyles.metaBadgeText, CartScreensStyles.colorBadgeText]}>
+                        {item.color}
+                      </Text>
+                    </View>
+                  )}
+                  {item.isCustom ? (
+                    <Text style={CartScreensStyles.nonRefundableLabel}>Non-refundable</Text>
+                  ) : (
+                    product.stockLabel && (
+                      <Text style={CartScreensStyles.stockLabel}>{product.stockLabel}</Text>
+                    )
                   )}
                 </View>
 
                 <View style={CartScreensStyles.itemBottomRow}>
                   <Text style={CartScreensStyles.itemPrice}>
-                    {(product.price * item.quantity).toFixed(2)}{' '}
+                    {(unitPrice * item.quantity).toFixed(2)}{' '}
                     <Text style={CartScreensStyles.itemCurrency}>{product.currency}</Text>
                   </Text>
-                  <View style={CartScreensStyles.quantityControls}>
-                    <TouchableOpacity
-                      style={CartScreensStyles.qtyBtn}
-                      onPress={() => updateQuantity(item.productId, item.color, item.size, -1)}
-                    >
-                      <Ionicons name="remove" size={scale(16)} color="#333" />
-                    </TouchableOpacity>
-                    <Text style={CartScreensStyles.qtyValue}>{item.quantity}</Text>
-                    <TouchableOpacity
-                      style={[CartScreensStyles.qtyBtn, CartScreensStyles.qtyBtnPlus]}
-                      onPress={() => updateQuantity(item.productId, item.color, item.size, 1)}
-                    >
-                      <Ionicons name="add" size={scale(16)} color="#fff" />
-                    </TouchableOpacity>
-                  </View>
+                  {item.isCustom ? (
+                    <View style={CartScreensStyles.qtyLockedWrap}>
+                      <Ionicons name="lock-closed" size={scale(11)} color="#999" />
+                      <Text style={CartScreensStyles.qtyLockedText}>Qty {item.quantity}</Text>
+                    </View>
+                  ) : (
+                    <View style={CartScreensStyles.quantityControls}>
+                      <TouchableOpacity
+                        style={CartScreensStyles.qtyBtn}
+                        onPress={() => updateQuantity(item.productId, item.color, item.size, -1)}
+                      >
+                        <Ionicons name="remove" size={scale(16)} color="#333" />
+                      </TouchableOpacity>
+                      <Text style={CartScreensStyles.qtyValue}>{item.quantity}</Text>
+                      <TouchableOpacity
+                        style={[CartScreensStyles.qtyBtn, CartScreensStyles.qtyBtnPlus]}
+                        onPress={() => updateQuantity(item.productId, item.color, item.size, 1)}
+                      >
+                        <Ionicons name="add" size={scale(16)} color="#fff" />
+                      </TouchableOpacity>
+                    </View>
+                  )}
                 </View>
               </View>
             </View>
           );
         })}
+
+        {hasCustomItems && (
+          <View style={CartScreensStyles.customNotice}>
+            <Ionicons name="information-circle" size={scale(16)} color="#e65100" />
+            <Text style={CartScreensStyles.customNoticeText}>
+              Your cart contains customized items that are non-refundable.
+            </Text>
+          </View>
+        )}
 
         {appliedCoupon && (
           <View style={CartScreensStyles.promoCard}>
