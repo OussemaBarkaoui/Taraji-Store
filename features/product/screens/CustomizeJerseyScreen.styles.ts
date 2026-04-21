@@ -300,6 +300,63 @@ export const customizeStyles = StyleSheet.create({
     color: DARK_RED,
   },
 
+  // ── Champions League Badge Toggle
+  badgeToggleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    backgroundColor: "#f8f8f8",
+    borderRadius: scale(16),
+    borderWidth: 2,
+    borderColor: "#f0f0f0",
+    paddingHorizontal: scale(16),
+    paddingVertical: verticalScale(12),
+    gap: scale(12),
+  },
+  badgeToggleLogo: {
+    width: scale(36),
+    height: scale(44),
+  },
+  badgeToggleTextCol: {
+    flex: 1,
+    gap: verticalScale(2),
+  },
+  badgeToggleTitle: {
+    fontSize: scale(14),
+    fontWeight: "800",
+    color: BLACK,
+  },
+  badgeToggleSubtitle: {
+    fontSize: scale(11),
+    color: "#999",
+    fontWeight: "600",
+  },
+  badgeSwitch: {
+    width: scale(46),
+    height: scale(26),
+    borderRadius: scale(13),
+    backgroundColor: "#e0e0e0",
+    justifyContent: "center",
+    paddingHorizontal: scale(3),
+  },
+  badgeSwitchActive: {
+    backgroundColor: GOLD,
+  },
+  badgeSwitchThumb: {
+    width: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    backgroundColor: "#fff",
+    elevation: 2,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 1 },
+    shadowOpacity: 0.2,
+    shadowRadius: 2,
+  },
+  badgeSwitchThumbActive: {
+    alignSelf: "flex-end",
+  },
+
   // ── Preview Badge
   previewBadge: {
     flexDirection: "row",
@@ -393,7 +450,7 @@ export const customizeStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    backgroundColor: DARK_RED,
+    backgroundColor: GOLD,
     borderRadius: scale(14),
     paddingVertical: verticalScale(14),
     gap: scale(6),
@@ -406,7 +463,7 @@ export const customizeStyles = StyleSheet.create({
   buyNowText: {
     fontSize: scale(13),
     fontWeight: "800",
-    color: "#fff",
+    color: DARK_RED,
   },
   ctaDisabled: {
     backgroundColor: "#e5e5e5",

@@ -216,18 +216,6 @@ export default function CustomCheckoutScreen() {
         </View>
       )}
 
-      {/* Warning banner */}
-      <View style={s.warningBanner}>
-        <Ionicons name="warning" size={scale(22)} color="#e65100" />
-        <View style={s.warningTextWrap}>
-          <Text style={s.warningTitle}>No Returns on Custom Orders</Text>
-          <Text style={s.warningText}>
-            Customized products are made-to-order and cannot be returned or
-            refunded. Payment is by card only.
-          </Text>
-        </View>
-      </View>
-
       <View style={s.inputGroup}>
         <View style={s.inputIcon}>
           <Ionicons name="person-outline" size={scale(18)} color="#999" />
@@ -314,14 +302,6 @@ export default function CustomCheckoutScreen() {
         Custom orders require online card payment
       </Text>
 
-      <View style={s.cardOnlyNote}>
-        <Ionicons name="card" size={scale(22)} color="#f9b418" />
-        <Text style={s.cardOnlyNoteText}>
-          Cash on delivery is not available for customized products. Please pay
-          by credit or debit card.
-        </Text>
-      </View>
-
       <View style={s.cardForm}>
         <View style={s.inputGroup}>
           <View style={s.inputIcon}>
@@ -392,18 +372,6 @@ export default function CustomCheckoutScreen() {
     <View style={s.section}>
       <Text style={s.sectionTitle}>Order Review</Text>
       <Text style={s.sectionSubtitle}>Please confirm your order details</Text>
-
-      {/* Warning reminder */}
-      <View style={s.warningBanner}>
-        <Ionicons name="warning" size={scale(22)} color="#e65100" />
-        <View style={s.warningTextWrap}>
-          <Text style={s.warningTitle}>Final Reminder</Text>
-          <Text style={s.warningText}>
-            This is a custom order. Once placed, it cannot be cancelled,
-            returned, or refunded.
-          </Text>
-        </View>
-      </View>
 
       {/* Shipping summary */}
       <View style={s.reviewCard}>

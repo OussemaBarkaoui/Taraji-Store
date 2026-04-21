@@ -84,7 +84,7 @@ export const products: Product[] = [
       "https://taraji-store.com/wp-content/uploads/2026/03/36.jpg.jpeg"
     ],
     "colorVariants": {
-      "Noir Tt": {
+      "Black Tt": {
         "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/35.jpg.jpeg",
         "gallery": [
           "https://taraji-store.com/wp-content/uploads/2026/03/34.jpg.jpeg",
@@ -131,8 +131,6 @@ export const products: Product[] = [
         "gallery": [
           "https://taraji-store.com/wp-content/uploads/2026/03/7c36f341-cd00-48d0-ad70-802d0f0fc911.jpeg",
           "https://taraji-store.com/wp-content/uploads/2026/03/57e4dea6-9066-4f5a-888d-217df7b04b64.jpeg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/ae3f9198-8ec8-48df-945d-5b96c9988c2f.jpeg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1b9600ec-d931-443f-82ea-85e4742d92ac.jpeg"
         ]
       },
       "Black": {
@@ -145,12 +143,9 @@ export const products: Product[] = [
         ]
       },
       "Red": {
-        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/ea4d96fa-2b64-49d8-8801-18e287736116.jpeg",
+        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/1b9600ec-d931-443f-82ea-85e4742d92ac.jpeg",
         "gallery": [
-          "https://taraji-store.com/wp-content/uploads/2026/03/7c36f341-cd00-48d0-ad70-802d0f0fc911.jpeg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/57e4dea6-9066-4f5a-888d-217df7b04b64.jpeg",
           "https://taraji-store.com/wp-content/uploads/2026/03/ae3f9198-8ec8-48df-945d-5b96c9988c2f.jpeg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1b9600ec-d931-443f-82ea-85e4742d92ac.jpeg"
         ]
       }
     },
@@ -249,7 +244,8 @@ export const products: Product[] = [
       "PRE-MATCH & TRAINING"
     ],
     "collections": [
-      "Pre-Match Training"
+      "Pre-Match Training",
+      "Kids"
     ]
   },
   {
@@ -445,25 +441,18 @@ export const products: Product[] = [
     ],
     "colorVariants": {
       "Burgundy": {
-        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-7.jpg",
+        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-2.jpg",
         "gallery": [
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-2.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-4.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-8.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-5.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-11.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-13.jpg"
         ]
       },
       "Black": {
         "heroImage": "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-7.jpg",
         "gallery": [
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-2.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-4.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-8.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-5.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-11.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-13.jpg"
+          "https://taraji-store.com/wp-content/uploads/2026/03/1919-AFRO-11.jpg"
         ]
       }
     },
@@ -580,24 +569,15 @@ export const products: Product[] = [
     ],
     "colorVariants": {
       "White": {
-        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/04/Gooba2.jpg",
+        "heroImage": "https://taraji-store.com/wp-content/uploads/2026/04/Gooba7.jpg",
         "gallery": [
-          "https://taraji-store.com/wp-content/uploads/2026/04/Gooba7.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/62--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/64--scaled.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/63--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/69--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/76--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/73--scaled.jpg"
         ]
       },
       "Red & Yellow": {
         "heroImage": "https://taraji-store.com/wp-content/uploads/2026/04/Gooba2.jpg",
         "gallery": [
-          "https://taraji-store.com/wp-content/uploads/2026/04/Gooba7.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/62--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/64--scaled.jpg",
-          "https://taraji-store.com/wp-content/uploads/2026/03/63--scaled.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/69--scaled.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/76--scaled.jpg",
           "https://taraji-store.com/wp-content/uploads/2026/03/73--scaled.jpg"

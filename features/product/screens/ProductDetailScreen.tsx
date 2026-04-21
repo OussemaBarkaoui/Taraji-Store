@@ -9,25 +9,25 @@ import {
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
-} from 'react-native';
-import { useCallback, useMemo, useRef, useState } from 'react';
-import { useLocalSearchParams, useRouter } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
-import { products } from '@/features/product/data/products';
-import { scale } from '@/shared/utils/responsive';
-import { useCart } from '@/features/cart/context/CartContext';
+} from "react-native";
+import { useCallback, useMemo, useRef, useState } from "react";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { Ionicons } from "@expo/vector-icons";
+import { products } from "@/features/product/data/products";
+import { scale } from "@/shared/utils/responsive";
+import { useCart } from "@/features/cart/context/CartContext";
 import {
   productDetailStyles as styles,
   SCREEN_WIDTH,
   SHEET_HEIGHT,
   GOLD,
-} from './ProductDetailScreen.styles';
-import { resolveColorHex } from '@/shared/constants/Colors';
-import { HeroCarousel } from '@/features/product/components/HeroCarousel';
-import { ImageFilmstrip } from '@/features/product/components/ImageFilmstrip';
-import { ColorPicker } from '@/features/product/components/ColorPicker';
-import { QuantitySelector } from '@/features/product/components/QuantitySelector';
-import { SizeSelector } from '@/features/product/components/SizeSelector';
+} from "./ProductDetailScreen.styles";
+import { resolveColorHex } from "@/shared/constants/Colors";
+import { HeroCarousel } from "@/features/product/components/HeroCarousel";
+import { ImageFilmstrip } from "@/features/product/components/ImageFilmstrip";
+import { ColorPicker } from "@/features/product/components/ColorPicker";
+import { QuantitySelector } from "@/features/product/components/QuantitySelector";
+import { SizeSelector } from "@/features/product/components/SizeSelector";
 
 const DISMISS_THRESHOLD = 80;
 const OVERSCROLL_DISMISS = 55;
@@ -40,12 +40,14 @@ export default function ProductDetailScreen() {
   const { addToCart } = useCart();
 
   const [quantity, setQuantity] = useState(1);
-  const [selectedColor, setSelectedColor] = useState('');
-  const [selectedSize, setSelectedSize] = useState('');
+  const [selectedColor, setSelectedColor] = useState("");
+  const [selectedSize, setSelectedSize] = useState("");
 
   /* ── Color options derived from the product itself ── */
   const colorOptions = useMemo(() => {
-    const names = product?.colorVariants ? Object.keys(product.colorVariants) : [];
+    const names = product?.colorVariants
+      ? Object.keys(product.colorVariants)
+      : [];
     return names.map((label) => ({ label, hex: resolveColorHex(label) }));
   }, [product]);
 
@@ -68,7 +70,9 @@ export default function ProductDetailScreen() {
 
   // Grow the scale array as the image list grows (products may exceed MAX_GALLERY).
   const thumbScalesRef = useRef<Animated.Value[]>([]);
-  while (thumbScalesRef.current.length < Math.max(allImages.length, MAX_GALLERY)) {
+  while (
+    thumbScalesRef.current.length < Math.max(allImages.length, MAX_GALLERY)
+  ) {
     thumbScalesRef.current.push(
       new Animated.Value(thumbScalesRef.current.length === 0 ? 1 : 0.85),
     );
@@ -90,7 +94,7 @@ export default function ProductDetailScreen() {
 
   const dismiss = useCallback(() => {
     if (router.canGoBack()) router.back();
-    else router.replace('/(tabs)/home');
+    else router.replace("/(tabs)/home");
   }, [router]);
 
   const closeSheet = useCallback(() => {
@@ -120,14 +124,14 @@ export default function ProductDetailScreen() {
           }).start();
         }
       },
-    })
+    }),
   ).current;
 
   const handleScroll = useCallback(
     (e: NativeSyntheticEvent<NativeScrollEvent>) => {
       if (e.nativeEvent.contentOffset.y < -OVERSCROLL_DISMISS) closeSheet();
     },
-    [closeSheet]
+    [closeSheet],
   );
 
   const activateIndex = useCallback(
@@ -158,7 +162,7 @@ export default function ProductDetailScreen() {
         animated: true,
       });
     },
-    [thumbScales]
+    [thumbScales],
   );
 
   const handleHeroScroll = useCallback(
@@ -166,30 +170,39 @@ export default function ProductDetailScreen() {
       const page = Math.round(e.nativeEvent.contentOffset.x / SCREEN_WIDTH);
       activateIndex(page);
     },
-    [activateIndex]
+    [activateIndex],
   );
 
   const goToImage = useCallback(
     (index: number) => {
-      heroScrollRef.current?.scrollTo({ x: index * SCREEN_WIDTH, animated: true });
+      heroScrollRef.current?.scrollTo({
+        x: index * SCREEN_WIDTH,
+        animated: true,
+      });
       activateIndex(index);
     },
-    [activateIndex]
+    [activateIndex],
   );
 
-  const decrementQty = useCallback(() => setQuantity((q) => Math.max(1, q - 1)), []);
+  const decrementQty = useCallback(
+    () => setQuantity((q) => Math.max(1, q - 1)),
+    [],
+  );
   const incrementQty = useCallback(() => setQuantity((q) => q + 1), []);
+
+  const isSoldOut = product?.stockLabel === "Sold Out";
 
   const handleAddToCart = useCallback(() => {
     if (!product) return;
+    if (isSoldOut) return;
 
     const missing: string[] = [];
-    if (colorOptions.length > 0 && !selectedColor) missing.push('color');
-    if (!selectedSize) missing.push('size');
+    if (colorOptions.length > 0 && !selectedColor) missing.push("color");
+    if (!selectedSize) missing.push("size");
     if (missing.length > 0) {
       Alert.alert(
-        'Selection required',
-        `Please select a ${missing.join(' and ')} before adding to cart.`,
+        "Selection required",
+        `Please select a ${missing.join(" and ")} before adding to cart.`,
       );
       return;
     }
@@ -201,14 +214,24 @@ export default function ProductDetailScreen() {
       quantity,
     });
     dismiss();
-  }, [addToCart, product, selectedColor, selectedSize, quantity, dismiss, colorOptions.length]);
+  }, [
+    addToCart,
+    product,
+    selectedColor,
+    selectedSize,
+    quantity,
+    dismiss,
+    colorOptions.length,
+    isSoldOut,
+  ]);
 
   const handleCustomize = useCallback(() => {
+    if (isSoldOut) return;
     router.push({
-      pathname: '/product/customize',
+      pathname: "/product/customize",
       params: { productId: id },
     });
-  }, [router, id]);
+  }, [router, id, isSoldOut]);
 
   return (
     <View style={styles.root}>
@@ -271,8 +294,20 @@ export default function ProductDetailScreen() {
               <View style={styles.titleRow}>
                 <Text style={styles.title}>{product.title}</Text>
                 {product.stockLabel ? (
-                  <View style={styles.stockBadge}>
-                    <Text style={styles.stockBadgeText}>{product.stockLabel}</Text>
+                  <View
+                    style={[
+                      styles.stockBadge,
+                      isSoldOut && styles.stockBadgeSoldOut,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.stockBadgeText,
+                        isSoldOut && styles.stockBadgeTextSoldOut,
+                      ]}
+                    >
+                      {product.stockLabel}
+                    </Text>
                   </View>
                 ) : null}
               </View>
@@ -282,12 +317,13 @@ export default function ProductDetailScreen() {
               {/* Price + Quantity row */}
               <View style={styles.priceQtyRow}>
                 <Text style={styles.price}>
-                  {product.price.toFixed(2)}{' '}
+                  {product.price.toFixed(2)}{" "}
                   <Text style={styles.currency}>{product.currency}</Text>
                   <Text style={styles.oldPrice}>
-                    {product.originalPrice ? product.originalPrice.toFixed(2) : ''}
+                    {product.originalPrice
+                      ? product.originalPrice.toFixed(2)
+                      : ""}
                   </Text>
-                  <Text style={styles.oldCurrency}>{product.currency}</Text>
                 </Text>
 
                 <QuantitySelector
@@ -304,21 +340,47 @@ export default function ProductDetailScreen() {
               <View style={styles.actionRow}>
                 {/* Customize button */}
                 <TouchableOpacity
-                  style={styles.customizeButton}
+                  style={[
+                    styles.customizeButton,
+                    isSoldOut && styles.actionBtnDisabled,
+                  ]}
                   activeOpacity={0.85}
                   onPress={handleCustomize}
+                  disabled={isSoldOut}
                 >
-                  <Ionicons name="brush-outline" size={scale(18)} color={GOLD} />
-                  <Text style={styles.customizeButtonText}>Customize</Text>
+                  <Ionicons
+                    name="brush-outline"
+                    size={scale(18)}
+                    color={isSoldOut ? "#999" : GOLD}
+                  />
+                  <Text
+                    style={[
+                      styles.customizeButtonText,
+                      isSoldOut && styles.actionBtnDisabledText,
+                    ]}
+                  >
+                    Customize
+                  </Text>
                 </TouchableOpacity>
 
                 {/* Add to Cart */}
                 <TouchableOpacity
-                  style={styles.addButton}
+                  style={[
+                    styles.addButton,
+                    isSoldOut && styles.actionBtnDisabled,
+                  ]}
                   activeOpacity={0.85}
                   onPress={handleAddToCart}
+                  disabled={isSoldOut}
                 >
-                  <Text style={styles.addButtonText}>Add to Cart</Text>
+                  <Text
+                    style={[
+                      styles.addButtonText,
+                      isSoldOut && styles.actionBtnDisabledText,
+                    ]}
+                  >
+                    {isSoldOut ? "Sold Out" : "Add to Cart"}
+                  </Text>
                 </TouchableOpacity>
               </View>
             </View>

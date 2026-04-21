@@ -21,6 +21,7 @@ import {
   GOLD,
   DARK_RED,
 } from "./CustomizeJerseyScreen.styles";
+import { RED } from "@/shared/constants/Colors";
 
 const QUICK_NUMBERS = ["7", "10", "14", "23", "99"];
 const CUSTOMIZATION_FEE = 25;
@@ -76,6 +77,7 @@ export default function CustomizeJerseyScreen() {
   const [nameFocused, setNameFocused] = useState(false);
   const [numberFocused, setNumberFocused] = useState(false);
   const [showBack, setShowBack] = useState(true);
+  const [cafBadge, setCafBadge] = useState(false);
   const [toastVisible, setToastVisible] = useState(false);
   const toastAnim = useRef(new Animated.Value(0)).current;
 
@@ -123,6 +125,7 @@ export default function CustomizeJerseyScreen() {
     setPlayerName("");
     setPlayerNumber("");
     setSelectedSize(product?.sizes[0] ?? "");
+    setCafBadge(false);
   }, []);
 
   const buildCartItem = useCallback(() => {
@@ -235,12 +238,20 @@ export default function CustomizeJerseyScreen() {
 
         <View style={styles.jerseyBackWrap}>
           <Image
-            source={require("@/assets/customization/jerseys/home-wd-back (1).png")}
+            source={
+              cafBadge
+                ? require("@/assets/customization/caf-jersey/home-wd-back+CAF.png")
+                : require("@/assets/customization/jerseys/home-wd-back (1).png")
+            }
             style={[styles.jerseyImage, styles.jerseyImageStacked, { opacity: showBack ? 1 : 0 }]}
             resizeMode="contain"
           />
           <Image
-            source={require("@/assets/customization/jerseys/home-wd-front (1).png")}
+            source={
+              cafBadge
+                ? require("@/assets/customization/caf-jersey/home-wd-front+CAF.png")
+                : require("@/assets/customization/jerseys/home-wd-front (1).png")
+            }
             style={[styles.jerseyImage, styles.jerseyImageStacked, { opacity: showBack ? 0 : 1 }]}
             resizeMode="contain"
           />
@@ -426,6 +437,42 @@ export default function CustomizeJerseyScreen() {
             </View>
           </View>
 
+          {/* Champions League Badge Toggle */}
+          <View style={styles.inputGroup}>
+            <TouchableOpacity
+              style={styles.badgeToggleRow}
+              activeOpacity={0.8}
+              onPress={() => setCafBadge((prev) => !prev)}
+            >
+              <Image
+                source={require("@/assets/caf-logo.png")}
+                style={styles.badgeToggleLogo}
+                resizeMode="contain"
+              />
+              <View style={styles.badgeToggleTextCol}>
+                <Text style={styles.badgeToggleTitle}>
+                  Champions League Badge
+                </Text>
+                <Text style={styles.badgeToggleSubtitle}>
+                  Add official CAF badge to the jersey
+                </Text>
+              </View>
+              <View
+                style={[
+                  styles.badgeSwitch,
+                  cafBadge && styles.badgeSwitchActive,
+                ]}
+              >
+                <View
+                  style={[
+                    styles.badgeSwitchThumb,
+                    cafBadge && styles.badgeSwitchThumbActive,
+                  ]}
+                />
+              </View>
+            </TouchableOpacity>
+          </View>
+
           {/* Preview Summary */}
           <View style={styles.previewBadge}>
             <Ionicons name="eye-outline" size={scale(16)} color="#999" />
@@ -503,7 +550,7 @@ export default function CustomizeJerseyScreen() {
             <Ionicons
               name="arrow-forward"
               size={scale(14)}
-              color={hasCustomization ? "#fff" : "#999"}
+              color={hasCustomization ? RED : "#999"}
             />
           </TouchableOpacity>
         </View>
