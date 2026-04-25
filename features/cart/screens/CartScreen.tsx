@@ -14,6 +14,7 @@ import {
 import { scale, verticalScale } from '@/shared/utils/responsive';
 import { products } from '@/features/product/data/products';
 import { useCart } from '@/features/cart/context/CartContext';
+import { showConfirm } from '@/shared/components/ConfirmDialog';
 import { CartScreensStyles } from './CartScreen.styles';
 
 const SHIPPING_FEE = 7.0;
@@ -25,27 +26,22 @@ export default function CartScreen() {
 
   const getProduct = (id: string) => products.find((p) => p.id === id);
 
-  const handleRemove = (
+  const handleRemove = async (
     productId: string,
     color: string,
     size: string,
     lineId?: string,
     isCustom?: boolean,
   ) => {
-    Alert.alert(
-      'Remove Item',
-      isCustom
+    const ok = await showConfirm({
+      title: 'Remove Item',
+      message: isCustom
         ? 'This customized item will be lost. Remove it from your cart?'
         : 'Remove this item from your cart?',
-      [
-        { text: 'Cancel', style: 'cancel' },
-        {
-          text: 'Remove',
-          style: 'destructive',
-          onPress: () => removeItem(productId, color, size, lineId),
-        },
-      ],
-    );
+      confirmText: 'Remove',
+      tone: 'danger',
+    });
+    if (ok) removeItem(productId, color, size, lineId);
   };
 
   const handleApplyCoupon = () => {
