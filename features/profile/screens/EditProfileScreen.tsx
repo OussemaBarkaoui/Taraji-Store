@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
+  Alert,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -14,22 +16,23 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
+import {
+  useCurrentUser,
+  useEditProfile,
+} from "@/features/auth/hooks/useAuth";
+import type { EditProfilePayload } from "@/features/auth/types/auth";
+import PasswordStrengthMeter from "@/features/auth/components/PasswordStrengthMeter";
 import { editProfileStyles as s } from "./EditProfileScreen.styles";
-
-const USER = {
-  firstName: "Oussema",
-  lastName: "Barkaoui",
-  email: "oussema.barkaoui@taraji.tn",
-  phone: "+216 55 123 456",
-  avatar: null as string | null,
-};
 
 export default function EditProfileScreen() {
   const router = useRouter();
-  const [firstName, setFirstName] = useState(USER.firstName);
-  const [lastName, setLastName] = useState(USER.lastName);
-  const [email, setEmail] = useState(USER.email);
-  const [phone, setPhone] = useState(USER.phone);
+  const currentUser = useCurrentUser();
+  const { mutate: editProfile, isPending } = useEditProfile();
+
+  const [firstName, setFirstName] = useState(currentUser?.firstName ?? "");
+  const [lastName, setLastName] = useState(currentUser?.lastName ?? "");
+  const [email, setEmail] = useState(currentUser?.email ?? "");
+  const [phone, setPhone] = useState(currentUser?.phone ?? "");
 
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
@@ -41,9 +44,63 @@ export default function EditProfileScreen() {
   const [focusedField, setFocusedField] = useState<string | null>(null);
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
-  const initials = `${USER.firstName[0]}${USER.lastName[0]}`;
+  const initials = `${(firstName[0] ?? "?").toUpperCase()}${(lastName[0] ?? "").toUpperCase()}`;
+  const avatar = null as string | null;
+
+  const buildDiffPayload = (): EditProfilePayload => {
+
+    const payload: EditProfilePayload = {};
+    
+    if (firstName.trim() && firstName !== (currentUser?.firstName ?? ""))
+      payload.firstName = firstName.trim();
+    if (lastName.trim() && lastName !== (currentUser?.lastName ?? ""))
+      payload.lastName = lastName.trim();
+    if (email.trim() && email !== (currentUser?.email ?? ""))
+      payload.email = email.trim();
+    if (phone.trim() !== (currentUser?.phone ?? ""))
+      payload.phone = phone.trim();
+    if (newPassword) {
+      payload.currentPassword = currentPassword;
+      payload.newPassword = newPassword;
+    }
+    return payload;
+  };
 
   const handleSave = () => {
+    if (!firstName.trim() || !lastName.trim() || !email.trim()) {
+      Alert.alert("Missing fields", "First name, last name and email are required.");
+      return;
+    }
+
+    const wantsPasswordChange =
+      currentPassword.length > 0 ||
+      newPassword.length > 0 ||
+      confirmPassword.length > 0;
+
+    if (wantsPasswordChange) {
+      if (!currentPassword || !newPassword || !confirmPassword) {
+        Alert.alert(
+          "Incomplete password",
+          "Fill all three password fields or leave them all empty.",
+        );
+        return;
+      }
+      if (newPassword !== confirmPassword) {
+        Alert.alert("Mismatch", "New password and confirmation do not match.");
+        return;
+      }
+      if (newPassword.length < 8) {
+        Alert.alert("Weak password", "New password must be at least 8 characters.");
+        return;
+      }
+    }
+
+    const payload = buildDiffPayload();
+    if (Object.keys(payload).length === 0) {
+      Alert.alert("Nothing to update", "You haven't changed anything yet.");
+      return;
+    }
+
     Animated.sequence([
       Animated.timing(scaleAnim, {
         toValue: 0.95,
@@ -55,7 +112,24 @@ export default function EditProfileScreen() {
         duration: 100,
         useNativeDriver: true,
       }),
-    ]).start(() => router.back());
+    ]).start();
+
+    editProfile(payload, {
+      onSuccess: () => {
+        setCurrentPassword("");
+        setNewPassword("");
+        setConfirmPassword("");
+        Alert.alert("Saved", "Your profile has been updated.");
+        router.back();
+      },
+      onError: (err: any) => {
+        const message =
+          err?.response?.data?.message ||
+          err?.message ||
+          "Could not update your profile. Please try again.";
+        Alert.alert("Update failed", String(message));
+      },
+    });
   };
 
   return (
@@ -71,8 +145,8 @@ export default function EditProfileScreen() {
 
         <View style={s.avatarSection}>
           <View style={s.avatarRing}>
-            {USER.avatar ? (
-              <Image source={{ uri: USER.avatar }} style={s.avatar} />
+            {avatar ? (
+              <Image source={{ uri: avatar }} style={s.avatar} />
             ) : (
               <View style={s.avatarPlaceholder}>
                 <Text style={s.avatarInitials}>{initials}</Text>
@@ -272,6 +346,7 @@ export default function EditProfileScreen() {
                   />
                 </TouchableOpacity>
               </View>
+              <PasswordStrengthMeter styles={s} password={newPassword} />
             </View>
 
             <View style={s.field}>
@@ -313,9 +388,20 @@ export default function EditProfileScreen() {
               style={s.saveButton}
               activeOpacity={0.85}
               onPress={handleSave}
+              disabled={isPending}
             >
-              <Ionicons name="checkmark-circle" size={scale(20)} color={GOLD} />
-              <Text style={s.saveButtonText}>Save Changes</Text>
+              {isPending ? (
+                <ActivityIndicator color={GOLD} />
+              ) : (
+                <>
+                  <Ionicons
+                    name="checkmark-circle"
+                    size={scale(20)}
+                    color={GOLD}
+                  />
+                  <Text style={s.saveButtonText}>Save Changes</Text>
+                </>
+              )}
             </TouchableOpacity>
           </Animated.View>
         </ScrollView>

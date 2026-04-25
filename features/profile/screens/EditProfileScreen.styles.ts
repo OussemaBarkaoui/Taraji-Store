@@ -195,4 +195,29 @@ export const editProfileStyles = StyleSheet.create({
     fontWeight: "700",
     color: GOLD,
   },
+
+  // Password strength meter
+  strengthRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginTop: verticalScale(8),
+    gap: scale(8),
+  },
+  strengthBars: {
+    flex: 1,
+    flexDirection: "row",
+    gap: scale(4),
+  },
+  strengthBar: {
+    flex: 1,
+    height: verticalScale(4),
+    borderRadius: scale(2),
+    backgroundColor: "rgba(255,255,255,0.08)",
+  },
+  strengthLabel: {
+    fontSize: scale(11),
+    fontWeight: "600",
+    minWidth: scale(48),
+    textAlign: "right",
+  },
 });
