@@ -2,14 +2,15 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   ScrollView,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { scale } from "@/shared/utils/responsive";
+import { showConfirm } from "@/shared/components/ConfirmDialog";
 import { useCart } from "@/features/cart/context/CartContext";
+import { useCurrentUser, useLogout, useMe } from "@/features/auth/hooks/useAuth";
 import { ProfileHeader } from "@/features/profile/components/ProfileHeader";
 import { ProfileStats } from "@/features/profile/components/ProfileStats";
 import { ProfileMenu, MenuItem } from "@/features/profile/components/ProfileMenu";
@@ -40,15 +41,21 @@ export default function ProfileScreen() {
     router.push("/(tabs)/cart");
   };
 
-  const handleLogout = () => {
-    Alert.alert("Log Out", "Are you sure you want to log out?", [
-      { text: "Cancel", style: "cancel" },
-      {
-        text: "Log Out",
-        style: "destructive",
-        onPress: () => router.replace("/"),
-      },
-    ]);
+  const { mutate: logoutMutate } = useLogout();
+  const currentUser = useCurrentUser();
+  useMe(); // sync full user document (phone, addresses, createdAt...) into Zustand
+
+  const handleLogout = async () => {
+    const ok = await showConfirm({
+      title: "Log Out",
+      message: "Are you sure you want to log out?",
+      confirmText: "Log Out",
+      tone: "danger",
+    });
+    if (!ok) return;
+    logoutMutate(undefined, {
+      onSettled: () => router.replace("/auth/login"),
+    });
   };
 
   const menuSections: { title: string; items: MenuItem[] }[] = [
@@ -124,7 +131,23 @@ export default function ProfileScreen() {
       showsVerticalScrollIndicator={false}
     >
       <ProfileHeader
-        user={USER}
+        user={
+          currentUser
+            ? {
+                firstName: currentUser.firstName ?? "",
+                lastName: currentUser.lastName ?? "",
+                email: currentUser.email,
+                phone: currentUser.phone ?? "",
+                memberSince: currentUser.createdAt
+                  ? new Date(currentUser.createdAt).toLocaleString("en-US", {
+                      month: "short",
+                      year: "numeric",
+                    })
+                  : "",
+                avatar: null,
+              }
+            : USER
+        }
         cartItemCount={cartItemCount}
         onCartPress={navigateToCart}
         onEditPress={() => router.push("/edit-profile")}
@@ -146,20 +169,16 @@ export default function ProfileScreen() {
       <TouchableOpacity
         style={styles.deleteButton}
         activeOpacity={0.8}
-        onPress={() =>
-          Alert.alert(
-            "Delete Account",
-            "This action is permanent and cannot be undone. All your data, orders, and preferences will be permanently deleted.\n\nAre you sure you want to continue?",
-            [
-              { text: "Cancel", style: "cancel" },
-              {
-                text: "Delete My Account",
-                style: "destructive",
-                onPress: () => router.replace("/"),
-              },
-            ],
-          )
-        }
+        onPress={async () => {
+          const ok = await showConfirm({
+            title: "Delete Account",
+            message:
+              "This action is permanent and cannot be undone. All your data, orders, and preferences will be permanently deleted.\n\nAre you sure you want to continue?",
+            confirmText: "Delete My Account",
+            tone: "danger",
+          });
+          if (ok) router.replace("/");
+        }}
       >
         <Ionicons name="trash-outline" size={scale(18)} color="#999" />
         <Text style={styles.deleteText}>Delete My Account</Text>
