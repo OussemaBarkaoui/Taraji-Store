@@ -6,7 +6,6 @@ import {
   Animated,
   Image,
   KeyboardAvoidingView,
-  Modal,
   Platform,
   ScrollView,
   Text,
@@ -16,6 +15,7 @@ import {
 } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { products } from "@/features/product/data/products";
+import { showConfirm } from "@/shared/components/ConfirmDialog";
 import { customCheckoutStyles as s } from "./customCheckoutScreen.styles";
 
 const SHIPPING_FEE = 7.0;
@@ -52,7 +52,6 @@ export default function CustomCheckoutScreen() {
   const selectedSize = params.selectedSize ?? product?.sizes[0] ?? "TU";
 
   const [step, setStep] = useState(0);
-  const [showConfirmModal, setShowConfirmModal] = useState(false);
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   const [shipping, setShipping] = useState<ShippingInfo>({
@@ -90,11 +89,20 @@ export default function CustomCheckoutScreen() {
     }).start();
   };
 
-  const goNext = () => {
+  const goNext = async () => {
     if (step === 0 && !validateShipping()) return;
     if (step === 1 && !validatePayment()) return;
     if (step === 2) {
-      setShowConfirmModal(true);
+      const confirmed = await showConfirm({
+        title: "Confirm Custom Order",
+        message: `Once you place this order, it cannot be cancelled, returned, or refunded. Payment of ${total.toFixed(
+          2,
+        )} ${product?.currency} will be charged to your card immediately.`,
+        confirmText: "Confirm & Pay",
+        cancelText: "Cancel",
+        tone: "warning",
+      });
+      if (confirmed) handlePlaceOrder();
       return;
     }
     const next = step + 1;
@@ -135,7 +143,6 @@ export default function CustomCheckoutScreen() {
   };
 
   const handlePlaceOrder = () => {
-    setShowConfirmModal(false);
     Alert.alert(
       "Order Placed!",
       "Your customized jersey order has been placed successfully. You will receive a confirmation shortly.",
@@ -556,44 +563,6 @@ export default function CustomCheckoutScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Confirmation modal */}
-      <Modal
-        visible={showConfirmModal}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowConfirmModal(false)}
-      >
-        <View style={s.modalOverlay}>
-          <View style={s.modalCard}>
-            <View style={s.modalIconWrap}>
-              <Ionicons name="warning" size={scale(30)} color="#e65100" />
-            </View>
-            <Text style={s.modalTitle}>Confirm Custom Order</Text>
-            <Text style={s.modalText}>
-              Once you place this order, it cannot be cancelled, returned, or
-              refunded. Payment of{" "}
-              <Text style={{ fontWeight: "800", color: "#1a1a1a" }}>
-                {total.toFixed(2)} {product.currency}
-              </Text>{" "}
-              will be charged to your card immediately.
-            </Text>
-            <View style={s.modalBtnRow}>
-              <TouchableOpacity
-                style={s.modalCancelBtn}
-                onPress={() => setShowConfirmModal(false)}
-              >
-                <Text style={s.modalCancelText}>Cancel</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={s.modalConfirmBtn}
-                onPress={handlePlaceOrder}
-              >
-                <Text style={s.modalConfirmText}>Confirm & Pay</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
     </KeyboardAvoidingView>
   );
 }
