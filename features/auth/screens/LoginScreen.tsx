@@ -1,18 +1,25 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Animated,
-  Image,
   Keyboard,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
 
+import AuthBackground from "@/features/auth/components/AuthBackground";
+import { showAlert } from "@/shared/components/ConfirmDialog";
+import AuthDivider from "@/features/auth/components/AuthDivider";
+import AuthFooterLink from "@/features/auth/components/AuthFooterLink";
+import AuthGoogleButton from "@/features/auth/components/AuthGoogleButton";
+import AuthInputField from "@/features/auth/components/AuthInputField";
+import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
+import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import { useLoginAnimations } from "@/features/auth/hooks/useLoginAnimations";
+import { useLogin } from "@/features/auth/hooks/useAuth";
 import { moderateScale } from "@/shared/utils/responsive";
 import { LoginScreenStyles as styles } from "./LoginScreen.styles";
 
@@ -32,39 +39,48 @@ export default function LoginScreen() {
     keyboardShiftStyle,
   } = useLoginAnimations();
 
+  const { mutate: login, isPending } = useLogin();
+
+  const handleLogin = () => {
+    if (!email.trim() || !password) {
+      showAlert({
+        title: "Missing fields",
+        message: "Please enter your email and password.",
+        tone: "warning",
+      });
+      return;
+    }
+    login(
+      { email: email.trim(), password },
+      {
+        onSuccess: () => router.replace("/(tabs)/home"),
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Could not sign in. Please try again.";
+          showAlert({
+            title: "Login failed",
+            message: String(message),
+            tone: "danger",
+          });
+        },
+      },
+    );
+  };
+
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.root}>
 
-        {/* ── Static background ── */}
-        <View style={styles.bgBase} />
-        <View style={styles.bgGlow1} />
-        <View style={styles.bgGlow2} />
-        <View style={styles.bgGold} />
-        <View style={styles.decoLineTop} />
-        <View style={styles.decoLineMid} />
+        <AuthBackground styles={styles} />
 
         {/* ── Shifting content ── */}
         <Animated.View style={[styles.content, keyboardShiftStyle]}>
 
           {/* Logo */}
           <Animated.View style={[styles.logoWrapper, logoAnimStyle]}>
-            <View style={styles.logoBadge}>
-              <View style={styles.logoRingOuter} />
-              <View style={styles.logoRingInner} />
-              <View style={styles.logoInner}>
-                <Image
-                  source={require("@/assets/tarajistore.png")}
-                  style={styles.logo}
-                />
-              </View>
-            </View>
-            <View style={styles.brandRow}>
-              <View style={styles.brandLine} />
-              <Text style={styles.brandName}>TARAJI</Text>
-              <View style={styles.brandLine} />
-            </View>
-            <Text style={styles.brandTagline}>STORE</Text>
+            <AuthLogoBadge styles={styles} />
           </Animated.View>
 
           {/* Heading */}
@@ -77,54 +93,40 @@ export default function LoginScreen() {
           <Animated.View style={[styles.formCard, formAnimStyle]}>
 
             {/* Email */}
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
-              <View style={[styles.inputContainer, emailFocused && styles.inputFocused]}>
-                <Ionicons
-                  name="mail-outline"
-                  size={moderateScale(18)}
-                  color={emailFocused ? "#f9b418" : "#555"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#444"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={email}
-                  onChangeText={setEmail}
-                  onFocus={() => setEmailFocused(true)}
-                  onBlur={() => setEmailFocused(false)}
-                />
-              </View>
-            </View>
+            <AuthInputField
+              styles={styles}
+              label="EMAIL ADDRESS"
+              iconName="mail-outline"
+              focused={emailFocused}
+              onFocus={() => setEmailFocused(true)}
+              onBlur={() => setEmailFocused(false)}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
 
             {/* Password */}
-            <View style={[styles.fieldWrapper, { marginBottom: 0 }]}>
-              <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>PASSWORD</Text>
+            <AuthInputField
+              styles={styles}
+              label="PASSWORD"
+              iconName="lock-closed-outline"
+              focused={passwordFocused}
+              onFocus={() => setPasswordFocused(true)}
+              onBlur={() => setPasswordFocused(false)}
+              value={password}
+              onChangeText={setPassword}
+              placeholder="••••••••"
+              secureTextEntry={!passwordVisible}
+              flexInput
+              wrapperStyle={{ marginBottom: 0 }}
+              labelRight={
                 <TouchableOpacity onPress={() => router.push("/auth/forgotPassword")}>
                   <Text style={styles.forgotText}>Forgot?</Text>
                 </TouchableOpacity>
-              </View>
-              <View style={[styles.inputContainer, passwordFocused && styles.inputFocused]}>
-                <Ionicons
-                  name="lock-closed-outline"
-                  size={moderateScale(18)}
-                  color={passwordFocused ? "#f9b418" : "#555"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
-                  placeholder="••••••••"
-                  secureTextEntry={!passwordVisible}
-                  placeholderTextColor="#444"
-                  value={password}
-                  onChangeText={setPassword}
-                  onFocus={() => setPasswordFocused(true)}
-                  onBlur={() => setPasswordFocused(false)}
-                />
+              }
+              rightSlot={
                 <TouchableOpacity
                   onPress={() => setPasswordVisible(!passwordVisible)}
                   style={styles.eyeBtn}
@@ -135,52 +137,34 @@ export default function LoginScreen() {
                     color="#555"
                   />
                 </TouchableOpacity>
-              </View>
-            </View>
+              }
+            />
 
           </Animated.View>
 
           {/* CTA */}
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
-            {/* Sign in button */} 
-            <TouchableOpacity
-              activeOpacity={0.88}
-              style={styles.loginBtn}
-              onPress={() => router.replace("/(tabs)/home")}
-            >
-              <View style={styles.loginBtnSheen} />
-              <Text style={styles.loginBtnText}>SIGN IN</Text>
-              <View style={styles.loginBtnArrow}>
-                <Ionicons name="arrow-forward" size={moderateScale(16)} color="#1a0a00" />
-              </View>
-            </TouchableOpacity>
+            <AuthSubmitButton
+              label="SIGN IN"
+              onPress={handleLogin}
+              loading={isPending}
+              containerStyle={styles.loginBtn}
+              sheenStyle={styles.loginBtnSheen}
+              textStyle={styles.loginBtnText}
+              arrowStyle={styles.loginBtnArrow}
+            />
 
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.orText}>or continue with</Text>
-              <View style={styles.dividerLine} />
-            </View>
+            <AuthDivider styles={styles} label="or continue with" />
 
-            {/* Google */}
-            <TouchableOpacity activeOpacity={0.8} style={styles.googleBtn}>
-              <View style={styles.googleIconWrapper}>
-                <Image
-                  source={require("@/assets/Logogoogle.png")}
-                  style={styles.googleIcon}
-                />
-              </View>
-              <Text style={styles.googleBtnText}>Google</Text>
-            </TouchableOpacity>
+            <AuthGoogleButton styles={styles} />
 
-            {/* Footer */}
-            <View style={styles.footer}>
-              <Text style={styles.footerText}>New to Taraji? </Text>
-              <Link href="/auth/register">
-                <Text style={styles.footerLink}>Create account →</Text>
-              </Link>
-            </View>
+            <AuthFooterLink
+              styles={styles}
+              text="New to Taraji? "
+              linkText="Create account →"
+              href="/auth/register"
+            />
 
           </Animated.View>
         </Animated.View>

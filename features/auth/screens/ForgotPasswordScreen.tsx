@@ -2,18 +2,22 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   Animated,
-  Image,
   Keyboard,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
 
+import AuthBackground from "@/features/auth/components/AuthBackground";
+import { showAlert } from "@/shared/components/ConfirmDialog";
+import AuthDivider from "@/features/auth/components/AuthDivider";
+import AuthInputField from "@/features/auth/components/AuthInputField";
+import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
+import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import { useForgotPasswordAnimations } from "@/features/auth/hooks/useForgotPasswordAnimations";
+import { useForgotPassword } from "@/features/auth/hooks/useAuth";
 import {
   moderateScale,
   scale,
@@ -34,44 +38,58 @@ export default function ForgotPasswordScreen() {
     keyboardShiftStyle,
   } = useForgotPasswordAnimations();
 
+  const { mutate: forgot, isPending } = useForgotPassword();
+
   const handleReset = () => {
-    if (!email) {
-      Alert.alert("Missing email", "Please enter the email tied to your account.");
+    if (!email.trim()) {
+      showAlert({
+        title: "Missing email",
+        message: "Please enter the email tied to your account.",
+        tone: "warning",
+      });
       return;
     }
-    Alert.alert("Check your inbox", "We sent you reset instructions.");
-    router.push("/auth/otpVerification");
+    forgot(
+      { email: email.trim() },
+      {
+        onSuccess: async () => {
+          await showAlert({
+            title: "Check your inbox",
+            message: "We sent you a verification code.",
+            tone: "success",
+          });
+          router.push({
+            pathname: "/auth/otpVerification",
+            params: { email: email.trim() },
+          });
+        },
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Could not send reset code. Try again.";
+          showAlert({
+            title: "Request failed",
+            message: String(message),
+            tone: "danger",
+          });
+        },
+      },
+    );
   };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.root}>
 
-        <View style={styles.bgBase} />
-        <View style={styles.bgGlow1} />
-        <View style={styles.bgGlow2} />
-        <View style={styles.bgGold} />
-        <View style={styles.decoLineTop} />
-        <View style={styles.decoLineMid} />
+        <AuthBackground styles={styles} />
 
         {/* ── Shifting content ── */}
         <Animated.View style={[styles.content, keyboardShiftStyle]}>
 
           {/* Icon badge */}
           <Animated.View style={[styles.iconWrapper, iconAnimStyle]}>
-            <View style={styles.iconBadge}>
-              <View style={styles.iconRingOuter} />
-              <View style={styles.iconRingInner} />
-              <View style={styles.iconInner}>
-                <Image source={require("@/assets/tarajistore.png")} style={styles.logo} />
-              </View>
-            </View>
-            <View style={styles.brandRow}>
-              <View style={styles.brandLine} />
-              <Text style={styles.brandName}>TARAJI</Text>
-              <View style={styles.brandLine} />
-            </View>
-            <Text style={styles.brandTagline}>STORE</Text>
+            <AuthLogoBadge styles={styles} />
           </Animated.View>
 
           {/* Heading */}
@@ -84,52 +102,35 @@ export default function ForgotPasswordScreen() {
 
           {/* Form */}
           <Animated.View style={[styles.formCard, formAnimStyle]}>
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
-              <View style={[styles.inputContainer, emailFocused && styles.inputFocused]}>
-                <Ionicons
-                  name="mail-outline"
-                  size={moderateScale(18)}
-                  color={emailFocused ? "#f9b418" : "#555"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#444"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={email}
-                  onChangeText={setEmail}
-                  onFocus={() => setEmailFocused(true)}
-                  onBlur={() => setEmailFocused(false)}
-                />
-              </View>
-            </View>
+            <AuthInputField
+              styles={styles}
+              label="EMAIL ADDRESS"
+              iconName="mail-outline"
+              focused={emailFocused}
+              onFocus={() => setEmailFocused(true)}
+              onBlur={() => setEmailFocused(false)}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
           </Animated.View>
 
           {/* CTA */}
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
-            {/* Send button */}
-            <TouchableOpacity
-              activeOpacity={0.88}
-              style={styles.sendBtn}
+            <AuthSubmitButton
+              label="SEND RESET LINK"
               onPress={handleReset}
-            >
-              <View style={styles.sendBtnSheen} />
-              <Text style={styles.sendBtnText}>SEND RESET LINK</Text>
-              <View style={styles.sendBtnArrow}>
-                <Ionicons name="arrow-forward" size={moderateScale(16)} color="#1a0a00" />
-              </View>
-            </TouchableOpacity>
+              loading={isPending}
+              containerStyle={styles.sendBtn}
+              sheenStyle={styles.sendBtnSheen}
+              textStyle={styles.sendBtnText}
+              arrowStyle={styles.sendBtnArrow}
+            />
 
-            {/* Divider */}
-            <View style={styles.divider}>
-              <View style={styles.dividerLine} />
-              <Text style={styles.orText}>remembered it?</Text>
-              <View style={styles.dividerLine} />
-            </View>
+            <AuthDivider styles={styles} label="remembered it?" />
 
             {/* Back to login */}
             <TouchableOpacity
