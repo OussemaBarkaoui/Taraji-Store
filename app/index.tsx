@@ -1,5 +1,7 @@
 import { Redirect } from "expo-router";
+import { useIsAuthenticated } from "@/features/auth/hooks/useAuth";
 
 export default function RootScreen() {
-  return <Redirect href="/auth/login" />;
+  const isAuthed = useIsAuthenticated();
+  return <Redirect href={isAuthed ? "/(tabs)/home" : "/auth/login"} />;
 }

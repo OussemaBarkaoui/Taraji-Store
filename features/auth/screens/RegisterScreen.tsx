@@ -1,10 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Link, useRouter } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
-  Alert,
   Animated,
-  Image,
   Keyboard,
   Text,
   TextInput,
@@ -13,7 +11,17 @@ import {
   View,
 } from "react-native";
 
+import AuthBackground from "@/features/auth/components/AuthBackground";
+import { showAlert } from "@/shared/components/ConfirmDialog";
+import AuthDivider from "@/features/auth/components/AuthDivider";
+import AuthFooterLink from "@/features/auth/components/AuthFooterLink";
+import AuthGoogleButton from "@/features/auth/components/AuthGoogleButton";
+import AuthInputField from "@/features/auth/components/AuthInputField";
+import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
+import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
+import PasswordStrengthMeter from "@/features/auth/components/PasswordStrengthMeter";
 import { useRegisterAnimations } from "@/features/auth/hooks/useRegisterAnimations";
+import { useRegister } from "@/features/auth/hooks/useAuth";
 import {
   moderateScale,
   scale,
@@ -44,46 +52,58 @@ export default function RegisterScreen() {
     headingCollapseStyle,
   } = useRegisterAnimations();
 
+  const { mutate: registerMutate, isPending } = useRegister();
+
   const handleRegister = () => {
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
-      Alert.alert("Almost there", "Fill in all fields to continue.");
+      showAlert({
+        title: "Almost there",
+        message: "Fill in all fields to continue.",
+        tone: "warning",
+      });
       return;
     }
     if (password !== confirmPassword) {
-      Alert.alert("Error", "Passwords do not match.");
+      showAlert({
+        title: "Error",
+        message: "Passwords do not match.",
+        tone: "warning",
+      });
       return;
     }
-    Alert.alert("Welcome", "Account created successfully.");
-    router.back();
+    registerMutate(
+      {
+        email: email.trim(),
+        password,
+        firstName: firstName.trim(),
+        lastName: lastName.trim(),
+        phone: phone.trim() || undefined,
+      },
+      {
+        onSuccess: () => router.replace("/(tabs)/home"),
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Could not create your account. Please try again.";
+          showAlert({
+            title: "Registration failed",
+            message: String(message),
+            tone: "danger",
+          });
+        },
+      },
+    );
   };
 
   const isFocused = (f: Field) => focused === f;
-
-  // Password strength
-  const getStrength = (p: string) => {
-    if (!p) return 0;
-    let score = 0;
-    if (p.length >= 8) score++;
-    if (/[A-Z]/.test(p)) score++;
-    if (/[0-9]/.test(p)) score++;
-    if (/[^A-Za-z0-9]/.test(p)) score++;
-    return score;
-  };
-  const strength = getStrength(password);
-  const strengthLabel = ["", "Weak", "Fair", "Good", "Strong"][strength];
-  const strengthColor = ["", "#e74c3c", "#f39c12", "#3498db", "#2ecc71"][strength];
+  const iconSize = moderateScale(15);
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.root}>
 
-        {/* ── Background ── */}
-        <View style={styles.bgBase} />
-        <View style={styles.bgGlow1} />
-        <View style={styles.bgGlow2} />
-        <View style={styles.bgGold} />
-        <View style={styles.decoLineTop} />
-        <View style={styles.decoLineMid} />
+        <AuthBackground styles={styles} />
 
         {/* ── Top content ── */}
         <View style={styles.topSection}>
@@ -91,22 +111,7 @@ export default function RegisterScreen() {
           {/* Logo — height animates to 0, physically removes space */}
           <Animated.View style={[styles.collapseContainer, logoCollapseStyle]}>
             <Animated.View style={[styles.logoInnerWrapper, logoEntranceStyle]}>
-              <View style={styles.logoBadge}>
-                <View style={styles.logoRingOuter} />
-                <View style={styles.logoRingInner} />
-                <View style={styles.logoInner}>
-                  <Image
-                    source={require("@/assets/tarajistore.png")}
-                    style={styles.logo}
-                  />
-                </View>
-              </View>
-              <View style={styles.brandRow}>
-                <View style={styles.brandLine} />
-                <Text style={styles.brandName}>TARAJI</Text>
-                <View style={styles.brandLine} />
-              </View>
-              <Text style={styles.brandTagline}>STORE</Text>
+              <AuthLogoBadge styles={styles} />
             </Animated.View>
           </Animated.View>
 
@@ -123,80 +128,70 @@ export default function RegisterScreen() {
 
             {/* Row: First + Last */}
             <View style={styles.row}>
-              <View style={[styles.fieldWrapper, { flex: 1, marginRight: scale(8) }]}>
-                <Text style={styles.fieldLabel}>FIRST NAME</Text>
-                <View style={[styles.inputContainer, isFocused("firstName") && styles.inputFocused]}>
-                  <Ionicons name="person-outline" size={moderateScale(15)} color={isFocused("firstName") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Foulen"
-                    placeholderTextColor="#444"
-                    value={firstName}
-                    onChangeText={setFirstName}
-                    onFocus={() => setFocused("firstName")}
-                    onBlur={() => setFocused(null)}
-                  />
-                </View>
-              </View>
-              <View style={[styles.fieldWrapper, { flex: 1 }]}>
-                <Text style={styles.fieldLabel}>LAST NAME</Text>
-                <View style={[styles.inputContainer, isFocused("lastName") && styles.inputFocused]}>
-                  <Ionicons name="person-outline" size={moderateScale(15)} color={isFocused("lastName") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                  <TextInput
-                    style={styles.textInput}
-                    placeholder="Ben Foulen"
-                    placeholderTextColor="#444"
-                    value={lastName}
-                    onChangeText={setLastName}
-                    onFocus={() => setFocused("lastName")}
-                    onBlur={() => setFocused(null)}
-                  />
-                </View>
-              </View>
+              <AuthInputField
+                styles={styles}
+                label="FIRST NAME"
+                iconName="person-outline"
+                iconSize={iconSize}
+                focused={isFocused("firstName")}
+                onFocus={() => setFocused("firstName")}
+                onBlur={() => setFocused(null)}
+                value={firstName}
+                onChangeText={setFirstName}
+                placeholder="Foulen"
+                wrapperStyle={{ flex: 1, marginRight: scale(8) }}
+              />
+              <AuthInputField
+                styles={styles}
+                label="LAST NAME"
+                iconName="person-outline"
+                iconSize={iconSize}
+                focused={isFocused("lastName")}
+                onFocus={() => setFocused("lastName")}
+                onBlur={() => setFocused(null)}
+                value={lastName}
+                onChangeText={setLastName}
+                placeholder="Ben Foulen"
+                wrapperStyle={{ flex: 1 }}
+              />
             </View>
 
             {/* Phone */}
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>PHONE NUMBER</Text>
-              <View style={[styles.inputContainer, isFocused("phone") && styles.inputFocused]}>
-                <Ionicons name="call-outline" size={moderateScale(15)} color={isFocused("phone") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="+216 00 000 0000"
-                  placeholderTextColor="#444"
-                  keyboardType="phone-pad"
-                  value={phone}
-                  onChangeText={setPhone}
-                  onFocus={() => setFocused("phone")}
-                  onBlur={() => setFocused(null)}
-                />
-              </View>
-            </View>
+            <AuthInputField
+              styles={styles}
+              label="PHONE NUMBER"
+              iconName="call-outline"
+              iconSize={iconSize}
+              focused={isFocused("phone")}
+              onFocus={() => setFocused("phone")}
+              onBlur={() => setFocused(null)}
+              value={phone}
+              onChangeText={setPhone}
+              placeholder="+216 00 000 0000"
+              keyboardType="phone-pad"
+            />
 
             {/* Email */}
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>EMAIL ADDRESS</Text>
-              <View style={[styles.inputContainer, isFocused("email") && styles.inputFocused]}>
-                <Ionicons name="mail-outline" size={moderateScale(15)} color={isFocused("email") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                <TextInput
-                  style={styles.textInput}
-                  placeholder="you@example.com"
-                  placeholderTextColor="#444"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  value={email}
-                  onChangeText={setEmail}
-                  onFocus={() => setFocused("email")}
-                  onBlur={() => setFocused(null)}
-                />
-              </View>
-            </View>
+            <AuthInputField
+              styles={styles}
+              label="EMAIL ADDRESS"
+              iconName="mail-outline"
+              iconSize={iconSize}
+              focused={isFocused("email")}
+              onFocus={() => setFocused("email")}
+              onBlur={() => setFocused(null)}
+              value={email}
+              onChangeText={setEmail}
+              placeholder="you@example.com"
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
 
             {/* Password */}
             <View style={styles.fieldWrapper}>
               <Text style={styles.fieldLabel}>PASSWORD</Text>
               <View style={[styles.inputContainer, isFocused("password") && styles.inputFocused]}>
-                <Ionicons name="lock-closed-outline" size={moderateScale(15)} color={isFocused("password") ? "#f9b418" : "#555"} style={styles.inputIcon} />
+                <Ionicons name="lock-closed-outline" size={iconSize} color={isFocused("password") ? "#f9b418" : "#555"} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.textInput, { flex: 1 }]}
                   placeholder="••••••••"
@@ -208,63 +203,44 @@ export default function RegisterScreen() {
                   onBlur={() => setFocused(null)}
                 />
                 <TouchableOpacity onPress={() => setPasswordVisible(p => !p)} style={styles.eyeBtn}>
-                  <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={moderateScale(15)} color="#555" />
+                  <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={iconSize} color="#555" />
                 </TouchableOpacity>
               </View>
-              {password.length > 0 && (
-                <View style={styles.strengthRow}>
-                  <View style={styles.strengthBars}>
-                    {[1, 2, 3, 4].map((i) => (
-                      <View
-                        key={i}
-                        style={[
-                          styles.strengthBar,
-                          { backgroundColor: i <= strength ? strengthColor : "rgba(255,255,255,0.08)" },
-                        ]}
-                      />
-                    ))}
-                  </View>
-                  <Text style={[styles.strengthLabel, { color: strengthColor }]}>
-                    {strengthLabel}
-                  </Text>
-                </View>
-              )}
+              <PasswordStrengthMeter styles={styles} password={password} />
             </View>
 
             {/* Confirm Password */}
-            <View style={[styles.fieldWrapper, { marginBottom: 0 }]}>
-              <View style={styles.labelRow}>
-                <Text style={styles.fieldLabel}>CONFIRM PASSWORD</Text>
-                {confirmPassword.length > 0 && (
+            <AuthInputField
+              styles={styles}
+              label="CONFIRM PASSWORD"
+              iconName="shield-checkmark-outline"
+              iconSize={iconSize}
+              focused={isFocused("confirmPassword")}
+              onFocus={() => setFocused("confirmPassword")}
+              onBlur={() => setFocused(null)}
+              value={confirmPassword}
+              onChangeText={setConfirmPassword}
+              placeholder="••••••••"
+              secureTextEntry={!confirmVisible}
+              flexInput
+              wrapperStyle={{ marginBottom: 0 }}
+              match={confirmPassword.length > 0 && password === confirmPassword}
+              mismatch={confirmPassword.length > 0 && password !== confirmPassword}
+              labelRight={
+                confirmPassword.length > 0 ? (
                   <Ionicons
                     name={password === confirmPassword ? "checkmark-circle" : "close-circle"}
                     size={moderateScale(14)}
                     color={password === confirmPassword ? "#2ecc71" : "#e74c3c"}
                   />
-                )}
-              </View>
-              <View style={[
-                styles.inputContainer,
-                isFocused("confirmPassword") && styles.inputFocused,
-                confirmPassword.length > 0 && password === confirmPassword && styles.inputMatch,
-                confirmPassword.length > 0 && password !== confirmPassword && styles.inputMismatch,
-              ]}>
-                <Ionicons name="shield-checkmark-outline" size={moderateScale(15)} color={isFocused("confirmPassword") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
-                  placeholder="••••••••"
-                  placeholderTextColor="#444"
-                  secureTextEntry={!confirmVisible}
-                  value={confirmPassword}
-                  onChangeText={setConfirmPassword}
-                  onFocus={() => setFocused("confirmPassword")}
-                  onBlur={() => setFocused(null)}
-                />
+                ) : null
+              }
+              rightSlot={
                 <TouchableOpacity onPress={() => setConfirmVisible(p => !p)} style={styles.eyeBtn}>
-                  <Ionicons name={confirmVisible ? "eye-off-outline" : "eye-outline"} size={moderateScale(15)} color="#555" />
+                  <Ionicons name={confirmVisible ? "eye-off-outline" : "eye-outline"} size={iconSize} color="#555" />
                 </TouchableOpacity>
-              </View>
-            </View>
+              }
+            />
 
           </Animated.View>
         </View>
@@ -272,33 +248,26 @@ export default function RegisterScreen() {
         {/* ── CTA — absolutely pinned, never moves ── */}
         <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
-          <TouchableOpacity activeOpacity={0.88} style={styles.signUpBtn} onPress={handleRegister}>
-            <View style={styles.signUpBtnSheen} />
-            <Text style={styles.signUpBtnText}>CREATE ACCOUNT</Text>
-            <View style={styles.signUpBtnArrow}>
-              <Ionicons name="arrow-forward" size={moderateScale(16)} color="#1a0a00" />
-            </View>
-          </TouchableOpacity>
+          <AuthSubmitButton
+            label="CREATE ACCOUNT"
+            onPress={handleRegister}
+            loading={isPending}
+            containerStyle={styles.signUpBtn}
+            sheenStyle={styles.signUpBtnSheen}
+            textStyle={styles.signUpBtnText}
+            arrowStyle={styles.signUpBtnArrow}
+          />
 
-          <View style={styles.divider}>
-            <View style={styles.dividerLine} />
-            <Text style={styles.orText}>or continue with</Text>
-            <View style={styles.dividerLine} />
-          </View>
+          <AuthDivider styles={styles} label="or continue with" />
 
-          <TouchableOpacity activeOpacity={0.8} style={styles.googleBtn}>
-            <View style={styles.googleIconWrapper}>
-              <Image source={require("@/assets/Logogoogle.png")} style={styles.googleIcon} />
-            </View>
-            <Text style={styles.googleBtnText}>Google</Text>
-          </TouchableOpacity>
+          <AuthGoogleButton styles={styles} />
 
-          <View style={styles.footer}>
-            <Text style={styles.footerText}>Already have an account? </Text>
-            <TouchableOpacity onPress={() => router.push("/auth/login")}>
-  <Text style={styles.footerLink}>Sign in →</Text>
-</TouchableOpacity>
-          </View>
+          <AuthFooterLink
+            styles={styles}
+            text="Already have an account? "
+            linkText="Sign in →"
+            onPress={() => router.push("/auth/login")}
+          />
 
         </Animated.View>
 

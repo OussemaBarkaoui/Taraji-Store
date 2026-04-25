@@ -1,10 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import {
-  Alert,
   Animated,
-  Image,
   Keyboard,
   Text,
   TextInput,
@@ -13,7 +11,15 @@ import {
   View,
 } from "react-native";
 
+import AuthBackground from "@/features/auth/components/AuthBackground";
+import { showAlert } from "@/shared/components/ConfirmDialog";
+import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
+import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import { useOtpAnimations } from "@/features/auth/hooks/useOtpAnimations";
+import {
+  useForgotPassword,
+  useVerifyOtp,
+} from "@/features/auth/hooks/useAuth";
 import { moderateScale, scale } from "@/shared/utils/responsive";
 import { OtpVerificationScreenStyles as styles } from "./OtpVerificationScreen.styles";
 
@@ -21,9 +27,13 @@ const OTP_LENGTH = 6;
 
 export default function OtpVerificationScreen() {
   const router = useRouter();
+  const { email } = useLocalSearchParams<{ email?: string }>();
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const inputsRef = useRef<Array<TextInput | null>>([]);
   const code = digits.join("");
+
+  const { mutate: verify, isPending } = useVerifyOtp();
+  const { mutate: resend, isPending: isResending } = useForgotPassword();
 
   const {
     iconAnimStyle,
@@ -41,13 +51,42 @@ export default function OtpVerificationScreen() {
 
   const handleVerify = (candidate = code) => {
     if (candidate.length < OTP_LENGTH) {
-      Alert.alert(
-        "Invalid code",
-        "Enter the 6-digit code we sent to your email.",
-      );
+      showAlert({
+        title: "Invalid code",
+        message: "Enter the 6-digit code we sent to your email.",
+        tone: "warning",
+      });
       return;
     }
-    router.push("/auth/changePassword");
+    if (!email) {
+      showAlert({
+        title: "Missing email",
+        message: "Please restart the reset flow.",
+        tone: "warning",
+      });
+      return;
+    }
+    verify(
+      { email, otp: candidate },
+      {
+        onSuccess: () =>
+          router.push({
+            pathname: "/auth/changePassword",
+            params: { email, otp: candidate },
+          }),
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Invalid or expired code. Try again.";
+          showAlert({
+            title: "Verification failed",
+            message: String(message),
+            tone: "danger",
+          });
+        },
+      },
+    );
   };
 
   const handleDigitChange = (value: string, index: number) => {
@@ -71,39 +110,47 @@ export default function OtpVerificationScreen() {
   };
 
   const handleResend = () => {
-    Alert.alert("Code sent", "We just sent you another verification code.");
+    if (!email) {
+      showAlert({
+        title: "Missing email",
+        message: "Please restart the reset flow.",
+        tone: "warning",
+      });
+      return;
+    }
+    resend(
+      { email },
+      {
+        onSuccess: () =>
+          showAlert({
+            title: "Code sent",
+            message: "We just sent you another verification code.",
+            tone: "success",
+          }),
+        onError: (err: any) => {
+          const message =
+            err?.response?.data?.message ||
+            err?.message ||
+            "Could not resend. Try again.";
+          showAlert({
+            title: "Resend failed",
+            message: String(message),
+            tone: "danger",
+          });
+        },
+      },
+    );
   };
 
   return (
     <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
       <View style={styles.root}>
-        {/* ── Background ── */}
-        <View style={styles.bgBase} />
-        <View style={styles.bgGlow1} />
-        <View style={styles.bgGlow2} />
-        <View style={styles.bgGold} />
-        <View style={styles.decoLineTop} />
-        <View style={styles.decoLineMid} />
+        <AuthBackground styles={styles} />
 
         {/* ── Shifting content ── */}
         <Animated.View style={[styles.content, keyboardShiftStyle]}>
           <Animated.View style={[styles.logoWrapper, iconAnimStyle]}>
-            <View style={styles.logoBadge}>
-              <View style={styles.logoRingOuter} />
-              <View style={styles.logoRingInner} />
-              <View style={styles.logoInner}>
-                <Image
-                  source={require("@/assets/tarajistore.png")}
-                  style={styles.logo}
-                />
-              </View>
-            </View>
-            <View style={styles.brandRow}>
-              <View style={styles.brandLine} />
-              <Text style={styles.brandName}>TARAJI</Text>
-              <View style={styles.brandLine} />
-            </View>
-            <Text style={styles.brandTagline}>STORE</Text>
+            <AuthLogoBadge styles={styles} />
           </Animated.View>
 
           {/* Heading */}
@@ -152,29 +199,30 @@ export default function OtpVerificationScreen() {
             </View>
 
             {/* Resend */}
-            <TouchableOpacity onPress={handleResend} style={styles.resendRow}>
+            <TouchableOpacity
+              onPress={handleResend}
+              style={styles.resendRow}
+              disabled={isResending}
+            >
               <Text style={styles.resendText}>Didn't receive it? </Text>
-              <Text style={styles.resendLink}>Resend code</Text>
+              <Text style={styles.resendLink}>
+                {isResending ? "Sending..." : "Resend code"}
+              </Text>
             </TouchableOpacity>
           </Animated.View>
 
           {/* CTA */}
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
-            <TouchableOpacity
-              activeOpacity={0.88}
-              style={styles.verifyBtn}
+            <AuthSubmitButton
+              label="VERIFY CODE"
               onPress={() => handleVerify()}
-            >
-              <View style={styles.verifyBtnSheen} />
-              <Text style={styles.verifyBtnText}>VERIFY CODE</Text>
-              <View style={styles.verifyBtnArrow}>
-                <Ionicons
-                  name="checkmark"
-                  size={moderateScale(16)}
-                  color="#1a0a00"
-                />
-              </View>
-            </TouchableOpacity>
+              loading={isPending}
+              containerStyle={styles.verifyBtn}
+              sheenStyle={styles.verifyBtnSheen}
+              textStyle={styles.verifyBtnText}
+              arrowStyle={styles.verifyBtnArrow}
+              iconName="checkmark"
+            />
 
             <TouchableOpacity
               activeOpacity={0.8}
