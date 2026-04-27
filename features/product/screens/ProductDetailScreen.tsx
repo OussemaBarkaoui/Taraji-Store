@@ -1,5 +1,4 @@
 import {
-  Alert,
   Animated,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -10,6 +9,7 @@ import {
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { showAlert } from "@/shared/components/ConfirmDialog";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -200,10 +200,11 @@ export default function ProductDetailScreen() {
     if (colorOptions.length > 0 && !selectedColor) missing.push("color");
     if (!selectedSize) missing.push("size");
     if (missing.length > 0) {
-      Alert.alert(
-        "Selection required",
-        `Please select a ${missing.join(" and ")} before adding to cart.`,
-      );
+      showAlert({
+        title: "Selection required",
+        message: `Please select a ${missing.join(" and ")} before adding to cart.`,
+        tone: "warning",
+      });
       return;
     }
 

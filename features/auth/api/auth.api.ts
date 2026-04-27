@@ -80,7 +80,7 @@ export const authApi = {
   },
 
   editProfile: async (payload: EditProfilePayload) => {
-    const { data } = await apiClient.patch<User>("/auth/profile", payload);
+    const { data } = await apiClient.patch<User>("/users/profile", payload);
     return data;
   },
 };

@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { create } from "zustand";
 import { scale, verticalScale } from "@/shared/utils/responsive";
+import { GOLD } from "../constants/Colors";
 
 // ─────────────────────────────────────────────────────────
 // Types
@@ -97,15 +98,15 @@ const TONES: Record<
     iconName: "warning",
     iconBg: "#ffebee",
     iconColor: "#c62828",
-    confirmBg: "#9b1917",
-    confirmText: "#fff",
+    confirmBg: GOLD,
+    confirmText: "#c62828",
   },
   warning: {
     iconName: "warning",
     iconBg: "#fff3e0",
     iconColor: "#e65100",
-    confirmBg: "#9b1917",
-    confirmText: "#fff",
+    confirmBg: GOLD,
+    confirmText: "#c62828",
   },
   success: {
     iconName: "checkmark-circle",

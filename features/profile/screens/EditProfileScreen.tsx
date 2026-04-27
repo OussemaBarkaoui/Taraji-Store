@@ -1,7 +1,6 @@
 import { useRef, useState } from "react";
 import {
   ActivityIndicator,
-  Alert,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -12,6 +11,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import { showAlert } from "@/shared/components/ConfirmDialog";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
@@ -68,7 +68,11 @@ export default function EditProfileScreen() {
 
   const handleSave = () => {
     if (!firstName.trim() || !lastName.trim() || !email.trim()) {
-      Alert.alert("Missing fields", "First name, last name and email are required.");
+      showAlert({
+        title: "Missing fields",
+        message: "First name, last name and email are required.",
+        tone: "warning",
+      });
       return;
     }
 
@@ -79,25 +83,38 @@ export default function EditProfileScreen() {
 
     if (wantsPasswordChange) {
       if (!currentPassword || !newPassword || !confirmPassword) {
-        Alert.alert(
-          "Incomplete password",
-          "Fill all three password fields or leave them all empty.",
-        );
+        showAlert({
+          title: "Incomplete password",
+          message: "Fill all three password fields or leave them all empty.",
+          tone: "warning",
+        });
         return;
       }
       if (newPassword !== confirmPassword) {
-        Alert.alert("Mismatch", "New password and confirmation do not match.");
+        showAlert({
+          title: "Mismatch",
+          message: "New password and confirmation do not match.",
+          tone: "warning",
+        });
         return;
       }
       if (newPassword.length < 8) {
-        Alert.alert("Weak password", "New password must be at least 8 characters.");
+        showAlert({
+          title: "Weak password",
+          message: "New password must be at least 8 characters.",
+          tone: "warning",
+        });
         return;
       }
     }
 
     const payload = buildDiffPayload();
     if (Object.keys(payload).length === 0) {
-      Alert.alert("Nothing to update", "You haven't changed anything yet.");
+      showAlert({
+        title: "Nothing to update",
+        message: "You haven't changed anything yet.",
+        tone: "warning",
+      });
       return;
     }
 
@@ -115,11 +132,15 @@ export default function EditProfileScreen() {
     ]).start();
 
     editProfile(payload, {
-      onSuccess: () => {
+      onSuccess: async () => {
         setCurrentPassword("");
         setNewPassword("");
         setConfirmPassword("");
-        Alert.alert("Saved", "Your profile has been updated.");
+        await showAlert({
+          title: "Saved",
+          message: "Your profile has been updated.",
+          tone: "success",
+        });
         router.back();
       },
       onError: (err: any) => {
@@ -127,7 +148,11 @@ export default function EditProfileScreen() {
           err?.response?.data?.message ||
           err?.message ||
           "Could not update your profile. Please try again.";
-        Alert.alert("Update failed", String(message));
+        showAlert({
+          title: "Update failed",
+          message: String(message),
+          tone: "danger",
+        });
       },
     });
   };

@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
-  Alert,
   Image,
   ScrollView,
   StyleSheet,
@@ -14,7 +13,7 @@ import {
 import { scale, verticalScale } from '@/shared/utils/responsive';
 import { products } from '@/features/product/data/products';
 import { useCart } from '@/features/cart/context/CartContext';
-import { showConfirm } from '@/shared/components/ConfirmDialog';
+import { showAlert, showConfirm } from '@/shared/components/ConfirmDialog';
 import { CartScreensStyles } from './CartScreen.styles';
 
 const SHIPPING_FEE = 7.0;
@@ -46,7 +45,11 @@ export default function CartScreen() {
 
   const handleApplyCoupon = () => {
     if (!couponInput.trim()) {
-      Alert.alert('Empty', 'Please enter a coupon code');
+      showAlert({
+        title: 'Empty',
+        message: 'Please enter a coupon code',
+        tone: 'warning',
+      });
       return;
     }
     // Simple validation - replace with actual API call
@@ -55,14 +58,22 @@ export default function CartScreen() {
       SAVE10: 10,
       SPECIAL20: 20,
     };
-    
+
     const discount = validCoupons[couponInput.toUpperCase()];
     if (discount) {
       applyCoupon({ code: couponInput.toUpperCase(), discountAmount: discount });
       setCouponInput('');
-      Alert.alert('Success', `Coupon ${couponInput.toUpperCase()} applied!`);
+      showAlert({
+        title: 'Success',
+        message: `Coupon ${couponInput.toUpperCase()} applied!`,
+        tone: 'success',
+      });
     } else {
-      Alert.alert('Invalid', 'This coupon code is not valid');
+      showAlert({
+        title: 'Invalid',
+        message: 'This coupon code is not valid',
+        tone: 'warning',
+      });
     }
   };
 

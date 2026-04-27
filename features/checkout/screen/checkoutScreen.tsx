@@ -2,7 +2,6 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import {
-  Alert,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -16,6 +15,7 @@ import {
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
 import { products } from '@/features/product/data/products';
+import { showAlert } from '@/shared/components/ConfirmDialog';
 import { checkoutStyles as s } from './checkoutScreen.styles';
 
 const SHIPPING_FEE = 7.0;
@@ -110,10 +110,12 @@ export default function CheckoutScreen() {
     if (step === 1 && !validatePayment()) return;
     if (step === 2) {
       if (hasCustomItems && !customConsent) {
-        Alert.alert(
-          'Confirmation Required',
-          'Please confirm you understand that customized items are non-refundable.'
-        );
+        showAlert({
+          title: 'Confirmation Required',
+          message:
+            'Please confirm you understand that customized items are non-refundable.',
+          tone: 'warning',
+        });
         return;
       }
       handlePlaceOrder();
@@ -137,17 +139,29 @@ export default function CheckoutScreen() {
   const validateShipping = (): boolean => {
     const { fullName, phone, address, city } = shipping;
     if (!fullName.trim() || !phone.trim() || !address.trim() || !city.trim()) {
-      Alert.alert('Missing Info', 'Please fill in all required shipping fields.');
+      showAlert({
+        title: 'Missing Info',
+        message: 'Please fill in all required shipping fields.',
+        tone: 'warning',
+      });
       return false;
     }
     if (phone.trim().length < 8) {
-      Alert.alert('Invalid Phone', 'Please enter a valid phone number.');
+      showAlert({
+        title: 'Invalid Phone',
+        message: 'Please enter a valid phone number.',
+        tone: 'warning',
+      });
       return false;
     }
     if (differentBilling) {
       const { fullName: bName, phone: bPhone, address: bAddr, city: bCity } = billing;
       if (!bName.trim() || !bPhone.trim() || !bAddr.trim() || !bCity.trim()) {
-        Alert.alert('Missing Info', 'Please fill in all required billing fields.');
+        showAlert({
+          title: 'Missing Info',
+          message: 'Please fill in all required billing fields.',
+          tone: 'warning',
+        });
         return false;
       }
     }
@@ -158,19 +172,25 @@ export default function CheckoutScreen() {
     if (paymentMethod === 'cod') return true;
     const { number, holder, expiry, cvv } = cardInfo;
     if (!number.trim() || !holder.trim() || !expiry.trim() || !cvv.trim()) {
-      Alert.alert('Missing Info', 'Please fill in all card details.');
+      showAlert({
+        title: 'Missing Info',
+        message: 'Please fill in all card details.',
+        tone: 'warning',
+      });
       return false;
     }
     return true;
   };
 
-  const handlePlaceOrder = () => {
+  const handlePlaceOrder = async () => {
     clearCart();
-    Alert.alert(
-      'Order Placed!',
-      'Your order has been placed successfully. You will receive a confirmation shortly.',
-      [{ text: 'OK', onPress: () => router.replace('/(tabs)/home') }]
-    );
+    await showAlert({
+      title: 'Order Placed!',
+      message:
+        'Your order has been placed successfully. You will receive a confirmation shortly.',
+      tone: 'success',
+    });
+    router.replace('/(tabs)/home');
   };
 
   const progressWidth = progressAnim.interpolate({
