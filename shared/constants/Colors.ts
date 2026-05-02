@@ -9,11 +9,6 @@ export const COLOR_OPTIONS = [
   { label: 'Black', hex: '#111111' },
 ];
 
-/**
- * Hex lookup for every color label used across the product catalog.
- * Keys are lowercased English names. For bi-color labels we return the
- * first color's hex — the label text itself conveys the full pair.
- */
 export const COLOR_HEX_MAP: Record<string, string> = {
   black: '#111111',
   white: '#fafafa',
