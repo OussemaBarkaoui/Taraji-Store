@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -14,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale } from "@/shared/utils/responsive";
-import { products } from "@/features/product/data/products";
+import { useProduct } from "@/features/product/hooks/useProducts";
 import { useCart } from "@/features/cart/context/CartContext";
 import {
   customizeStyles as styles,
@@ -69,7 +70,7 @@ export default function CustomizeJerseyScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const router = useRouter();
   const { addToCart } = useCart();
-  const product = products.find((p) => p.id === productId);
+  const { data: product, isLoading } = useProduct(productId);
 
   const [playerName, setPlayerName] = useState("");
   const [playerNumber, setPlayerNumber] = useState("");
@@ -170,6 +171,19 @@ export default function CustomizeJerseyScreen() {
     if (router.canGoBack()) router.back();
     else router.replace("/(tabs)/home");
   }, [router]);
+
+  if (isLoading) {
+    return (
+      <View
+        style={[
+          styles.screen,
+          { alignItems: "center", justifyContent: "center" },
+        ]}
+      >
+        <ActivityIndicator size="large" color={GOLD} />
+      </View>
+    );
+  }
 
   if (!product) {
     return (

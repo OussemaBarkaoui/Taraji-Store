@@ -1,0 +1,88 @@
+import { useQuery } from "@tanstack/react-query";
+import { ApiError } from "@/features/auth/api/client";
+import { productsApi } from "../api/products.api";
+import type { ProductFilters } from "@/features/product/types";
+
+export const productKeys = {
+  all: ["products"] as const,
+  list: (filters?: ProductFilters) =>
+    ["products", "list", filters ?? {}] as const,
+  byId: (id: string) => ["products", "byId", id] as const,
+  byIds: (ids: string[]) =>
+    ["products", "byIds", [...ids].sort().join(",")] as const,
+  categories: ["products", "categories"] as const,
+  collections: ["products", "collections"] as const,
+};
+
+const skipRetryOn4xx = (failureCount: number, error: unknown) => {
+  if (error instanceof ApiError) {
+    if (error.status && error.status >= 400 && error.status < 500) {
+      return false;
+    }
+  }
+  return failureCount < 1;
+};
+
+/**
+ * Paginated product list with filters. Public — works without auth.
+ *
+ * Common usage:
+ *   const { data, isLoading } = useProducts({ category: "TRAINING" });
+ *   const items = data?.items ?? [];
+ */
+export const useProducts = (filters?: ProductFilters) =>
+  useQuery({
+    queryKey: productKeys.list(filters),
+    queryFn: () => productsApi.list(filters),
+    staleTime: 1000 * 60, // 60s — catalog doesn't change minute-to-minute
+    retry: skipRetryOn4xx,
+  });
+
+/** Single product by id. Used by ProductDetailScreen + CustomizeJerseyScreen. */
+export const useProduct = (id: string | undefined) =>
+  useQuery({
+    queryKey: productKeys.byId(id ?? ""),
+    queryFn: () => productsApi.byId(id!),
+    enabled: Boolean(id),
+    staleTime: 1000 * 60,
+    retry: skipRetryOn4xx,
+  });
+
+/**
+ * Batch product fetch by IDs. Used by Cart and Favorites — they store IDs and
+ * need to hydrate to full Product objects.
+ *
+ * Returns an array preserving the order of `ids`. Missing products are dropped.
+ */
+export const useProductsByIds = (ids: string[]) =>
+  useQuery({
+    queryKey: productKeys.byIds(ids),
+    queryFn: async () => {
+      const items = await productsApi.byIds(ids);
+      // Preserve caller-specified order (backend may return any order).
+      const byId = new Map(items.map((p) => [p.id, p]));
+      return ids.map((id) => byId.get(id)).filter(Boolean) as typeof items;
+    },
+    enabled: ids.length > 0,
+    staleTime: 1000 * 60,
+    retry: skipRetryOn4xx,
+  });
+
+/** Distinct list of categories present in the catalog. */
+export const useCategories = () =>
+  useQuery({
+    queryKey: productKeys.categories,
+    queryFn: () => productsApi.categories(),
+    // Categories change rarely — cache aggressively.
+    staleTime: 1000 * 60 * 10,
+    retry: skipRetryOn4xx,
+  });
+
+/** Distinct list of collections present in the catalog. */
+export const useCollections = () =>
+  useQuery({
+    queryKey: productKeys.collections,
+    queryFn: () => productsApi.collections(),
+    staleTime: 1000 * 60 * 10,
+    retry: skipRetryOn4xx,
+  });
