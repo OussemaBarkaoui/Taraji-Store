@@ -1,5 +1,5 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
 import { newArrivalStyles as styles } from "./NewArrival.styles";
@@ -11,10 +11,9 @@ type Props = {
 
 export default function NewArrival({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  const NEW_ARRIVAL_IDS = ["33209", "31295", "30654", "29723"];
-  const best = NEW_ARRIVAL_IDS
-    .map((id) => products.find((p) => p.id === id))
-    .filter((p): p is NonNullable<typeof p> => Boolean(p));
+  // "Newest 4 products by createdAt" — server-side derived, no flags needed.
+  const { data } = useProducts({ sort: "newest", limit: 4 });
+  const best = data?.items ?? [];
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {

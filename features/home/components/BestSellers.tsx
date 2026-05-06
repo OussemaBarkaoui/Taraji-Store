@@ -1,5 +1,5 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
 import { bestSellersStyles as styles } from "./BestSellers.styles";
@@ -11,7 +11,13 @@ type Props = {
 
 export default function BestSellers({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  const best = products.slice(0, 6);
+  // Server-derived from real order data (15-min cached), with newest as a
+  // fallback so the section is never empty when no orders exist yet.
+  const ranked = useProducts({ sort: "best_sellers", limit: 8 });
+  const fallback = useProducts({ sort: "newest", limit: 8 });
+  const data =
+    ranked.data && ranked.data.items.length > 0 ? ranked.data : fallback.data;
+  const best = data?.items ?? [];
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {
