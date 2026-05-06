@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
+  ActivityIndicator,
   Animated,
   Image,
   KeyboardAvoidingView,
@@ -13,7 +14,7 @@ import {
   View,
 } from "react-native";
 import { scale } from "@/shared/utils/responsive";
-import { products } from "@/features/product/data/products";
+import { useProduct } from "@/features/product/hooks/useProducts";
 import { showAlert, showConfirm } from "@/shared/components/ConfirmDialog";
 import { customCheckoutStyles as s } from "./customCheckoutScreen.styles";
 
@@ -45,7 +46,7 @@ export default function CustomCheckoutScreen() {
     selectedSize?: string;
   }>();
 
-  const product = products.find((p) => p.id === params.productId);
+  const { data: product, isLoading } = useProduct(params.productId);
   const playerName = params.playerName ?? "";
   const playerNumber = params.playerNumber ?? "";
   const selectedSize = params.selectedSize ?? product?.sizes[0] ?? "TU";
@@ -495,6 +496,16 @@ export default function CustomCheckoutScreen() {
 
   const stepContent = [renderShipping, renderPayment, renderReview];
   const nextLabels = ["Continue to Payment", "Review Order", "Place Order"];
+
+  if (isLoading) {
+    return (
+      <View
+        style={[s.screen, { alignItems: "center", justifyContent: "center" }]}
+      >
+        <ActivityIndicator size="large" color="#9b1917" />
+      </View>
+    );
+  }
 
   if (!product) {
     return (
