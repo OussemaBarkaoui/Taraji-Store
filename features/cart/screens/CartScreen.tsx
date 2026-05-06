@@ -11,7 +11,7 @@ import {
   View,
 } from 'react-native';
 import { scale, verticalScale } from '@/shared/utils/responsive';
-import { products } from '@/features/product/data/products';
+import { useProductsByIds } from '@/features/product/hooks/useProducts';
 import { useCart } from '@/features/cart/context/CartContext';
 import { showAlert, showConfirm } from '@/shared/components/ConfirmDialog';
 import { CartScreensStyles } from './CartScreen.styles';
@@ -23,7 +23,11 @@ export default function CartScreen() {
   const { cartItems, updateQuantity, removeItem, appliedCoupon, removeCoupon, applyCoupon } = useCart();
   const [couponInput, setCouponInput] = useState('');
 
-  const getProduct = (id: string) => products.find((p) => p.id === id);
+  // Hydrate product IDs to full Product objects via the API.
+  const productIds = cartItems.map((i) => i.productId);
+  const { data: hydrated = [] } = useProductsByIds(productIds);
+  const productMap = new Map(hydrated.map((p) => [p.id, p]));
+  const getProduct = (id: string) => productMap.get(id);
 
   const handleRemove = async (
     productId: string,

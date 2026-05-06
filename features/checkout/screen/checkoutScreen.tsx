@@ -14,7 +14,7 @@ import {
 } from 'react-native';
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
-import { products } from '@/features/product/data/products';
+import { useProductsByIds } from '@/features/product/hooks/useProducts';
 import { showAlert } from '@/shared/components/ConfirmDialog';
 import { checkoutStyles as s } from './checkoutScreen.styles';
 
@@ -78,7 +78,10 @@ export default function CheckoutScreen() {
     cvv: '',
   });
 
-  const getProduct = (id: string) => products.find((p) => p.id === id);
+  const productIds = cartItems.map((i) => i.productId);
+  const { data: hydrated = [] } = useProductsByIds(productIds);
+  const productMap = new Map(hydrated.map((p) => [p.id, p]));
+  const getProduct = (id: string) => productMap.get(id);
 
   const subtotal = cartItems.reduce((sum, item) => {
     const product = getProduct(item.productId);
