@@ -9,9 +9,14 @@ import {
   View,
 } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
-import { products } from "@/features/product/data/products";
+import { useQuery } from "@tanstack/react-query";
 import { useCart } from "@/features/cart/context/CartContext";
-import { useFavorites } from "@/features/favorites/context/FavoritesContext";
+import {
+  favoritesKey,
+  useFavorites,
+} from "@/features/favorites/context/FavoritesContext";
+import { favoritesApi } from "@/features/favorites/api/favorites.api";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { FavoritesScreenStyles } from "./FavoritesScreen.styles";
 import FavoriteCard from "../components/FavoriteCard";
 
@@ -21,7 +26,16 @@ export default function FavoritesScreen() {
   const { cartItems } = useCart();
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
-  const getProduct = (id: string) => products.find((p) => p.id === id);
+  // Backend hydrates products in `GET /favorites` — reuse the same cached
+  // query the useFavorites hook populates instead of doing a second lookup.
+  const hasToken = useAuthStore((s) => Boolean(s.accessToken));
+  const { data } = useQuery({
+    queryKey: favoritesKey,
+    queryFn: () => favoritesApi.list(),
+    enabled: hasToken,
+    staleTime: 1000 * 60,
+  });
+  const productMap = new Map((data?.products ?? []).map((p) => [p.id, p]));
 
   const navigateToCart = () => {
     router.push("/(tabs)/cart");
@@ -81,6 +95,7 @@ export default function FavoritesScreen() {
             <FavoriteCard
               key={item.productId}
               productId={item.productId}
+              product={productMap.get(item.productId)}
               onRemove={removeFavorite}
               onNavigate={navigateToProduct}
             />
