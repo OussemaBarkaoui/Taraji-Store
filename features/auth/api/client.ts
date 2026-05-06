@@ -300,6 +300,15 @@ apiClient.interceptors.response.use(
     const original = error.config as RetryConfig | undefined;
     const status = error.response?.status;
 
+    if (__DEV__) {
+      console.log(
+        `[api] ✗ ${status ?? "ERR"} ${original?.method?.toUpperCase() ?? ""} ${original?.url ?? ""}`,
+        error.response?.data
+          ? JSON.stringify(error.response.data).slice(0, 200)
+          : error.message,
+      );
+    }
+
     const isAuthEndpoint =
       typeof original?.url === "string" &&
       SKIP_AUTH_ENDPOINTS.some((ep) => original.url!.includes(ep));
