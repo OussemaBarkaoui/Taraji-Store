@@ -1,22 +1,28 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image, Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
-import { products } from "@/features/product/data/products";
+import { useProduct } from "@/features/product/hooks/useProducts";
+import type { Product } from "@/features/product/types";
 import { FavoriteCardStyles } from "./FavoriteCard.styles";
 import { FavoritesScreenStyles } from "../screens/FavoritesScreen.styles";
 
 type Props = {
   productId: string;
+  // Pre-hydrated product when the parent has already fetched it (preferred).
+  // Falls back to a per-card useProduct fetch if absent.
+  product?: Product;
   onRemove: (id: string) => void;
   onNavigate: (id: string) => void;
 };
 
 export default function FavoriteCard({
   productId,
+  product: productProp,
   onRemove,
   onNavigate,
 }: Props) {
-  const product = products.find((p) => p.id === productId);
+  const { data: fetched } = useProduct(productProp ? undefined : productId);
+  const product = productProp ?? fetched;
   if (!product) return null;
 
   return (
