@@ -4,6 +4,10 @@ export type ColorVariant = {
 };
 
 export type Product = {
+  /**
+   * Frontend uses `id` everywhere. Backend stores it as `_id` (string),
+   * but the API layer aliases it on the way in so consumers never see `_id`.
+   */
   id: string;
   title: string;
   price: number;
@@ -20,4 +24,39 @@ export type Product = {
   sizes: string[];
   categories: string[];
   collections: string[];
+
+  // Backend-driven flags
+  isCustomizable?: boolean;
+  customizationFee?: number;
+};
+
+export type ProductSort =
+  | "price_asc"
+  | "price_desc"
+  | "newest"
+  | "popular"
+  | "best_sellers";
+
+export type ProductFilters = {
+  q?: string;
+  category?: string;
+  /** Use `collection: "Kids"` instead of the old isKids flag. */
+  collection?: string;
+  priceMin?: number;
+  priceMax?: number;
+  /**
+   * "newest" → New Arrivals section.
+   * "best_sellers" (alias "popular") → derived from order data, server-side cached 15 min.
+   */
+  sort?: ProductSort;
+  ids?: string[];
+  limit?: number;
+  offset?: number;
+};
+
+export type ProductListResponse = {
+  items: Product[];
+  total: number;
+  limit: number;
+  offset: number;
 };

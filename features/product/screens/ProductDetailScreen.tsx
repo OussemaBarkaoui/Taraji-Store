@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Animated,
   NativeScrollEvent,
   NativeSyntheticEvent,
@@ -13,7 +14,7 @@ import { showAlert } from "@/shared/components/ConfirmDialog";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { products } from "@/features/product/data/products";
+import { useProduct } from "@/features/product/hooks/useProducts";
 import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
 import {
@@ -36,7 +37,7 @@ const MAX_GALLERY = 6;
 export default function ProductDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
-  const product = products.find((p) => p.id === id);
+  const { data: product, isLoading } = useProduct(id);
   const { addToCart } = useCart();
 
   const [quantity, setQuantity] = useState(1);
@@ -246,7 +247,11 @@ export default function ProductDetailScreen() {
           <View style={styles.handle} />
         </View>
 
-        {!product ? (
+        {isLoading ? (
+          <View style={styles.center}>
+            <ActivityIndicator size="large" color={GOLD} />
+          </View>
+        ) : !product ? (
           <View style={styles.center}>
             <Text style={styles.errorText}>Product not found.</Text>
             <TouchableOpacity onPress={dismiss}>
