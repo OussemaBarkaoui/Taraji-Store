@@ -10,6 +10,17 @@ export interface LoyaltyMe {
   balance: number;
   lifetimeEarned: number;
   lifetimeSpent: number;
+  seasonEarned: number;
+  seasonRevoked: number;
+}
+
+export interface Season {
+  name: string;
+  startsAt: string;
+  endsAt: string;
+  daysRemaining: number;
+  isActive: boolean;
+  prizeDescription: string;
 }
 
 export interface LoyaltyTransaction {
@@ -35,4 +46,7 @@ export interface MyRank {
   rank: number | null;
   points: number;
   totalUsers: number;
+  pointsToNextRank: number | null;
+  nextRankFirstName: string | null;
+  nextRankLastNameInitial: string | null;
 }

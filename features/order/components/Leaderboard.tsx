@@ -10,6 +10,7 @@ import { scale, verticalScale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
 import { PeriodSelector } from "@/features/loyalty/components/PeriodSelector";
 import { MyRankRow } from "@/features/loyalty/components/MyRankRow";
+import { DistanceToNext } from "@/features/loyalty/components/DistanceToNext";
 import {
   useLeaderboard,
   useMyRank,
@@ -214,6 +215,7 @@ export function Leaderboard() {
               </>
             )}
 
+            <DistanceToNext myRank={myRank} />
             {myRank && <MyRankRow data={myRank} />}
           </View>
         )}
