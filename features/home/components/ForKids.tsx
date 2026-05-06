@@ -1,5 +1,5 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
 import { forKidsStyles as styles } from "./ForKids.styles";
@@ -11,7 +11,9 @@ type Props = {
 
 export default function ForKids({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  const best = products.filter((p) => p.collections?.includes("Kids"));
+  // The Kids segment is now a normal collection filter on the backend.
+  const { data } = useProducts({ collection: "Kids" });
+  const best = data?.items ?? [];
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {

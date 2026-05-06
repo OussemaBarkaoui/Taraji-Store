@@ -12,7 +12,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import HomeProductCard from "@/features/home/components/HomeProductCard";
 import { sectionFullScreenStyles as styles } from "./SectionFullScreen.styles";
@@ -29,26 +29,19 @@ export default function ForKidsFullScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
-  const allProducts = products.filter((p) => p.collections?.includes("Kids"));
-
-  const searchFiltered = searchQuery.trim()
-    ? allProducts.filter((p) =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : allProducts;
-
-  const priceFiltered = (() => {
-    const min = minPrice ? parseFloat(minPrice) : 0;
-    const max = maxPrice ? parseFloat(maxPrice) : Infinity;
-    return searchFiltered.filter((p) => p.price >= min && p.price <= max);
-  })();
-
-  const finalProducts = (() => {
-    const sorted = [...priceFiltered];
-    if (sortBy === "priceLow") return sorted.sort((a, b) => a.price - b.price);
-    if (sortBy === "priceHigh") return sorted.sort((a, b) => b.price - a.price);
-    return sorted;
-  })();
+  const { data } = useProducts({
+    collection: "Kids",
+    q: searchQuery.trim() || undefined,
+    priceMin: minPrice ? parseFloat(minPrice) : undefined,
+    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+    sort:
+      sortBy === "priceLow"
+        ? "price_asc"
+        : sortBy === "priceHigh"
+          ? "price_desc"
+          : undefined,
+  });
+  const finalProducts = data?.items ?? [];
 
   useEffect(() => {
     Animated.parallel([

@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
@@ -17,7 +17,7 @@ import ProductCard from "@/features/product/components/ProductCard";
 import PromoStrip from "@/features/home/components/PromoStrip";
 import BestSellers from "@/features/home/components/BestSellers";
 import { StoresModal } from "@/features/store/components/StoresModal";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
@@ -39,11 +39,17 @@ export default function HomeScreen() {
   const [storesVisible, setStoresVisible] = useState(false);
   const scrollX = useRef(new Animated.Value(0)).current;
 
-  const searchFiltered = searchQuery.trim()
-    ? products.filter((p) =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : products;
+  // Debounce the search query 300ms before firing the API.
+  const [debouncedQuery, setDebouncedQuery] = useState("");
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
+  const { data: searchData } = useProducts(
+    debouncedQuery ? { q: debouncedQuery, limit: 50 } : { limit: 12 },
+  );
+  const searchFiltered = searchData?.items ?? [];
   const recommended = searchFiltered.slice(0, 6);
 
   const handleBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
