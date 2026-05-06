@@ -13,7 +13,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { categoryScreenStyles } from "./CategoryScreen.styles";
 import { scale } from "@/shared/utils/responsive";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { CATEGORIES } from "@/shared/constants/HomeScreenData";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
@@ -49,10 +49,27 @@ export default function CategoryScreen() {
     Goalkeeper: ["Goalkeeper"],
   };
 
-  const categoryProducts =
+  // Fetch broadly when "All" is selected, otherwise pass the first alias as the
+  // category param. The local CATEGORY_ALIASES still matches against the
+  // returned items for buckets that span multiple sub-categories.
+  const { data } = useProducts({
+    q: searchQuery.trim() || undefined,
+    priceMin: minPrice ? parseFloat(minPrice) : undefined,
+    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+    sort:
+      sortBy === "priceLow"
+        ? "price_asc"
+        : sortBy === "priceHigh"
+          ? "price_desc"
+          : undefined,
+    limit: 200,
+  });
+  const allFetched = data?.items ?? [];
+
+  const finalProducts =
     selectedCategory === "All"
-      ? products
-      : products.filter((p) => {
+      ? allFetched
+      : allFetched.filter((p) => {
           const terms = (CATEGORY_ALIASES[selectedCategory as string] ?? [
             selectedCategory as string,
           ]).map((t) => t.toLowerCase());
@@ -61,31 +78,6 @@ export default function CategoryScreen() {
             p.collections.some((c) => terms.includes(c.toLowerCase()))
           );
         });
-
-  // Filter by search query
-  const searchFiltered = searchQuery.trim()
-    ? categoryProducts.filter((p) =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : categoryProducts;
-
-  // Apply price filter
-  const priceFiltered = (() => {
-    const min = minPrice ? parseFloat(minPrice) : 0;
-    const max = maxPrice ? parseFloat(maxPrice) : Infinity;
-    return searchFiltered.filter((p) => p.price >= min && p.price <= max);
-  })();
-
-  // Apply sorting
-  const finalProducts = (() => {
-    const sorted = [...priceFiltered];
-    if (sortBy === "priceLow") {
-      return sorted.sort((a, b) => a.price - b.price);
-    } else if (sortBy === "priceHigh") {
-      return sorted.sort((a, b) => b.price - a.price);
-    }
-    return sorted;
-  })();
 
   // Animation on mount
   useEffect(() => {

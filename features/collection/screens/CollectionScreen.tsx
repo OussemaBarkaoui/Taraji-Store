@@ -13,7 +13,7 @@ import { useRouter, useLocalSearchParams } from "expo-router";
 import { collectionScreenStyles as s } from "./CollectionScreen.styles";
 import { scale } from "@/shared/utils/responsive";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
-import { products } from "@/features/product/data/products";
+import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
@@ -56,10 +56,26 @@ export default function CollectionScreen() {
     "Training Collection": ["training", "pre-match"],
   };
 
-  const collectionProducts =
+  // Fetch broadly; collection labels are heuristic (keywords matched on title +
+  // categories + collections), so filtering happens client-side over the result.
+  const { data } = useProducts({
+    q: searchQuery.trim() || undefined,
+    priceMin: minPrice ? parseFloat(minPrice) : undefined,
+    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+    sort:
+      sortBy === "priceLow"
+        ? "price_asc"
+        : sortBy === "priceHigh"
+          ? "price_desc"
+          : undefined,
+    limit: 200,
+  });
+  const allFetched = data?.items ?? [];
+
+  const finalProducts =
     selectedCollection === "All"
-      ? products
-      : products.filter((p) => {
+      ? allFetched
+      : allFetched.filter((p) => {
           const terms = (COLLECTION_ALIASES[selectedCollection] ?? [selectedCollection])
             .map((t) => t.toLowerCase());
           const title = p.title.toLowerCase();
@@ -69,28 +85,6 @@ export default function CollectionScreen() {
             p.collections.some((c) => terms.some((t) => c.toLowerCase().includes(t)))
           );
         });
-
-  // Filter by search
-  const searchFiltered = searchQuery.trim()
-    ? collectionProducts.filter((p) =>
-        p.title.toLowerCase().includes(searchQuery.toLowerCase()),
-      )
-    : collectionProducts;
-
-  // Filter by price
-  const priceFiltered = (() => {
-    const min = minPrice ? parseFloat(minPrice) : 0;
-    const max = maxPrice ? parseFloat(maxPrice) : Infinity;
-    return searchFiltered.filter((p) => p.price >= min && p.price <= max);
-  })();
-
-  // Sort
-  const finalProducts = (() => {
-    const sorted = [...priceFiltered];
-    if (sortBy === "priceLow") return sorted.sort((a, b) => a.price - b.price);
-    if (sortBy === "priceHigh") return sorted.sort((a, b) => b.price - a.price);
-    return sorted;
-  })();
 
   useEffect(() => {
     Animated.parallel([
