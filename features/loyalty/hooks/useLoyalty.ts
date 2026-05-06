@@ -11,6 +11,7 @@ export const loyaltyKeys = {
   leaderboard: (period: LoyaltyPeriod, limit: number) =>
     ["loyalty", "leaderboard", period, limit] as const,
   myRank: (period: LoyaltyPeriod) => ["loyalty", "rank", period] as const,
+  season: ["loyalty", "season"] as const,
 };
 
 const skipRetryOn4xx = (failureCount: number, error: unknown) => {
@@ -66,6 +67,18 @@ export const useMyRank = (period: LoyaltyPeriod) => {
     queryFn: () => loyaltyApi.myRank(period),
     enabled: hasToken,
     staleTime: 1000 * 60,
+    retry: skipRetryOn4xx,
+  });
+};
+
+export const useSeason = () => {
+  const hasToken = useAuthStore((s) => Boolean(s.accessToken));
+  return useQuery({
+    queryKey: loyaltyKeys.season,
+    queryFn: () => loyaltyApi.season(),
+    enabled: hasToken,
+    // Season info changes once per ~3 months — long stale time is fine.
+    staleTime: 1000 * 60 * 5,
     retry: skipRetryOn4xx,
   });
 };

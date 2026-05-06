@@ -5,6 +5,7 @@ import type {
   LoyaltyPeriod,
   LoyaltyTransaction,
   MyRank,
+  Season,
 } from "../types/loyalty";
 
 export const loyaltyApi = {
@@ -37,6 +38,13 @@ export const loyaltyApi = {
   myRank: async (period: LoyaltyPeriod) => {
     const { data } = await apiClient.get<MyRank>("/loyalty/leaderboard/me", {
       params: { period },
+      _skipErrorToast: true,
+    } as any);
+    return data;
+  },
+
+  season: async () => {
+    const { data } = await apiClient.get<Season>("/loyalty/season", {
       _skipErrorToast: true,
     } as any);
     return data;

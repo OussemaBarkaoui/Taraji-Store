@@ -17,10 +17,6 @@ export function OrderHeader() {
           <Text style={styles.userName}>Orders</Text>
         </View>
         <View style={styles.headerActions}>
-          <TouchableOpacity style={styles.headerBtn}>
-            <Ionicons name="notifications-outline" size={scale(20)} color="#fff" />
-            <View style={styles.notifDot} />
-          </TouchableOpacity>
           <TouchableOpacity style={styles.headerBtn} onPress={() => router.push("/(tabs)/cart")}>
             <Ionicons name="cart-outline" size={scale(20)} color="#fff" />
             {cartItemCount > 0 && (

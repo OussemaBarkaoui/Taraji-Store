@@ -66,9 +66,10 @@ export default function OrderScreen() {
       >
         <PointsHeader />
         <Leaderboard />
-        <RecentOrders />
         <PointsHistory />
-        <View style={{ height: verticalScale(100) }} />
+        <RecentOrders />
+        {/* Clear the bottom tab bar with breathing room. */}
+        <View style={{ height: verticalScale(140) }} />
       </ScrollView>
     </View>
   );
