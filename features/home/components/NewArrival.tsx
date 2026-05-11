@@ -2,6 +2,7 @@ import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
+import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
 import { newArrivalStyles as styles } from "./NewArrival.styles";
 
 type Props = {
@@ -12,7 +13,7 @@ type Props = {
 export default function NewArrival({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   // "Newest 4 products by createdAt" — server-side derived, no flags needed.
-  const { data } = useProducts({ sort: "newest", limit: 4 });
+  const { data, isLoading } = useProducts({ sort: "newest", limit: 4 });
   const best = data?.items ?? [];
 
   const handleFavorite = (id: string) => {
@@ -39,7 +40,11 @@ export default function NewArrival({ onPress, onSeeAll }: Props) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        {best.map((item) => (
+        {isLoading && best.length === 0
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <ProductCardSkeleton key={`na-sk-${i}`} />
+            ))
+          : best.map((item) => (
           <ProductCard
             key={item.id}
             title={item.title}

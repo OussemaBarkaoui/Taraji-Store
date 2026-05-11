@@ -14,18 +14,20 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import ProductCard from "@/features/product/components/ProductCard";
+import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
 import PromoStrip from "@/features/home/components/PromoStrip";
 import BestSellers from "@/features/home/components/BestSellers";
 import { StoresModal } from "@/features/store/components/StoresModal";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
-import CategoryRail from "@/features/home/components/CategoryRail";
+import HomeShortcuts from "@/features/home/components/HomeShortcuts";
 import BannerCarousel from "@/features/banner/components/BannerCarousel";
 import ForKids from "../components/ForKids";
 import NewArrival from "../components/NewArrival";
@@ -34,6 +36,7 @@ import Collections from "../components/Collections";
 export default function HomeScreen() {
   const router = useRouter();
   const { cartItems } = useCart();
+  const firstName = useAuthStore((s) => s.user?.firstName);
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const [searchQuery, setSearchQuery] = useState("");
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -48,7 +51,7 @@ export default function HomeScreen() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const { data: searchData } = useProducts(
+  const { data: searchData, isLoading: searchLoading } = useProducts(
     debouncedQuery ? { q: debouncedQuery, limit: 50 } : { limit: 12 },
   );
   const searchFiltered = searchData?.items ?? [];
@@ -69,7 +72,9 @@ export default function HomeScreen() {
               style={homeScreenStyles.logo}
               resizeMode="contain"
             />
-            <Text style={homeScreenStyles.greeting}>Welcome back, Oussema</Text>
+            <Text style={homeScreenStyles.greeting}>
+              {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+            </Text>
           </View>
 
           {/* Action buttons pushed to the right */}
@@ -233,8 +238,8 @@ export default function HomeScreen() {
         {/* Banners — image-only, auto-swiping carousel from /banners */}
         <BannerCarousel />
 
-        {/* Categories — large gradient cards */}
-        <CategoryRail />
+        {/* Shortcuts — Shop by Category + Customize Your Jersey */}
+        <HomeShortcuts />
 
         {/* New Arrival — freshest drops first */}
         <NewArrival
@@ -285,13 +290,25 @@ export default function HomeScreen() {
           </View>
 
           {recommended.length === 0 ? (
-            <View style={homeScreenStyles.emptyState}>
-              <Ionicons name="search-outline" size={scale(48)} color="#ddd" />
-              <Text style={homeScreenStyles.emptyTitle}>No products found</Text>
-              <Text style={homeScreenStyles.emptySubtitle}>
-                Try a different search or category
-              </Text>
-            </View>
+            searchLoading ? (
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={homeScreenStyles.productsScroll}
+              >
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <ProductCardSkeleton key={`rec-sk-${i}`} />
+                ))}
+              </ScrollView>
+            ) : (
+              <View style={homeScreenStyles.emptyState}>
+                <Ionicons name="search-outline" size={scale(48)} color="#ddd" />
+                <Text style={homeScreenStyles.emptyTitle}>No products found</Text>
+                <Text style={homeScreenStyles.emptySubtitle}>
+                  Try a different search or category
+                </Text>
+              </View>
+            )
           ) : (
             <ScrollView
               horizontal

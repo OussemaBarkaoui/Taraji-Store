@@ -11,6 +11,7 @@ import { scale } from "@/shared/utils/responsive";
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { API_BASE_URL } from "@/features/auth/api/client";
 import { useBanners } from "../hooks/useBanners";
+import BannerCarouselSkeleton from "./BannerCarouselSkeleton";
 import { bannerCarouselStyles as styles } from "./BannerCarousel.styles";
 
 /**
@@ -39,7 +40,7 @@ const ITEM_GAP = scale(12);
  * - Renders nothing while loading or if there are no banners
  */
 export default function BannerCarousel() {
-  const { data: banners = [] } = useBanners();
+  const { data: banners = [], isLoading } = useBanners();
   const scrollRef = useRef<ScrollView>(null);
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -90,6 +91,7 @@ export default function BannerCarousel() {
     if (next !== index) setIndex(next);
   };
 
+  if (isLoading) return <BannerCarouselSkeleton />;
   if (banners.length === 0) return null;
 
   return (
