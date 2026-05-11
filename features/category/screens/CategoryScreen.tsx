@@ -16,12 +16,14 @@ import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
+import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
 import {
-  CATEGORY_TREE,
   allLeavesForTopLevel,
   collectLeaves,
+  findTopLevelByName,
   subcategoryChips,
-} from "@/features/category/data/categoryTree";
+} from "@/features/category/lib/tree";
+import type { CategoryNode } from "@/features/category/types";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
 export default function CategoryScreen() {
@@ -29,39 +31,67 @@ export default function CategoryScreen() {
   const { label } = useLocalSearchParams<{ label?: string }>();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
-  // Find the matching top-level group from the param. Default to first.
-  const initialTop =
-    CATEGORY_TREE.find(
-      (t) => t.name.toLowerCase() === (label ?? "").toLowerCase(),
-    ) ?? CATEGORY_TREE[0];
+  // Live taxonomy — admin can edit categories without an app release.
+  const { data: treeData, isLoading: treeLoading } = useCategoryTree();
+  const topLevels: CategoryNode[] = treeData?.items ?? [];
 
-  const [topName, setTopName] = useState<string>(initialTop.name);
+  const [topName, setTopName] = useState<string | null>(null);
   const [subLabel, setSubLabel] = useState<string | null>(null);
 
-  const top =
-    CATEGORY_TREE.find((t) => t.name === topName) ?? CATEGORY_TREE[0];
-  const subs = useMemo(() => subcategoryChips(top), [top]);
+  // Resolve the active top-level: explicit selection > URL label > first.
+  const top: CategoryNode | null = useMemo(() => {
+    if (topLevels.length === 0) return null;
+    if (topName) {
+      return (
+        topLevels.find((t) => t.name === topName) ??
+        findTopLevelByName(topLevels, topName) ??
+        topLevels[0]
+      );
+    }
+    if (label) {
+      return findTopLevelByName(topLevels, label) ?? topLevels[0];
+    }
+    return topLevels[0];
+  }, [topLevels, topName, label]);
 
-  const slideAnim = useRef(new Animated.Value(100)).current;
+  const subs: CategoryNode[] = useMemo(
+    () => (top ? subcategoryChips(top) : []),
+    [top],
+  );
+
+  const slideAnim = useRef(new Animated.Value(20)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const [searchQuery, setSearchQuery] = useState("");
+  const [debouncedQuery, setDebouncedQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] =
     useState<"none" | "priceLow" | "priceHigh">("none");
 
+  // Debounce so we don't fire a request on every keystroke.
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedQuery(searchQuery.trim()), 300);
+    return () => clearTimeout(t);
+  }, [searchQuery]);
+
   // Build the category-leaf filter:
   //   - top + sub picked   → leaves of that subcategory chip (1 or more)
   //   - top + no sub       → all leaves of the top-level group
+  //   - no top yet (tree still loading) → no filter, products fetch will be
+  //     re-issued once `top` resolves and `categoryFilter` changes
   const categoryFilter: string[] = useMemo(() => {
+    if (!top) return [];
     if (!subLabel) return allLeavesForTopLevel(top);
-    const chip = subs.find((c) => c.label === subLabel);
-    return chip?.leaves ?? [];
+    const chip = subs.find((c) => c.name === subLabel);
+    return chip ? collectLeaves(chip) : [];
   }, [top, subs, subLabel]);
 
+  // Same API request regardless of search state — the request fetches the
+  // products in the current category and we narrow client-side. Changing
+  // query params on each keystroke would invalidate the React-Query cache
+  // and flash an empty grid mid-search.
   const { data, isLoading } = useProducts({
-    q: searchQuery.trim() || undefined,
     categories: categoryFilter.length > 0 ? categoryFilter : undefined,
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
@@ -73,7 +103,17 @@ export default function CategoryScreen() {
           : undefined,
     limit: 200,
   });
-  const finalProducts = data?.items ?? [];
+  const rawProducts = data?.items ?? [];
+
+  // Client-side substring match on title — backend's `q` only matches whole
+  // words, so we filter locally for true per-character search.
+  const finalProducts = useMemo(() => {
+    if (!debouncedQuery) return rawProducts;
+    const needle = debouncedQuery.toLowerCase();
+    return rawProducts.filter((p) =>
+      p.title?.toLowerCase().includes(needle),
+    );
+  }, [rawProducts, debouncedQuery]);
 
   // Reset sub when top changes
   const selectTop = (name: string) => {
@@ -99,7 +139,7 @@ export default function CategoryScreen() {
   const handleBackPress = () => {
     Animated.parallel([
       Animated.timing(slideAnim, {
-        toValue: 100,
+        toValue: 20,
         duration: 300,
         useNativeDriver: true,
       }),
@@ -131,7 +171,7 @@ export default function CategoryScreen() {
             <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
           </TouchableOpacity>
           <Text style={categoryScreenStyles.categoryTitle}>
-            {subLabel ?? topName}
+            {subLabel ?? top?.name ?? label ?? "Categories"}
           </Text>
         </View>
         <View style={categoryScreenStyles.searchBar}>
@@ -165,26 +205,29 @@ export default function CategoryScreen() {
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={categoryNavStyles.topRail}
         >
-          {CATEGORY_TREE.map((cat) => {
-            const active = topName === cat.name;
+          {topLevels.map((cat) => {
+            const active = top?._id === cat._id;
+            const tint = cat.color ?? "#777";
             return (
               <TouchableOpacity
-                key={cat.name}
+                key={cat._id}
                 activeOpacity={0.85}
                 onPress={() => selectTop(cat.name)}
                 style={[
                   categoryNavStyles.topPill,
                   active && {
-                    backgroundColor: cat.color,
-                    borderColor: cat.color,
+                    backgroundColor: tint,
+                    borderColor: tint,
                   },
                 ]}
               >
-                <Ionicons
-                  name={cat.icon}
-                  size={scale(15)}
-                  color={active ? "#fff" : cat.color}
-                />
+                {cat.icon ? (
+                  <Ionicons
+                    name={cat.icon}
+                    size={scale(15)}
+                    color={active ? "#fff" : tint}
+                  />
+                ) : null}
                 <Text
                   style={[
                     categoryNavStyles.topPillText,
@@ -200,7 +243,10 @@ export default function CategoryScreen() {
       </View>
 
       {/* Subcategory chips for the active top-level */}
-      {subs.length > 0 && (
+      {top && subs.length > 0 && (() => {
+        const tint = top.color ?? "#777";
+        return (
+        <View style={categoryNavStyles.subRailWrap}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -210,8 +256,8 @@ export default function CategoryScreen() {
             style={[
               categoryNavStyles.subChip,
               subLabel === null && {
-                borderColor: top.color,
-                backgroundColor: top.color + "22",
+                borderColor: tint,
+                backgroundColor: tint + "22",
               },
             ]}
             onPress={() => setSubLabel(null)}
@@ -219,40 +265,42 @@ export default function CategoryScreen() {
             <Text
               style={[
                 categoryNavStyles.subChipText,
-                subLabel === null && { color: top.color, fontWeight: "700" },
+                subLabel === null && { color: tint, fontWeight: "700" },
               ]}
             >
               All
             </Text>
           </TouchableOpacity>
           {subs.map((chip) => {
-            const active = subLabel === chip.label;
+            const active = subLabel === chip.name;
             return (
               <TouchableOpacity
-                key={chip.label}
+                key={chip._id}
                 style={[
                   categoryNavStyles.subChip,
                   active && {
-                    borderColor: top.color,
-                    backgroundColor: top.color + "22",
+                    borderColor: tint,
+                    backgroundColor: tint + "22",
                   },
                 ]}
-                onPress={() => setSubLabel(chip.label)}
+                onPress={() => setSubLabel(chip.name)}
               >
                 <Text
                   numberOfLines={1}
                   style={[
                     categoryNavStyles.subChipText,
-                    active && { color: top.color, fontWeight: "700" },
+                    active && { color: tint, fontWeight: "700" },
                   ]}
                 >
-                  {chip.label}
+                  {chip.name}
                 </Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
-      )}
+        </View>
+        );
+      })()}
 
       {/* Content */}
       <Animated.ScrollView
@@ -269,10 +317,10 @@ export default function CategoryScreen() {
               style={categoryScreenStyles.emptyIcon}
             />
             <Text style={categoryScreenStyles.emptyTitle}>
-              {isLoading ? "Loading…" : "No products found"}
+              {isLoading || treeLoading ? "Loading…" : "No products found"}
             </Text>
             <Text style={categoryScreenStyles.emptySubtitle}>
-              {isLoading
+              {isLoading || treeLoading
                 ? "Fetching the latest gear"
                 : "Try a different category or search"}
             </Text>
@@ -283,12 +331,15 @@ export default function CategoryScreen() {
               <View key={product.id} style={categoryScreenStyles.gridItem}>
                 <CategoryProductCard
                   title={product.title}
-                  subtitle={product.categories?.[0]}
                   price={product.price}
+                  oldPrice={product.originalPrice}
                   currency={product.currency}
                   imageUri={product.thumbnail}
-                  stockLabel={product.stockLabel}
-                  badge={product.badge === "New" ? "new" : undefined}
+                  colors={
+                    product.colorVariants
+                      ? Object.keys(product.colorVariants)
+                      : undefined
+                  }
                   isFavorite={isFavorite(product.id)}
                   onPressFavorite={() => {
                     if (isFavorite(product.id)) {
