@@ -40,6 +40,10 @@ export type ProductSort =
 export type ProductFilters = {
   q?: string;
   category?: string;
+  /** Multi-value OR filter — sent as comma-separated. Backend matches if
+   *  any of these values appears in product.categories. Used for top-level
+   *  category groups that span multiple leaves. */
+  categories?: string[];
   /** Use `collection: "Kids"` instead of the old isKids flag. */
   collection?: string;
   priceMin?: number;

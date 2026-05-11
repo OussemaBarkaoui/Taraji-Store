@@ -22,6 +22,12 @@ const buildParams = (filters: ProductFilters | undefined) => {
 
   if (filters.q !== undefined) params.q = filters.q;
   if (filters.category !== undefined) params.category = filters.category;
+  if (filters.categories && filters.categories.length > 0) {
+    params.categories = filters.categories.join(",");
+    if (__DEV__) {
+      console.log("[products] categories filter:", params.categories);
+    }
+  }
   if (filters.collection !== undefined) params.collection = filters.collection;
   if (filters.priceMin !== undefined) params.priceMin = filters.priceMin;
   if (filters.priceMax !== undefined) params.priceMax = filters.priceMax;
