@@ -18,6 +18,14 @@ import { CartScreensStyles } from './CartScreen.styles';
 
 const SHIPPING_FEE = 7.0;
 
+/**
+ * Customized jerseys are all the same base product (home kit). Override the
+ * cart's image + title so the line-item reflects the customize flow's
+ * artwork instead of whatever the backing Product happens to be.
+ */
+const CUSTOM_JERSEY_IMAGE = require('@/assets/customization/customization-image.png');
+const CUSTOM_JERSEY_TITLE = 'HOME KIT 25-26 STADIUM EDITION';
+
 export default function CartScreen() {
   const router = useRouter();
   const { cartItems, updateQuantity, removeItem, appliedCoupon, removeCoupon, applyCoupon } = useCart();
@@ -153,14 +161,19 @@ export default function CartScreen() {
               style={CartScreensStyles.cartItem}
             >
               <Image
-                source={{ uri: product.thumbnail }}
+                source={
+                  item.isCustom
+                    ? CUSTOM_JERSEY_IMAGE
+                    : { uri: product.thumbnail }
+                }
                 style={CartScreensStyles.itemImage}
+                resizeMode="cover"
               />
               <View style={CartScreensStyles.itemDetails}>
                 <View style={CartScreensStyles.itemTopRow}>
                   <View style={{ flex: 1 }}>
                     <Text style={CartScreensStyles.itemTitle} numberOfLines={2}>
-                      {product.title}
+                      {item.isCustom ? CUSTOM_JERSEY_TITLE : product.title}
                     </Text>
                     {item.isCustom && (
                       <View style={CartScreensStyles.customBadge}>
