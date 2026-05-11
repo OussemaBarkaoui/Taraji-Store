@@ -222,7 +222,14 @@ apiClient.interceptors.request.use(async (config) => {
   }
 
   if (__DEV__) {
-    console.log(`[api] → ${config.method?.toUpperCase()} ${config.url}`);
+    const params = config.params
+      ? `?${Object.entries(config.params)
+          .map(([k, v]) => `${k}=${v}`)
+          .join("&")}`
+      : "";
+    console.log(
+      `[api] → ${config.method?.toUpperCase()} ${config.url}${params}`,
+    );
   }
 
   return config;
