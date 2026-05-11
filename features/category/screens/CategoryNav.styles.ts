@@ -4,14 +4,16 @@ import { scale, verticalScale } from "@/shared/utils/responsive";
 export const categoryNavStyles = StyleSheet.create({
   // Top-level pill row — sits just below the header
   topRailWrap: {
-    backgroundColor: "#fff",
-    borderBottomWidth: 1,
-    borderBottomColor: "rgba(0,0,0,0.05)",
+    backgroundColor: "transparent",
+    flexGrow: 0,
+    flexShrink: 0,
   },
   topRail: {
     paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(12),
+    paddingTop: verticalScale(12),
+    paddingBottom: verticalScale(6),
     gap: scale(8),
+    alignItems: "center",
   },
   topPill: {
     flexDirection: "row",
@@ -35,9 +37,14 @@ export const categoryNavStyles = StyleSheet.create({
   },
 
   // Subcategory chip row — pinned-height pills
+  subRailWrap: {
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   subRail: {
     paddingHorizontal: scale(14),
-    paddingVertical: verticalScale(8),
+    paddingTop: verticalScale(4),
+    paddingBottom: verticalScale(10),
     gap: scale(8),
     alignItems: "center",
   },

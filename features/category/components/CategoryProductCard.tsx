@@ -3,41 +3,46 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
 import { Animated, Image, Pressable, Text, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
+import { resolveColorHex } from "@/shared/constants/Colors";
 import { categoryProductCardStyles as s } from "@/features/category/components/CategoryProductCard.styles";
 
 export type CategoryProductCardProps = {
   title: string;
-  subtitle?: string;
   price: number | string;
+  oldPrice?: number | string;
   currency?: string;
   imageUri: string;
-  badge?: "new" | "sale" | "hot";
-  stockLabel?: string;
+  colors?: string[];
   isFavorite?: boolean;
   onPressFavorite?: () => void;
   onPress?: () => void;
 };
 
-const badgeLabels: Record<string, { label: string; icon: string }> = {
-  new:  { label: "NEW",  icon: "flash" },
-  sale: { label: "SALE", icon: "pricetag" },
-  hot:  { label: "HOT",  icon: "flame" },
-};
+const MAX_COLOR_DOTS = 4;
+
+const formatPrice = (value: number | string) =>
+  typeof value === "number" ? value.toFixed(2) : String(value);
 
 export default function CategoryProductCard({
   title,
-  subtitle,
   price,
+  oldPrice,
   currency = "TND",
   imageUri,
-  badge,
-  stockLabel,
+  colors,
   isFavorite = false,
   onPressFavorite,
   onPress,
 }: CategoryProductCardProps) {
-  const formattedPrice =
-    typeof price === "number" ? price.toFixed(2) : String(price);
+  const visibleColors = colors?.slice(0, MAX_COLOR_DOTS) ?? [];
+  const extraColors =
+    colors && colors.length > MAX_COLOR_DOTS
+      ? colors.length - MAX_COLOR_DOTS
+      : 0;
+  const formattedPrice = formatPrice(price);
+  const hasDiscount =
+    oldPrice !== undefined && Number(oldPrice) > Number(price);
+  const formattedOldPrice = hasDiscount ? formatPrice(oldPrice!) : null;
 
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
@@ -57,8 +62,6 @@ export default function CategoryProductCard({
       stiffness: 280,
     }).start();
 
-  const bc = badge ? badgeLabels[badge] : null;
-
   return (
     <Pressable
       onPress={onPress}
@@ -75,20 +78,13 @@ export default function CategoryProductCard({
             resizeMode="cover"
           />
           <LinearGradient
-            colors={["transparent", "rgba(13,13,13,0.6)", "#0d0d0d"]}
-            locations={[0, 0.5, 1]}
+            colors={["transparent", "rgba(13,13,13,0.35)", "#0d0d0d"]}
+            locations={[0, 0.7, 1]}
             style={s.gradient}
           />
 
           <View style={s.topRow}>
-            {bc ? (
-              <View style={s.badge}>
-                <Ionicons name={bc.icon as any} size={scale(8)} color="#0d0d0d" />
-                <Text style={s.badgeText}>{bc.label}</Text>
-              </View>
-            ) : (
-              <View />
-            )}
+            <View />
             <Pressable
               onPress={onPressFavorite}
               style={s.heartBtn}
@@ -101,33 +97,38 @@ export default function CategoryProductCard({
               />
             </Pressable>
           </View>
-
-          {stockLabel ? (
-            <View style={s.stockBadge}>
-              <View style={s.stockDot} />
-              <Text style={s.stockText}>{stockLabel}</Text>
-            </View>
-          ) : null}
         </View>
 
         <View style={s.infoBar}>
-          <Text numberOfLines={1} style={s.title}>{title}</Text>
-          {subtitle ? (
-            <Text numberOfLines={1} style={s.subtitle}>{subtitle}</Text>
-          ) : null}
+          <Text numberOfLines={1} style={s.title}>
+            {title}
+          </Text>
 
-          <View style={s.bottomRow}>
-            <View style={s.priceRow}>
-              <Text style={s.price}>{formattedPrice}</Text>
-              <Text style={s.currency}>{currency}</Text>
-            </View>
-            <Pressable
-              style={s.cartBtn}
-              onPress={onPress}
-              hitSlop={{ top: 6, bottom: 6, left: 6, right: 6 }}
-            >
-              <Ionicons name="bag-add" size={scale(13)} color="#0d0d0d" />
-            </Pressable>
+          {/* Color swatches — always reserves the row height so cards stay uniform */}
+          <View style={s.colorsRow}>
+            {visibleColors.length > 1
+              ? visibleColors.map((c, i) => (
+                  <View
+                    key={`${c}-${i}`}
+                    style={[s.colorDot, { backgroundColor: resolveColorHex(c) }]}
+                  />
+                ))
+              : null}
+            {visibleColors.length > 1 && extraColors > 0 ? (
+              <Text style={s.colorMore}>+{extraColors}</Text>
+            ) : null}
+          </View>
+
+          {/* Price + optional discount, inline */}
+          <View style={s.priceRow}>
+            <Text style={s.price}>{formattedPrice}</Text>
+            <Text style={s.currency}>{currency}</Text>
+            {formattedOldPrice ? (
+              <>
+                <Text style={s.oldPrice}>{formattedOldPrice}</Text>
+                <Text style={s.oldCurrency}>{currency}</Text>
+              </>
+            ) : null}
           </View>
         </View>
       </Animated.View>

@@ -15,7 +15,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale } from "@/shared/utils/responsive";
-import { useProduct } from "@/features/product/hooks/useProducts";
+import { useProduct, useProducts } from "@/features/product/hooks/useProducts";
 import { useCart } from "@/features/cart/context/CartContext";
 import {
   customizeStyles as styles,
@@ -70,7 +70,19 @@ export default function CustomizeJerseyScreen() {
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const router = useRouter();
   const { addToCart } = useCart();
-  const { data: product, isLoading } = useProduct(productId);
+
+  // The customize flow always targets the home jersey. If we got here via a
+  // specific product link we use that id; otherwise (the home-screen card)
+  // we look up the first Home Kits product and customize that.
+  const fallback = useProducts({ categories: ["Home Kits"], limit: 1 });
+  const fallbackId = fallback.data?.items?.[0]?.id;
+  const effectiveId = productId ?? fallbackId;
+  const productQuery = useProduct(effectiveId);
+  const product = productQuery.data;
+  const isLoading =
+    (!productId && fallback.isLoading) ||
+    productQuery.isLoading ||
+    (!effectiveId && !fallback.isError);
 
   const [playerName, setPlayerName] = useState("");
   const [playerNumber, setPlayerNumber] = useState("");

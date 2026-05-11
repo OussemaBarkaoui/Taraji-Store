@@ -74,8 +74,8 @@ export const categoryScreenStyles = StyleSheet.create({
 
   // Content
   scrollContent: {
-    paddingHorizontal: scale(20),
-    paddingTop: verticalScale(16),
+    paddingHorizontal: scale(14),
+    paddingTop: verticalScale(4),
     paddingBottom: verticalScale(24),
   },
 
@@ -110,11 +110,11 @@ export const categoryScreenStyles = StyleSheet.create({
   productsGrid: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
+    gap: scale(10),
   },
   gridItem: {
-    width: "48%",
-    marginBottom: scale(10),
+    width: `${(100 - 3) / 2}%`,
+    marginBottom: scale(2),
   },
   productCard: {
     width: "48%",
@@ -178,10 +178,10 @@ export const categoryScreenStyles = StyleSheet.create({
 
   // Empty State
   emptyState: {
-    flex: 1,
-    justifyContent: "center",
     alignItems: "center",
-    paddingVertical: verticalScale(60),
+    justifyContent: "center",
+    paddingTop: verticalScale(48),
+    paddingBottom: verticalScale(48),
   },
   emptyIcon: {
     marginBottom: verticalScale(16),

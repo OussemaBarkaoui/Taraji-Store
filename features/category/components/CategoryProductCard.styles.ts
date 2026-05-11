@@ -39,7 +39,7 @@ export const categoryProductCardStyles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: "30%",
+    height: "18%",
   },
 
   topRow: {
@@ -55,23 +55,6 @@ export const categoryProductCardStyles = StyleSheet.create({
     zIndex: 5,
   },
 
-  badge: {
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: scale(7),
-    paddingVertical: verticalScale(3),
-    borderRadius: moderateScale(14),
-    gap: scale(3),
-    backgroundColor: "#f9b418",
-  },
-  badgeText: {
-    color: "#0d0d0d",
-    fontSize: responsiveFontSize(8),
-    fontWeight: "800",
-    letterSpacing: 0.6,
-    textTransform: "uppercase",
-  },
-
   heartBtn: {
     width: moderateScale(28),
     height: moderateScale(28),
@@ -83,27 +66,7 @@ export const categoryProductCardStyles = StyleSheet.create({
     borderColor: "rgba(249,180,24,0.15)",
   },
 
-  stockBadge: {
-    position: "absolute",
-    bottom: verticalScale(8),
-    left: scale(8),
-    flexDirection: "row",
-    alignItems: "center",
-    gap: scale(3),
-    zIndex: 5,
-  },
-  stockDot: {
-    width: scale(4),
-    height: scale(4),
-    borderRadius: scale(2),
-    backgroundColor: "#5cb85c",
-  },
-  stockText: {
-    color: "rgba(249,180,24,0.65)",
-    fontSize: responsiveFontSize(8),
-    fontWeight: "600",
-  },
-
+  /* ── info section ── */
   infoBar: {
     paddingHorizontal: scale(8),
     paddingTop: verticalScale(7),
@@ -115,25 +78,36 @@ export const categoryProductCardStyles = StyleSheet.create({
     fontWeight: "700",
     color: "#f9b418",
     letterSpacing: 0.1,
-    marginBottom: verticalScale(1),
-  },
-  subtitle: {
-    fontSize: responsiveFontSize(8.5),
-    fontWeight: "500",
-    color: "rgba(249,180,24,0.35)",
-    letterSpacing: 0.3,
-    marginBottom: verticalScale(6),
-    textTransform: "uppercase",
+    marginBottom: verticalScale(4),
   },
 
-  bottomRow: {
+  /* color swatches row */
+  colorsRow: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    gap: scale(4),
+    height: scale(10),
+    marginBottom: verticalScale(6),
   },
+  colorDot: {
+    width: scale(10),
+    height: scale(10),
+    borderRadius: scale(5),
+    borderWidth: 1,
+    borderColor: "rgba(249,180,24,0.3)",
+  },
+  colorMore: {
+    fontSize: responsiveFontSize(9),
+    fontWeight: "600",
+    color: "rgba(249,180,24,0.55)",
+    marginLeft: scale(2),
+  },
+
+  /* price row — inline current + optional discount */
   priceRow: {
     flexDirection: "row",
     alignItems: "baseline",
+    flexWrap: "wrap",
   },
   price: {
     fontSize: responsiveFontSize(14),
@@ -147,22 +121,18 @@ export const categoryProductCardStyles = StyleSheet.create({
     color: "rgba(249,180,24,0.55)",
     marginLeft: scale(2),
   },
-
-  cartBtn: {
-    width: moderateScale(28),
-    height: moderateScale(28),
-    borderRadius: moderateScale(9),
-    backgroundColor: "#f9b418",
-    alignItems: "center",
-    justifyContent: "center",
-    ...Platform.select({
-      ios: {
-        shadowColor: "#f9b418",
-        shadowOffset: { width: 0, height: 3 },
-        shadowOpacity: 0.4,
-        shadowRadius: 6,
-      },
-      android: { elevation: 6 },
-    }),
+  oldPrice: {
+    fontSize: responsiveFontSize(10),
+    fontWeight: "600",
+    color: "rgb(223, 178, 73)",
+    textDecorationLine: "line-through",
+    marginLeft: scale(8),
+  },
+  oldCurrency: {
+    fontSize: responsiveFontSize(8),
+    fontWeight: "500",
+    color: "rgba(249,180,24,0.35)",
+    textDecorationLine: "line-through",
+    marginLeft: scale(2),
   },
 });

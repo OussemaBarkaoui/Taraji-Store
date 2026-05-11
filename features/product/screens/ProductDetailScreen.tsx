@@ -227,14 +227,6 @@ export default function ProductDetailScreen() {
     isSoldOut,
   ]);
 
-  const handleCustomize = useCallback(() => {
-    if (isSoldOut) return;
-    router.push({
-      pathname: "/product/customize",
-      params: { productId: id },
-    });
-  }, [router, id, isSoldOut]);
-
   return (
     <View style={styles.root}>
       <TouchableWithoutFeedback onPress={dismiss}>
@@ -344,31 +336,6 @@ export default function ProductDetailScreen() {
 
               {/* ── ACTION BUTTONS ROW ── */}
               <View style={styles.actionRow}>
-                {/* Customize button */}
-                <TouchableOpacity
-                  style={[
-                    styles.customizeButton,
-                    isSoldOut && styles.actionBtnDisabled,
-                  ]}
-                  activeOpacity={0.85}
-                  onPress={handleCustomize}
-                  disabled={isSoldOut}
-                >
-                  <Ionicons
-                    name="brush-outline"
-                    size={scale(18)}
-                    color={isSoldOut ? "#999" : GOLD}
-                  />
-                  <Text
-                    style={[
-                      styles.customizeButtonText,
-                      isSoldOut && styles.actionBtnDisabledText,
-                    ]}
-                  >
-                    Customize
-                  </Text>
-                </TouchableOpacity>
-
                 {/* Add to Cart */}
                 <TouchableOpacity
                   style={[
