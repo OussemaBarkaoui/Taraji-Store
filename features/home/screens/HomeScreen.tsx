@@ -25,6 +25,8 @@ import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
+import CategoryRail from "@/features/home/components/CategoryRail";
+import BannerCarousel from "@/features/banner/components/BannerCarousel";
 import ForKids from "../components/ForKids";
 import NewArrival from "../components/NewArrival";
 import Collections from "../components/Collections";
@@ -228,111 +230,11 @@ export default function HomeScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={homeScreenStyles.scrollContent}
       >
-        {/* Banners */}
-        <View style={homeScreenStyles.bannerSection}>
-          <Animated.ScrollView
-            horizontal
-            pagingEnabled
-            showsHorizontalScrollIndicator={false}
-            snapToInterval={BANNER_WIDTH + scale(12)}
-            decelerationRate="fast"
-            contentContainerStyle={homeScreenStyles.bannerScroll}
-            onScroll={Animated.event(
-              [{ nativeEvent: { contentOffset: { x: scrollX } } }],
-              { useNativeDriver: false, listener: handleBannerScroll },
-            )}
-            scrollEventThrottle={16}
-          >
-            {BANNERS.map((banner) => (
-              <View
-                key={banner.id}
-                style={[
-                  homeScreenStyles.bannerCard,
-                  { backgroundColor: banner.bgColor },
-                ]}
-              >
-                <View
-                  style={[
-                    homeScreenStyles.bannerAccentCircle,
-                    { backgroundColor: `${banner.accentColor}20` },
-                  ]}
-                />
-                <View
-                  style={[
-                    homeScreenStyles.bannerAccentCircleSmall,
-                    { backgroundColor: `${banner.accentColor}15` },
-                  ]}
-                />
-                <View style={homeScreenStyles.bannerContent}>
-                  <Text style={homeScreenStyles.bannerTitle}>
-                    {banner.title}
-                  </Text>
-                  <Text style={homeScreenStyles.bannerSubtitle}>
-                    {banner.subtitle}
-                  </Text>
-                  <TouchableOpacity
-                    style={[
-                      homeScreenStyles.bannerCta,
-                      { backgroundColor: banner.accentColor },
-                    ]}
-                  >
-                    <Text
-                      style={[
-                        homeScreenStyles.bannerCtaText,
-                        { color: DARK_RED },
-                      ]}
-                    >
-                      {banner.cta}
-                    </Text>
-                    <Ionicons
-                      name="arrow-forward"
-                      size={scale(14)}
-                      color={DARK_RED}
-                    />
-                  </TouchableOpacity>
-                </View>
-              </View>
-            ))}
-          </Animated.ScrollView>
+        {/* Banners — image-only, auto-swiping carousel from /banners */}
+        <BannerCarousel />
 
-          <View style={homeScreenStyles.dotsRow}>
-            {BANNERS.map((_, i) => (
-              <View
-                key={i}
-                style={[
-                  homeScreenStyles.dot,
-                  activeBanner === i && homeScreenStyles.dotActive,
-                ]}
-              />
-            ))}
-          </View>
-        </View>
-
-        {/* Categories */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={homeScreenStyles.categoriesRowUnderBanner}
-        >
-          {CATEGORIES.map((cat) => {
-            return (
-              <TouchableOpacity
-                key={cat.label}
-                style={homeScreenStyles.categoryChip}
-                activeOpacity={0.7}
-                onPress={() => {
-                  router.push({
-                    pathname: "/category/[label]",
-                    params: { label: cat.label },
-                  });
-                }}
-              >
-                <Ionicons name={cat.icon} size={scale(16)} color="#777" />
-                <Text style={homeScreenStyles.categoryLabel}>{cat.label}</Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        {/* Categories — large gradient cards */}
+        <CategoryRail />
 
         {/* New Arrival — freshest drops first */}
         <NewArrival
