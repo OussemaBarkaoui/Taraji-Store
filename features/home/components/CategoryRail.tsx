@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
 import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
+import CategoryRailSkeleton from "./CategoryRailSkeleton";
 import { categoryRailStyles as styles } from "./CategoryRail.styles";
 
 /**
@@ -18,9 +19,9 @@ export default function CategoryRail() {
   const { data, isLoading, isError } = useCategoryTree();
   const topLevels = data?.items ?? [];
 
-  // Hide the rail entirely when there's nothing to show — no skeleton on
-  // home, the screen stays usable below.
-  if (isLoading || isError || topLevels.length === 0) return null;
+  // Show skeleton while loading, hide entirely on error / truly empty.
+  if (isLoading) return <CategoryRailSkeleton />;
+  if (isError || topLevels.length === 0) return null;
 
   return (
     <View>

@@ -54,7 +54,7 @@ export const CartScreensStyles = StyleSheet.create({
   itemImage: {
     width: scale(105),
     height: '100%',
-    minHeight: verticalScale(130),
+    alignSelf: 'stretch',
   },
   itemDetails: {
     flex: 1,

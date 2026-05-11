@@ -25,6 +25,7 @@ import {
 } from "@/features/category/lib/tree";
 import type { CategoryNode } from "@/features/category/types";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
+import CategoryProductCardSkeleton from "@/features/category/components/CategoryProductCardSkeleton";
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -87,12 +88,12 @@ export default function CategoryScreen() {
     return chip ? collectLeaves(chip) : [];
   }, [top, subs, subLabel]);
 
-  // Same API request regardless of search state — the request fetches the
-  // products in the current category and we narrow client-side. Changing
-  // query params on each keystroke would invalidate the React-Query cache
-  // and flash an empty grid mid-search.
+  const isSearching = debouncedQuery.length > 0;
+
   const { data, isLoading } = useProducts({
-    categories: categoryFilter.length > 0 ? categoryFilter : undefined,
+    q: debouncedQuery || undefined,
+    categories:
+      !isSearching && categoryFilter.length > 0 ? categoryFilter : undefined,
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
     sort:
@@ -103,17 +104,7 @@ export default function CategoryScreen() {
           : undefined,
     limit: 200,
   });
-  const rawProducts = data?.items ?? [];
-
-  // Client-side substring match on title — backend's `q` only matches whole
-  // words, so we filter locally for true per-character search.
-  const finalProducts = useMemo(() => {
-    if (!debouncedQuery) return rawProducts;
-    const needle = debouncedQuery.toLowerCase();
-    return rawProducts.filter((p) =>
-      p.title?.toLowerCase().includes(needle),
-    );
-  }, [rawProducts, debouncedQuery]);
+  const finalProducts = data?.items ?? [];
 
   // Reset sub when top changes
   const selectTop = (name: string) => {
@@ -309,22 +300,30 @@ export default function CategoryScreen() {
         style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
       >
         {finalProducts.length === 0 ? (
-          <View style={categoryScreenStyles.emptyState}>
-            <Ionicons
-              name="search-outline"
-              size={scale(48)}
-              color="#ddd"
-              style={categoryScreenStyles.emptyIcon}
-            />
-            <Text style={categoryScreenStyles.emptyTitle}>
-              {isLoading || treeLoading ? "Loading…" : "No products found"}
-            </Text>
-            <Text style={categoryScreenStyles.emptySubtitle}>
-              {isLoading || treeLoading
-                ? "Fetching the latest gear"
-                : "Try a different category or search"}
-            </Text>
-          </View>
+          isLoading || treeLoading ? (
+            <View style={categoryScreenStyles.productsGrid}>
+              {Array.from({ length: 6 }).map((_, i) => (
+                <View key={`sk-${i}`} style={categoryScreenStyles.gridItem}>
+                  <CategoryProductCardSkeleton />
+                </View>
+              ))}
+            </View>
+          ) : (
+            <View style={categoryScreenStyles.emptyState}>
+              <Ionicons
+                name="search-outline"
+                size={scale(48)}
+                color="#ddd"
+                style={categoryScreenStyles.emptyIcon}
+              />
+              <Text style={categoryScreenStyles.emptyTitle}>
+                No products found
+              </Text>
+              <Text style={categoryScreenStyles.emptySubtitle}>
+                Try a different category or search
+              </Text>
+            </View>
+          )
         ) : (
           <View style={categoryScreenStyles.productsGrid}>
             {finalProducts.map((product) => (
