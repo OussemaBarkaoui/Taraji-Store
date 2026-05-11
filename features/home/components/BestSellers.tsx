@@ -2,6 +2,7 @@ import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
+import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
 import { bestSellersStyles as styles } from "./BestSellers.styles";
 
 type Props = {
@@ -18,6 +19,7 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
   const data =
     ranked.data && ranked.data.items.length > 0 ? ranked.data : fallback.data;
   const best = data?.items ?? [];
+  const isLoading = ranked.isLoading && fallback.isLoading;
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {
@@ -43,7 +45,11 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
         showsHorizontalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
       >
-        {best.map((item) => (
+        {isLoading && best.length === 0
+          ? Array.from({ length: 4 }).map((_, i) => (
+              <ProductCardSkeleton key={`bs-sk-${i}`} />
+            ))
+          : best.map((item) => (
           <ProductCard
             key={item.id}
             title={item.title}
