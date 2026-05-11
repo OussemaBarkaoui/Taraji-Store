@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Modal,
@@ -11,49 +11,58 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { categoryScreenStyles } from "./CategoryScreen.styles";
+import { categoryNavStyles } from "./CategoryNav.styles";
 import { scale } from "@/shared/utils/responsive";
-import { DARK_RED, GOLD } from "@/shared/constants/Colors";
+import { GOLD } from "@/shared/constants/Colors";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
-import { CATEGORIES } from "@/shared/constants/HomeScreenData";
+import {
+  CATEGORY_TREE,
+  allLeavesForTopLevel,
+  collectLeaves,
+  subcategoryChips,
+} from "@/features/category/data/categoryTree";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
 export default function CategoryScreen() {
   const router = useRouter();
-  const { label } = useLocalSearchParams();
-  const [selectedCategory, setSelectedCategory] = useState(label || "All");
+  const { label } = useLocalSearchParams<{ label?: string }>();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
+
+  // Find the matching top-level group from the param. Default to first.
+  const initialTop =
+    CATEGORY_TREE.find(
+      (t) => t.name.toLowerCase() === (label ?? "").toLowerCase(),
+    ) ?? CATEGORY_TREE[0];
+
+  const [topName, setTopName] = useState<string>(initialTop.name);
+  const [subLabel, setSubLabel] = useState<string | null>(null);
+
+  const top =
+    CATEGORY_TREE.find((t) => t.name === topName) ?? CATEGORY_TREE[0];
+  const subs = useMemo(() => subcategoryChips(top), [top]);
+
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
-  const scaleAnim = useRef(new Animated.Value(0.95)).current;
   const [searchQuery, setSearchQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
+  const [sortBy, setSortBy] =
+    useState<"none" | "priceLow" | "priceHigh">("none");
 
-  // Each UI label matches product.categories / collections case-insensitively.
-  // Lifestyle is a bucket over several sub-categories, so list them explicitly.
-  const CATEGORY_ALIASES: Record<string, string[]> = {
-    "Home Kits": ["Home Kits", "Away Kits", "Match Day"],
-    Training: ["Training", "Pre-Match & Training", "Pre-Match Training"],
-    Accessories: ["Accessories"],
-    Lifestyle: [
-      "Lifestyle",
-      "T-Shirts & Polos",
-      "Sweatshirts",
-      "Jackets & Coats",
-      "Pants & Shorts",
-      "Tracksuits",
-    ],
-    Goalkeeper: ["Goalkeeper"],
-  };
+  // Build the category-leaf filter:
+  //   - top + sub picked   → leaves of that subcategory chip (1 or more)
+  //   - top + no sub       → all leaves of the top-level group
+  const categoryFilter: string[] = useMemo(() => {
+    if (!subLabel) return allLeavesForTopLevel(top);
+    const chip = subs.find((c) => c.label === subLabel);
+    return chip?.leaves ?? [];
+  }, [top, subs, subLabel]);
 
-  // Fetch broadly when "All" is selected, otherwise pass the first alias as the
-  // category param. The local CATEGORY_ALIASES still matches against the
-  // returned items for buckets that span multiple sub-categories.
-  const { data } = useProducts({
+  const { data, isLoading } = useProducts({
     q: searchQuery.trim() || undefined,
+    categories: categoryFilter.length > 0 ? categoryFilter : undefined,
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
     sort:
@@ -64,22 +73,14 @@ export default function CategoryScreen() {
           : undefined,
     limit: 200,
   });
-  const allFetched = data?.items ?? [];
+  const finalProducts = data?.items ?? [];
 
-  const finalProducts =
-    selectedCategory === "All"
-      ? allFetched
-      : allFetched.filter((p) => {
-          const terms = (CATEGORY_ALIASES[selectedCategory as string] ?? [
-            selectedCategory as string,
-          ]).map((t) => t.toLowerCase());
-          return (
-            p.categories.some((c) => terms.includes(c.toLowerCase())) ||
-            p.collections.some((c) => terms.includes(c.toLowerCase()))
-          );
-        });
+  // Reset sub when top changes
+  const selectTop = (name: string) => {
+    setTopName(name);
+    setSubLabel(null);
+  };
 
-  // Animation on mount
   useEffect(() => {
     Animated.parallel([
       Animated.timing(slideAnim, {
@@ -88,11 +89,6 @@ export default function CategoryScreen() {
         useNativeDriver: true,
       }),
       Animated.timing(fadeAnim, {
-        toValue: 1,
-        duration: 500,
-        useNativeDriver: true,
-      }),
-      Animated.timing(scaleAnim, {
         toValue: 1,
         duration: 500,
         useNativeDriver: true,
@@ -134,7 +130,9 @@ export default function CategoryScreen() {
           >
             <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
           </TouchableOpacity>
-          <Text style={categoryScreenStyles.categoryTitle}>{selectedCategory}</Text>
+          <Text style={categoryScreenStyles.categoryTitle}>
+            {subLabel ?? topName}
+          </Text>
         </View>
         <View style={categoryScreenStyles.searchBar}>
           <Ionicons name="search" size={scale(18)} color="#999" />
@@ -160,55 +158,108 @@ export default function CategoryScreen() {
         </View>
       </View>
 
-      {/* Content */}
-      <Animated.ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={categoryScreenStyles.scrollContent}
-        style={{
-          opacity: fadeAnim,
-          transform: [
-            { translateY: slideAnim },
-            { scale: scaleAnim },
-          ],
-        }}
-      >
-        {/* Categories */}
+      {/* Top-level pills */}
+      <View style={categoryNavStyles.topRailWrap}>
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
-          contentContainerStyle={categoryScreenStyles.categoriesRow}
+          contentContainerStyle={categoryNavStyles.topRail}
         >
-          {CATEGORIES.map((cat) => {
-            const isActive = selectedCategory === cat.label;
+          {CATEGORY_TREE.map((cat) => {
+            const active = topName === cat.name;
             return (
               <TouchableOpacity
-                key={cat.label}
+                key={cat.name}
+                activeOpacity={0.85}
+                onPress={() => selectTop(cat.name)}
                 style={[
-                  categoryScreenStyles.categoryChip,
-                  isActive && categoryScreenStyles.categoryChipActive,
+                  categoryNavStyles.topPill,
+                  active && {
+                    backgroundColor: cat.color,
+                    borderColor: cat.color,
+                  },
                 ]}
-                activeOpacity={0.7}
-                onPress={() => setSelectedCategory(cat.label)}
               >
                 <Ionicons
                   name={cat.icon}
-                  size={scale(16)}
-                  color={isActive ? DARK_RED : "#777"}
+                  size={scale(15)}
+                  color={active ? "#fff" : cat.color}
                 />
                 <Text
                   style={[
-                    categoryScreenStyles.categoryLabel,
-                    isActive && categoryScreenStyles.categoryLabelActive,
+                    categoryNavStyles.topPillText,
+                    active && categoryNavStyles.topPillTextActive,
                   ]}
                 >
-                  {cat.label}
+                  {cat.name}
                 </Text>
               </TouchableOpacity>
             );
           })}
         </ScrollView>
+      </View>
 
-        {/* Products Grid */}
+      {/* Subcategory chips for the active top-level */}
+      {subs.length > 0 && (
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          contentContainerStyle={categoryNavStyles.subRail}
+        >
+          <TouchableOpacity
+            style={[
+              categoryNavStyles.subChip,
+              subLabel === null && {
+                borderColor: top.color,
+                backgroundColor: top.color + "22",
+              },
+            ]}
+            onPress={() => setSubLabel(null)}
+          >
+            <Text
+              style={[
+                categoryNavStyles.subChipText,
+                subLabel === null && { color: top.color, fontWeight: "700" },
+              ]}
+            >
+              All
+            </Text>
+          </TouchableOpacity>
+          {subs.map((chip) => {
+            const active = subLabel === chip.label;
+            return (
+              <TouchableOpacity
+                key={chip.label}
+                style={[
+                  categoryNavStyles.subChip,
+                  active && {
+                    borderColor: top.color,
+                    backgroundColor: top.color + "22",
+                  },
+                ]}
+                onPress={() => setSubLabel(chip.label)}
+              >
+                <Text
+                  numberOfLines={1}
+                  style={[
+                    categoryNavStyles.subChipText,
+                    active && { color: top.color, fontWeight: "700" },
+                  ]}
+                >
+                  {chip.label}
+                </Text>
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+      )}
+
+      {/* Content */}
+      <Animated.ScrollView
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={categoryScreenStyles.scrollContent}
+        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      >
         {finalProducts.length === 0 ? (
           <View style={categoryScreenStyles.emptyState}>
             <Ionicons
@@ -218,39 +269,41 @@ export default function CategoryScreen() {
               style={categoryScreenStyles.emptyIcon}
             />
             <Text style={categoryScreenStyles.emptyTitle}>
-              No products found
+              {isLoading ? "Loading…" : "No products found"}
             </Text>
             <Text style={categoryScreenStyles.emptySubtitle}>
-              Try searching for something else
+              {isLoading
+                ? "Fetching the latest gear"
+                : "Try a different category or search"}
             </Text>
           </View>
         ) : (
           <View style={categoryScreenStyles.productsGrid}>
             {finalProducts.map((product) => (
               <View key={product.id} style={categoryScreenStyles.gridItem}>
-              <CategoryProductCard
-                title={product.title}
-                subtitle={product.categories?.[0]}
-                price={product.price}
-                currency={product.currency}
-                imageUri={product.thumbnail}
-                stockLabel={product.stockLabel}
-                badge={product.badge === "New" ? "new" : undefined}
-                isFavorite={isFavorite(product.id)}
-                onPressFavorite={() => {
-                  if (isFavorite(product.id)) {
-                    removeFavorite(product.id);
-                  } else {
-                    addFavorite(product.id);
+                <CategoryProductCard
+                  title={product.title}
+                  subtitle={product.categories?.[0]}
+                  price={product.price}
+                  currency={product.currency}
+                  imageUri={product.thumbnail}
+                  stockLabel={product.stockLabel}
+                  badge={product.badge === "New" ? "new" : undefined}
+                  isFavorite={isFavorite(product.id)}
+                  onPressFavorite={() => {
+                    if (isFavorite(product.id)) {
+                      removeFavorite(product.id);
+                    } else {
+                      addFavorite(product.id);
+                    }
+                  }}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/product/[id]",
+                      params: { id: product.id },
+                    })
                   }
-                }}
-                onPress={() =>
-                  router.push({
-                    pathname: "/product/[id]",
-                    params: { id: product.id },
-                  })
-                }
-              />
+                />
               </View>
             ))}
           </View>
@@ -266,9 +319,10 @@ export default function CategoryScreen() {
       >
         <View style={categoryScreenStyles.modalOverlay}>
           <View style={categoryScreenStyles.filterModal}>
-            {/* Modal Header */}
             <View style={categoryScreenStyles.filterModalHeader}>
-              <Text style={categoryScreenStyles.filterModalTitle}>Filters</Text>
+              <Text style={categoryScreenStyles.filterModalTitle}>
+                Filters
+              </Text>
               <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
                 <Ionicons name="close" size={scale(24)} color="#333" />
               </TouchableOpacity>
@@ -278,9 +332,10 @@ export default function CategoryScreen() {
               showsVerticalScrollIndicator={false}
               contentContainerStyle={categoryScreenStyles.filterModalContent}
             >
-              {/* Price Range Filter */}
               <View style={categoryScreenStyles.filterSection}>
-                <Text style={categoryScreenStyles.filterSectionTitle}>Price Range</Text>
+                <Text style={categoryScreenStyles.filterSectionTitle}>
+                  Price Range
+                </Text>
                 <View style={categoryScreenStyles.priceInputsRow}>
                   <View style={categoryScreenStyles.priceInputWrapper}>
                     <Text style={categoryScreenStyles.priceLabel}>Min</Text>
@@ -310,9 +365,10 @@ export default function CategoryScreen() {
                 </View>
               </View>
 
-              {/* Sort Options */}
               <View style={categoryScreenStyles.filterSection}>
-                <Text style={categoryScreenStyles.filterSectionTitle}>Sort By</Text>
+                <Text style={categoryScreenStyles.filterSectionTitle}>
+                  Sort By
+                </Text>
                 {[
                   { label: "None", value: "none" as const },
                   { label: "Price: Low to High", value: "priceLow" as const },
@@ -326,20 +382,22 @@ export default function CategoryScreen() {
                     <View
                       style={[
                         categoryScreenStyles.sortRadio,
-                        sortBy === option.value && categoryScreenStyles.sortRadioActive,
+                        sortBy === option.value &&
+                          categoryScreenStyles.sortRadioActive,
                       ]}
                     >
                       {sortBy === option.value && (
                         <View style={categoryScreenStyles.sortRadioDot} />
                       )}
                     </View>
-                    <Text style={categoryScreenStyles.sortOptionText}>{option.label}</Text>
+                    <Text style={categoryScreenStyles.sortOptionText}>
+                      {option.label}
+                    </Text>
                   </TouchableOpacity>
                 ))}
               </View>
             </ScrollView>
 
-            {/* Modal Footer */}
             <View style={categoryScreenStyles.filterModalFooter}>
               <TouchableOpacity
                 style={categoryScreenStyles.resetButton}
@@ -360,5 +418,3 @@ export default function CategoryScreen() {
     </View>
   );
 }
-
-
