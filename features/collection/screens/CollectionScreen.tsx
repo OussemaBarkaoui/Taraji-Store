@@ -1,90 +1,83 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  Animated,
-  Modal,
-  ScrollView,
-  Text,
-  TextInput,
-  TouchableOpacity,
-  View,
-} from "react-native";
-import { Ionicons } from "@expo/vector-icons";
-import { useRouter, useLocalSearchParams } from "expo-router";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Animated, View } from "react-native";
+import { useLocalSearchParams, useRouter } from "expo-router";
+
 import { collectionScreenStyles as s } from "./CollectionScreen.styles";
-import { scale } from "@/shared/utils/responsive";
-import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
-const COLLECTION_NAMES = [
-  "All",
-  "Afro Collection",
-  "107 Anniversary",
-  "Hardcore Collection",
-  "Winter Collection",
-  "Training Collection",
-];
+import CollectionHeader from "../components/CollectionHeader";
+import CollectionChips from "../components/CollectionChips";
+import CollectionEmptyState from "../components/CollectionEmptyState";
+import CollectionFilterModal, {
+  type SortOption,
+} from "../components/CollectionFilterModal";
+import CollectionHero from "../components/CollectionHero";
+import { useCollections } from "../hooks/useCollections";
+
+const ALL_LABEL = "All";
 
 export default function CollectionScreen() {
   const router = useRouter();
-  const { name } = useLocalSearchParams();
+  const { name } = useLocalSearchParams<{ name?: string }>();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
-  const [selectedCollection, setSelectedCollection] = useState(
-    (name as string) || "All",
-  );
+  // Live taxonomy — the chip row + hero metadata both come from this.
+  const { data: collections = [], isLoading: collectionsLoading } =
+    useCollections();
+
+  // The URL param can be the collection name OR slug — match either.
+  // We store the selection as the canonical name, with `ALL_LABEL` as the
+  // sentinel for the unfiltered view.
+  const initialSelection = useMemo(() => {
+    if (!name) return ALL_LABEL;
+    const lower = name.toLowerCase();
+    const match = collections.find(
+      (c) => c.name.toLowerCase() === lower || c.slug.toLowerCase() === lower,
+    );
+    return match?.name ?? name;
+  }, [name, collections]);
+
+  const [selectedCollection, setSelectedCollection] =
+    useState<string>(initialSelection);
+
+  // If the param was unresolvable on first render but resolves once
+  // `useCollections` hydrates, swap in the canonical name.
+  useEffect(() => {
+    if (selectedCollection === initialSelection) return;
+    if (initialSelection !== ALL_LABEL) {
+      setSelectedCollection(initialSelection);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialSelection]);
+
+  // Filter state
   const [searchQuery, setSearchQuery] = useState("");
   const [filterModalVisible, setFilterModalVisible] = useState(false);
   const [minPrice, setMinPrice] = useState("");
   const [maxPrice, setMaxPrice] = useState("");
-  const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">(
-    "none",
+  const [sortBy, setSortBy] = useState<SortOption>("none");
+
+  // The chip labels — "All" sentinel + each live collection's name.
+  const chipNames = useMemo(
+    () => [ALL_LABEL, ...collections.map((c) => c.name)] as const,
+    [collections],
   );
 
+  // The active collection's full doc — for the hero.
+  const activeCollection = useMemo(
+    () =>
+      selectedCollection === ALL_LABEL
+        ? undefined
+        : collections.find((c) => c.name === selectedCollection),
+    [collections, selectedCollection],
+  );
+
+  // ── Enter / exit animation ────────────────────────────────────
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
   const scaleAnim = useRef(new Animated.Value(0.95)).current;
-
-  // UI collection labels don't match the scrape's French/parent names, so each label
-  // resolves to a list of keywords matched against title, categories, and collections.
-  const COLLECTION_ALIASES: Record<string, string[]> = {
-    "Afro Collection": ["afro"],
-    "107 Anniversary": ["107", "anniversary", "retro 50"],
-    "Hardcore Collection": ["hardcore"],
-    "Winter Collection": ["winter", "puffer", "jacket", "jackets", "coats", "sweatshirt"],
-    "Training Collection": ["training", "pre-match"],
-  };
-
-  // Fetch broadly; collection labels are heuristic (keywords matched on title +
-  // categories + collections), so filtering happens client-side over the result.
-  const { data } = useProducts({
-    q: searchQuery.trim() || undefined,
-    priceMin: minPrice ? parseFloat(minPrice) : undefined,
-    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
-    sort:
-      sortBy === "priceLow"
-        ? "price_asc"
-        : sortBy === "priceHigh"
-          ? "price_desc"
-          : undefined,
-    limit: 200,
-  });
-  const allFetched = data?.items ?? [];
-
-  const finalProducts =
-    selectedCollection === "All"
-      ? allFetched
-      : allFetched.filter((p) => {
-          const terms = (COLLECTION_ALIASES[selectedCollection] ?? [selectedCollection])
-            .map((t) => t.toLowerCase());
-          const title = p.title.toLowerCase();
-          return (
-            terms.some((t) => title.includes(t)) ||
-            p.categories.some((c) => terms.some((t) => c.toLowerCase().includes(t))) ||
-            p.collections.some((c) => terms.some((t) => c.toLowerCase().includes(t)))
-          );
-        });
 
   useEffect(() => {
     Animated.parallel([
@@ -104,7 +97,7 @@ export default function CollectionScreen() {
         useNativeDriver: true,
       }),
     ]).start();
-  }, []);
+  }, [slideAnim, fadeAnim, scaleAnim]);
 
   const handleBackPress = () => {
     Animated.parallel([
@@ -121,6 +114,25 @@ export default function CollectionScreen() {
     ]).start(() => router.back());
   };
 
+  // ── Data ──────────────────────────────────────────────────────
+  // Backend now resolves `?collection=NAME` server-side against the
+  // curated Collection's productIds. No client-side filtering needed.
+  const { data } = useProducts({
+    q: searchQuery.trim() || undefined,
+    collection:
+      selectedCollection !== ALL_LABEL ? selectedCollection : undefined,
+    priceMin: minPrice ? parseFloat(minPrice) : undefined,
+    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+    sort:
+      sortBy === "priceLow"
+        ? "price_asc"
+        : sortBy === "priceHigh"
+          ? "price_desc"
+          : undefined,
+    limit: 200,
+  });
+  const finalProducts = data?.items ?? [];
+
   const resetFilters = () => {
     setMinPrice("");
     setMaxPrice("");
@@ -129,45 +141,16 @@ export default function CollectionScreen() {
 
   return (
     <View style={s.screen}>
-      {/* Header */}
-      <View style={s.header}>
-        <View style={s.headerTop}>
-          <TouchableOpacity style={s.backButton} onPress={handleBackPress}>
-            <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
-          </TouchableOpacity>
-          <Text style={s.headerTitle} numberOfLines={1}>
-            {selectedCollection === "All" ? "Collections" : selectedCollection}
-          </Text>
-          <Text style={s.headerCount}>
-            {finalProducts.length} item{finalProducts.length !== 1 ? "s" : ""}
-          </Text>
-        </View>
+      <CollectionHeader
+        selectedCollection={selectedCollection}
+        count={finalProducts.length}
+        searchQuery={searchQuery}
+        onChangeSearch={setSearchQuery}
+        onClearSearch={() => setSearchQuery("")}
+        onPressBack={handleBackPress}
+        onPressFilter={() => setFilterModalVisible(true)}
+      />
 
-        <View style={s.searchBar}>
-          <Ionicons name="search" size={scale(18)} color="#999" />
-          <TextInput
-            style={s.searchInput}
-            placeholder="Search in collection..."
-            placeholderTextColor="#999"
-            value={searchQuery}
-            onChangeText={setSearchQuery}
-          />
-          {searchQuery.length > 0 && (
-            <TouchableOpacity onPress={() => setSearchQuery("")}>
-              <Ionicons name="close-circle" size={scale(18)} color="#999" />
-            </TouchableOpacity>
-          )}
-          <View style={s.searchDivider} />
-          <TouchableOpacity
-            style={s.filterButton}
-            onPress={() => setFilterModalVisible(true)}
-          >
-            <Ionicons name="options-outline" size={scale(20)} color={GOLD} />
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Content */}
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scrollContent}
@@ -176,55 +159,39 @@ export default function CollectionScreen() {
           transform: [{ translateY: slideAnim }, { scale: scaleAnim }],
         }}
       >
-        {/* Collection Chips */}
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={s.chipsRow}
-        >
-          {COLLECTION_NAMES.map((col) => {
-            const isActive = selectedCollection === col;
-            return (
-              <TouchableOpacity
-                key={col}
-                style={[s.chip, isActive && s.chipActive]}
-                activeOpacity={0.7}
-                onPress={() => setSelectedCollection(col)}
-              >
-                <Text style={[s.chipLabel, isActive && s.chipLabelActive]}>
-                  {col}
-                </Text>
-              </TouchableOpacity>
-            );
-          })}
-        </ScrollView>
+        {/* Hero — only when a specific collection is selected and we have its doc */}
+        {activeCollection ? (
+          <CollectionHero
+            imageUrl={activeCollection.imageUrl}
+            name={activeCollection.name}
+            description={activeCollection.description}
+            productCount={activeCollection.productCount}
+          />
+        ) : null}
 
-        {/* Products Grid */}
+        <CollectionChips
+          names={chipNames}
+          selected={selectedCollection}
+          onSelect={setSelectedCollection}
+        />
+
         {finalProducts.length === 0 ? (
-          <View style={s.emptyState}>
-            <Ionicons
-              name="search-outline"
-              size={scale(48)}
-              color="#ddd"
-              style={s.emptyIcon}
-            />
-            <Text style={s.emptyTitle}>No products found</Text>
-            <Text style={s.emptySubtitle}>
-              Try a different collection or search term
-            </Text>
-          </View>
+          <CollectionEmptyState />
         ) : (
           <View style={s.productsGrid}>
             {finalProducts.map((product) => (
               <View key={product.id} style={s.gridItem}>
                 <CategoryProductCard
                   title={product.title}
-                  subtitle={product.collections?.[0]}
                   price={product.price}
+                  oldPrice={product.originalPrice}
                   currency={product.currency}
                   imageUri={product.thumbnail}
-                  stockLabel={product.stockLabel}
-                  badge={product.badge === "New" ? "new" : undefined}
+                  colors={
+                    product.colorVariants
+                      ? Object.keys(product.colorVariants)
+                      : undefined
+                  }
                   isFavorite={isFavorite(product.id)}
                   onPressFavorite={() => {
                     if (isFavorite(product.id)) {
@@ -246,101 +213,17 @@ export default function CollectionScreen() {
         )}
       </Animated.ScrollView>
 
-      {/* Filter Modal */}
-      <Modal
+      <CollectionFilterModal
         visible={filterModalVisible}
-        transparent
-        animationType="slide"
-        onRequestClose={() => setFilterModalVisible(false)}
-      >
-        <View style={s.modalOverlay}>
-          <View style={s.filterModal}>
-            <View style={s.filterModalHeader}>
-              <Text style={s.filterModalTitle}>Filters</Text>
-              <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
-                <Ionicons name="close" size={scale(24)} color="#333" />
-              </TouchableOpacity>
-            </View>
-
-            <ScrollView
-              showsVerticalScrollIndicator={false}
-              contentContainerStyle={s.filterModalContent}
-            >
-              {/* Price Range */}
-              <View style={s.filterSection}>
-                <Text style={s.filterSectionTitle}>Price Range</Text>
-                <View style={s.priceInputsRow}>
-                  <View style={s.priceInputWrapper}>
-                    <Text style={s.priceLabel}>Min</Text>
-                    <TextInput
-                      style={s.priceInput}
-                      placeholder="0"
-                      placeholderTextColor="#ccc"
-                      keyboardType="decimal-pad"
-                      value={minPrice}
-                      onChangeText={setMinPrice}
-                    />
-                  </View>
-                  <View style={s.priceDash}>
-                    <Text style={s.priceDashText}>-</Text>
-                  </View>
-                  <View style={s.priceInputWrapper}>
-                    <Text style={s.priceLabel}>Max</Text>
-                    <TextInput
-                      style={s.priceInput}
-                      placeholder="999999"
-                      placeholderTextColor="#ccc"
-                      keyboardType="decimal-pad"
-                      value={maxPrice}
-                      onChangeText={setMaxPrice}
-                    />
-                  </View>
-                </View>
-              </View>
-
-              {/* Sort */}
-              <View style={s.filterSection}>
-                <Text style={s.filterSectionTitle}>Sort By</Text>
-                {([
-                  { label: "None", value: "none" as const },
-                  { label: "Price: Low to High", value: "priceLow" as const },
-                  { label: "Price: High to Low", value: "priceHigh" as const },
-                ]).map((option) => (
-                  <TouchableOpacity
-                    key={option.value}
-                    style={s.sortOption}
-                    onPress={() => setSortBy(option.value)}
-                  >
-                    <View
-                      style={[
-                        s.sortRadio,
-                        sortBy === option.value && s.sortRadioActive,
-                      ]}
-                    >
-                      {sortBy === option.value && (
-                        <View style={s.sortRadioDot} />
-                      )}
-                    </View>
-                    <Text style={s.sortOptionText}>{option.label}</Text>
-                  </TouchableOpacity>
-                ))}
-              </View>
-            </ScrollView>
-
-            <View style={s.filterModalFooter}>
-              <TouchableOpacity style={s.resetButton} onPress={resetFilters}>
-                <Text style={s.resetButtonText}>Reset</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={s.applyButton}
-                onPress={() => setFilterModalVisible(false)}
-              >
-                <Text style={s.applyButtonText}>Apply</Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+        onClose={() => setFilterModalVisible(false)}
+        minPrice={minPrice}
+        maxPrice={maxPrice}
+        onChangeMin={setMinPrice}
+        onChangeMax={setMaxPrice}
+        sortBy={sortBy}
+        onChangeSort={setSortBy}
+        onReset={resetFilters}
+      />
     </View>
   );
 }

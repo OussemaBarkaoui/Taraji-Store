@@ -44,7 +44,13 @@ export type ProductFilters = {
    *  any of these values appears in product.categories. Used for top-level
    *  category groups that span multiple leaves. */
   categories?: string[];
-  /** Use `collection: "Kids"` instead of the old isKids flag. */
+  /**
+   * Filter by a curated Collection (resolved by name or slug on the backend,
+   * then `_id` matched against `Collection.productIds`).
+   *
+   * Not for the Kids segment — that's a category filter now, not a
+   * collection. See `ForKids.tsx` / `ForKidsFullScreen.tsx`.
+   */
   collection?: string;
   priceMin?: number;
   priceMax?: number;

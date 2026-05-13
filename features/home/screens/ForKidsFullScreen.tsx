@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Animated,
   Modal,
@@ -14,8 +14,15 @@ import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
+import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
+import {
+  allLeavesForTopLevel,
+  findTopLevelByName,
+} from "@/features/category/lib/tree";
 import HomeProductCard from "@/features/home/components/HomeProductCard";
 import { sectionFullScreenStyles as styles } from "./SectionFullScreen.styles";
+
+const KIDS_TOP_LEVEL = "Kids & Babies";
 
 export default function ForKidsFullScreen() {
   const router = useRouter();
@@ -29,8 +36,15 @@ export default function ForKidsFullScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
+  // Resolve "Kids & Babies" top-level → all its leaf names (live taxonomy).
+  const { data: treeData } = useCategoryTree();
+  const kidsLeaves = useMemo(() => {
+    const top = findTopLevelByName(treeData?.items ?? [], KIDS_TOP_LEVEL);
+    return top ? allLeavesForTopLevel(top) : [];
+  }, [treeData]);
+
   const { data } = useProducts({
-    collection: "Kids",
+    categories: kidsLeaves.length > 0 ? kidsLeaves : undefined,
     q: searchQuery.trim() || undefined,
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
@@ -40,6 +54,9 @@ export default function ForKidsFullScreen() {
         : sortBy === "priceHigh"
           ? "price_desc"
           : undefined,
+    // Skip the request entirely until we know the leaves — otherwise the
+    // first render fetches the whole catalog.
+    limit: kidsLeaves.length > 0 ? 200 : 0,
   });
   const finalProducts = data?.items ?? [];
 
