@@ -1,0 +1,55 @@
+import type { OrderStatus, PaymentStatus } from "../types";
+
+type StatusPresentation = {
+  label: string;
+  /** Background tint for the badge — light, blends on white cards. */
+  bg: string;
+  /** Foreground / text color. */
+  fg: string;
+};
+
+const PRESENTATION: Record<OrderStatus, StatusPresentation> = {
+  pending: { label: "Pending", bg: "rgba(249,180,24,0.12)", fg: "#b67e00" },
+  confirmed: { label: "Confirmed", bg: "rgba(33,150,243,0.12)", fg: "#0d6cad" },
+  preparing: { label: "Preparing", bg: "rgba(155,25,23,0.12)", fg: "#9b1917" },
+  shipped: { label: "Shipped", bg: "rgba(101,55,202,0.12)", fg: "#5b34b3" },
+  delivered: { label: "Delivered", bg: "rgba(46,125,50,0.12)", fg: "#2e7d32" },
+  cancelled: { label: "Cancelled", bg: "rgba(150,150,150,0.18)", fg: "#666" },
+};
+
+export const statusPresentation = (status: OrderStatus): StatusPresentation =>
+  PRESENTATION[status] ?? PRESENTATION.pending;
+
+const PAYMENT_PRESENTATION: Record<PaymentStatus, StatusPresentation> = {
+  unpaid: { label: "Unpaid", bg: "rgba(249,180,24,0.12)", fg: "#b67e00" },
+  paid: { label: "Paid", bg: "rgba(46,125,50,0.12)", fg: "#2e7d32" },
+  refunded: { label: "Refunded", bg: "rgba(150,150,150,0.18)", fg: "#666" },
+};
+
+export const paymentPresentation = (
+  status: PaymentStatus | undefined,
+): StatusPresentation =>
+  PAYMENT_PRESENTATION[status ?? "unpaid"] ?? PAYMENT_PRESENTATION.unpaid;
+
+/**
+ * Format `Order.createdAt` into a short relative label for the recent-orders
+ * list — "Today", "Yesterday", or `MMM D` for older.
+ */
+export const formatOrderDate = (iso: string): string => {
+  const d = new Date(iso);
+  const now = new Date();
+  const sameDay =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+  if (sameDay) return "Today";
+  const yesterday = new Date(now);
+  yesterday.setDate(now.getDate() - 1);
+  if (
+    d.getFullYear() === yesterday.getFullYear() &&
+    d.getMonth() === yesterday.getMonth() &&
+    d.getDate() === yesterday.getDate()
+  )
+    return "Yesterday";
+  return d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+};

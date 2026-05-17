@@ -57,4 +57,23 @@ export const recentOrdersStyles = StyleSheet.create({
     color: COLORS.MUTED,
     marginTop: verticalScale(2),
   },
+  statusBadge: {
+    alignSelf: "flex-start",
+    paddingHorizontal: scale(8),
+    paddingVertical: verticalScale(2),
+    borderRadius: scale(8),
+    marginTop: verticalScale(4),
+  },
+  statusText: {
+    fontSize: scale(10),
+    fontWeight: "700",
+    letterSpacing: 0.4,
+    textTransform: "uppercase",
+  },
+  emptyText: {
+    textAlign: "center",
+    paddingVertical: verticalScale(16),
+    color: COLORS.MUTED,
+    fontSize: scale(12),
+  },
 });
