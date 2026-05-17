@@ -26,14 +26,22 @@ const skipRetryOn4xx = (failureCount: number, error: unknown) => {
 /**
  * Paginated product list with filters. Public — works without auth.
  *
+ * Pass `enabled: false` to hold the request until a dependency is ready
+ * (e.g. waiting on the category tree before we know which leaves to send).
+ * Never pass `limit: 0` — the backend rejects `limit < 1`.
+ *
  * Common usage:
  *   const { data, isLoading } = useProducts({ category: "TRAINING" });
  *   const items = data?.items ?? [];
  */
-export const useProducts = (filters?: ProductFilters) =>
+export const useProducts = (
+  filters?: ProductFilters,
+  options?: { enabled?: boolean },
+) =>
   useQuery({
     queryKey: productKeys.list(filters),
     queryFn: () => productsApi.list(filters),
+    enabled: options?.enabled ?? true,
     staleTime: 1000 * 60, // 60s — catalog doesn't change minute-to-minute
     retry: skipRetryOn4xx,
   });

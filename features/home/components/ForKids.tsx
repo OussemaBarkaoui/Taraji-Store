@@ -34,12 +34,11 @@ export default function ForKids({ onPress, onSeeAll }: Props) {
     return top ? allLeavesForTopLevel(top) : [];
   }, [treeData]);
 
-  // Skip the products query until we know which leaves to filter by —
+  // Hold the products query until we know which leaves to filter by —
   // otherwise we'd briefly fetch the whole catalog.
   const { data, isLoading: productsLoading } = useProducts(
-    kidsLeaves.length > 0
-      ? { categories: kidsLeaves, limit: 12 }
-      : { limit: 0 },
+    { categories: kidsLeaves, limit: 12 },
+    { enabled: kidsLeaves.length > 0 },
   );
 
   const isLoading =

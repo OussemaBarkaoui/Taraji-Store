@@ -26,6 +26,7 @@ import {
 import type { CategoryNode } from "@/features/category/types";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 import CategoryProductCardSkeleton from "@/features/category/components/CategoryProductCardSkeleton";
+import OfflineBanner from "@/shared/components/OfflineBanner";
 
 export default function CategoryScreen() {
   const router = useRouter();
@@ -90,7 +91,7 @@ export default function CategoryScreen() {
 
   const isSearching = debouncedQuery.length > 0;
 
-  const { data, isLoading } = useProducts({
+  const { data, isLoading, isError } = useProducts({
     q: debouncedQuery || undefined,
     categories:
       !isSearching && categoryFilter.length > 0 ? categoryFilter : undefined,
@@ -105,6 +106,7 @@ export default function CategoryScreen() {
     limit: 200,
   });
   const finalProducts = data?.items ?? [];
+  const showOfflineBanner = isError && finalProducts.length > 0;
 
   // Reset sub when top changes
   const selectTop = (name: string) => {
@@ -292,6 +294,8 @@ export default function CategoryScreen() {
         </View>
         );
       })()}
+
+      {showOfflineBanner && <OfflineBanner />}
 
       {/* Content */}
       <Animated.ScrollView

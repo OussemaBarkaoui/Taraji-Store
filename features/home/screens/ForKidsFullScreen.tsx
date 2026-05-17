@@ -43,21 +43,24 @@ export default function ForKidsFullScreen() {
     return top ? allLeavesForTopLevel(top) : [];
   }, [treeData]);
 
-  const { data } = useProducts({
-    categories: kidsLeaves.length > 0 ? kidsLeaves : undefined,
-    q: searchQuery.trim() || undefined,
-    priceMin: minPrice ? parseFloat(minPrice) : undefined,
-    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
-    sort:
-      sortBy === "priceLow"
-        ? "price_asc"
-        : sortBy === "priceHigh"
-          ? "price_desc"
-          : undefined,
-    // Skip the request entirely until we know the leaves — otherwise the
-    // first render fetches the whole catalog.
-    limit: kidsLeaves.length > 0 ? 200 : 0,
-  });
+  const { data } = useProducts(
+    {
+      categories: kidsLeaves.length > 0 ? kidsLeaves : undefined,
+      q: searchQuery.trim() || undefined,
+      priceMin: minPrice ? parseFloat(minPrice) : undefined,
+      priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+      sort:
+        sortBy === "priceLow"
+          ? "price_asc"
+          : sortBy === "priceHigh"
+            ? "price_desc"
+            : undefined,
+      limit: 200,
+    },
+    // Hold the request until we know the leaves — otherwise the first
+    // render fetches the whole catalog.
+    { enabled: kidsLeaves.length > 0 },
+  );
   const finalProducts = data?.items ?? [];
 
   useEffect(() => {
