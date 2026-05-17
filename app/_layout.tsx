@@ -1,13 +1,26 @@
 import { Stack, router } from "expo-router";
 import { useFonts } from "expo-font";
 import { useEffect } from "react";
-import { QueryClientProvider } from "@tanstack/react-query";
+import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
+import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CartProvider } from "@/features/cart/context/CartContext";
 import { FavoritesProvider } from "@/features/favorites/context/FavoritesContext";
 import { queryClient } from "@/features/auth/api";
 import { setOnUnauthorized, setToastHandler } from "@/features/auth/api/client";
 import ToastHost, { showToast } from "@/shared/components/Toast";
 import ConfirmHost from "@/shared/components/ConfirmDialog";
+
+const asyncPersister = createAsyncStoragePersister({
+  storage: AsyncStorage,
+  // Namespaced so it doesn't collide with other AsyncStorage usage.
+  key: "RQ_CATALOG_CACHE",
+});
+
+// Whitelist of cacheable, non-sensitive catalog queries. Cart, auth,
+// loyalty, orders, and favorites are intentionally excluded — they must
+// be fresh and some are sensitive.
+const PERSISTED_KEYS = ["products", "categories", "collections", "banners"];
 
 export default function RootLayout() {
   const [fontsLoaded] = useFonts({
@@ -26,7 +39,17 @@ export default function RootLayout() {
   if (!fontsLoaded) return null;
 
   return (
-    <QueryClientProvider client={queryClient}>
+    <PersistQueryClientProvider
+      client={queryClient}
+      persistOptions={{
+        persister: asyncPersister,
+        maxAge: 1000 * 60 * 60 * 24 * 7, // keep persisted data up to 7 days
+        dehydrateOptions: {
+          shouldDehydrateQuery: (q) =>
+            PERSISTED_KEYS.includes(q.queryKey?.[0] as string),
+        },
+      }}
+    >
       <FavoritesProvider>
         <CartProvider>
           <Stack screenOptions={{ headerShown: false }}>
@@ -64,6 +87,6 @@ export default function RootLayout() {
           <ConfirmHost />
         </CartProvider>
       </FavoritesProvider>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   );
 }

@@ -7,6 +7,7 @@ import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
+import OfflineBanner from "@/shared/components/OfflineBanner";
 import CollectionHeader from "../components/CollectionHeader";
 import CollectionChips from "../components/CollectionChips";
 import CollectionEmptyState from "../components/CollectionEmptyState";
@@ -117,7 +118,7 @@ export default function CollectionScreen() {
   // ── Data ──────────────────────────────────────────────────────
   // Backend now resolves `?collection=NAME` server-side against the
   // curated Collection's productIds. No client-side filtering needed.
-  const { data } = useProducts({
+  const { data, isError } = useProducts({
     q: searchQuery.trim() || undefined,
     collection:
       selectedCollection !== ALL_LABEL ? selectedCollection : undefined,
@@ -132,6 +133,7 @@ export default function CollectionScreen() {
     limit: 200,
   });
   const finalProducts = data?.items ?? [];
+  const showOfflineBanner = isError && finalProducts.length > 0;
 
   const resetFilters = () => {
     setMinPrice("");
@@ -150,6 +152,8 @@ export default function CollectionScreen() {
         onPressBack={handleBackPress}
         onPressFilter={() => setFilterModalVisible(true)}
       />
+
+      {showOfflineBanner && <OfflineBanner />}
 
       <Animated.ScrollView
         showsVerticalScrollIndicator={false}

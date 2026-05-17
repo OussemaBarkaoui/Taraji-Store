@@ -307,18 +307,34 @@ apiClient.interceptors.response.use(
     const original = error.config as RetryConfig | undefined;
     const status = error.response?.status;
 
-    if (__DEV__) {
-      console.log(
-        `[api] ✗ ${status ?? "ERR"} ${original?.method?.toUpperCase() ?? ""} ${original?.url ?? ""}`,
-        error.response?.data
-          ? JSON.stringify(error.response.data).slice(0, 200)
-          : error.message,
-      );
-    }
-
     const isAuthEndpoint =
       typeof original?.url === "string" &&
       SKIP_AUTH_ENDPOINTS.some((ep) => original.url!.includes(ep));
+
+    // A 401 we're about to recover from (refresh + retry) is expected
+    // behavior, not an error — log it softly so it doesn't look like a
+    // failure in the console.
+    const willRefreshAndRetry =
+      status === 401 &&
+      !!original &&
+      !original._retry &&
+      !isAuthEndpoint &&
+      !!useAuthStore.getState().refreshToken;
+
+    if (__DEV__) {
+      if (willRefreshAndRetry) {
+        console.log(
+          `[api] ↻ 401 ${original?.method?.toUpperCase() ?? ""} ${original?.url ?? ""} — refreshing session & retrying`,
+        );
+      } else {
+        console.log(
+          `[api] ✗ ${status ?? "ERR"} ${original?.method?.toUpperCase() ?? ""} ${original?.url ?? ""}`,
+          error.response?.data
+            ? JSON.stringify(error.response.data).slice(0, 200)
+            : error.message,
+        );
+      }
+    }
 
    
     if (

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "",
+    "name": "Taraji Store",
     "version": "1.0.0",
     "slug": "TarajiMobile",
     "orientation": "portrait",
@@ -15,6 +15,8 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "com.taraji.mobile",
+      "versionCode": 1,
       "adaptiveIcon": {
         "foregroundImage": "./assets/tarajiapplogo.png",
         "backgroundColor": "#00000000"
@@ -35,8 +37,23 @@
           "backgroundColor": "#ffffff"
         }
       ],
-      "expo-font"
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "usesCleartextTraffic": true
+          }
+        }
+      ]
     ],
-    "scheme": "tarajimobile"
+    "scheme": "tarajimobile",
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c2a739c4-33ca-44e6-936e-6f842ba9acdf"
+      }
+    },
+    "owner": "barkaoui885"
   }
 }
