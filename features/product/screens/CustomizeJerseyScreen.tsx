@@ -143,20 +143,21 @@ export default function CustomizeJerseyScreen() {
 
   const buildCartItem = useCallback(() => {
     if (!product) return null;
+    // Server sets `customizationFee` + `nonRefundable` — we just send the
+    // shape it needs to create the line.
     return {
       productId: product.id,
       size: selectedSize || (product.sizes[0] ?? "TU"),
       color: Object.keys(product.colorVariants ?? {})[0] ?? "Default",
       quantity: 1,
-      isCustom: true,
+      isCustom: true as const,
       customization: {
         playerName: playerName.trim(),
         playerNumber,
+        cafBadge,
       },
-      customizationFee: hasCustomization ? CUSTOMIZATION_FEE : 0,
-      nonRefundable: true,
     };
-  }, [product, playerName, playerNumber, selectedSize, hasCustomization]);
+  }, [product, playerName, playerNumber, selectedSize, cafBadge]);
 
   const handleAddToCart = useCallback(() => {
     const item = buildCartItem();
