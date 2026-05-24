@@ -17,11 +17,16 @@
     "android": {
       "package": "com.taraji.mobile",
       "versionCode": 1,
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "foregroundImage": "./assets/tarajiapplogo.png",
         "backgroundColor": "#00000000"
       },
       "predictiveBackGestureEnabled": false
+    },
+    "notification": {
+      "icon": "./assets/tarajiapplogo.png",
+      "color": "#9b1917"
     },
     "web": {
       "favicon": "./assets/tarajiapplogo.png"
@@ -44,6 +49,13 @@
           "android": {
             "usesCleartextTraffic": true
           }
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/tarajiapplogo.png",
+          "color": "#9b1917"
         }
       ]
     ],

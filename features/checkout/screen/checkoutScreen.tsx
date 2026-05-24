@@ -14,11 +14,13 @@ import {
 } from 'react-native';
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
-import { useProductsByIds } from '@/features/product/hooks/useProducts';
+import { useCheckout } from '@/features/order/hooks/useOrders';
+import { useAddresses } from '@/features/profile/hooks/useAddresses';
+import type { Address } from '@/features/profile/types';
+import { ApiError } from '@/features/auth/api/client';
 import { showAlert } from '@/shared/components/ConfirmDialog';
 import { checkoutStyles as s } from './checkoutScreen.styles';
 
-const SHIPPING_FEE = 7.0;
 const STEPS = ['Shipping', 'Payment', 'Review'];
 
 type ShippingInfo = {
@@ -48,7 +50,17 @@ type CardInfo = {
 
 export default function CheckoutScreen() {
   const router = useRouter();
-  const { cartItems, appliedCoupon, clearCart } = useCart();
+  const {
+    cartItems,
+    appliedCoupon,
+    subtotal,
+    shippingFee,
+    discount,
+    total,
+    itemCount,
+  } = useCart();
+  const checkoutMutation = useCheckout();
+  const { data: savedAddresses = [] } = useAddresses();
   const [step, setStep] = useState(0);
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -59,6 +71,13 @@ export default function CheckoutScreen() {
     city: '',
     postalCode: '',
   });
+  // Which saved address is selected (null = entering a new one manually).
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null,
+  );
+  // Prefill from the default saved address once, on first load — but never
+  // clobber anything the user has already typed.
+  const prefilledRef = useRef(false);
 
   const [differentBilling, setDifferentBilling] = useState(false);
   const [billing, setBilling] = useState<BillingInfo>({
@@ -78,19 +97,7 @@ export default function CheckoutScreen() {
     cvv: '',
   });
 
-  const productIds = cartItems.map((i) => i.productId);
-  const { data: hydrated = [] } = useProductsByIds(productIds);
-  const productMap = new Map(hydrated.map((p) => [p.id, p]));
-  const getProduct = (id: string) => productMap.get(id);
-
-  const subtotal = cartItems.reduce((sum, item) => {
-    const product = getProduct(item.productId);
-    const unit = (product?.price ?? 0) + (item.customizationFee ?? 0);
-    return sum + unit * item.quantity;
-  }, 0);
-  const discount = appliedCoupon?.discountAmount ?? 0;
-  const total = subtotal + SHIPPING_FEE - discount;
-  const itemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  // Cart totals now come pre-computed from the server (`useCart`).
   const hasCustomItems = cartItems.some((i) => i.isCustom);
   const [customConsent, setCustomConsent] = useState(false);
 
@@ -99,6 +106,39 @@ export default function CheckoutScreen() {
       setPaymentMethod('card');
     }
   }, [hasCustomItems, paymentMethod]);
+
+  const applyAddress = (a: Address) => {
+    setSelectedAddressId(a._id);
+    setShipping({
+      fullName: a.fullName,
+      phone: a.phone,
+      address: a.street,
+      city: a.city,
+      postalCode: a.postcode,
+    });
+  };
+
+  // Auto-select the default saved address on first load.
+  useEffect(() => {
+    if (prefilledRef.current || savedAddresses.length === 0) return;
+    const def =
+      savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
+    if (def) {
+      applyAddress(def);
+      prefilledRef.current = true;
+    }
+  }, [savedAddresses]);
+
+  const startNewAddress = () => {
+    setSelectedAddressId(null);
+    setShipping({
+      fullName: '',
+      phone: '',
+      address: '',
+      city: '',
+      postalCode: '',
+    });
+  };
 
   const animateProgress = (toStep: number) => {
     Animated.timing(progressAnim, {
@@ -140,8 +180,16 @@ export default function CheckoutScreen() {
   };
 
   const validateShipping = (): boolean => {
-    const { fullName, phone, address, city } = shipping;
-    if (!fullName.trim() || !phone.trim() || !address.trim() || !city.trim()) {
+    const { fullName, phone, address, city, postalCode } = shipping;
+    // Backend requires fullName, phone, street, state, postcode — all
+    // non-empty strings.
+    if (
+      !fullName.trim() ||
+      !phone.trim() ||
+      !address.trim() ||
+      !city.trim() ||
+      !postalCode.trim()
+    ) {
       showAlert({
         title: 'Missing Info',
         message: 'Please fill in all required shipping fields.',
@@ -186,14 +234,51 @@ export default function CheckoutScreen() {
   };
 
   const handlePlaceOrder = async () => {
-    clearCart();
-    await showAlert({
-      title: 'Order Placed!',
-      message:
-        'Your order has been placed successfully. You will receive a confirmation shortly.',
-      tone: 'success',
-    });
-    router.replace('/(tabs)/home');
+    // Card details are collected but not transmitted — payment is recorded
+    // as "card" server-side and will plug into a real payment processor in
+    // a follow-up. COD orders go through the same endpoint with the COD
+    // method.
+    // Backend DTO uses { street, city, state, postcode }. The mobile UI
+    // only has one locality field, so we duplicate `city` into `state`
+    // until either the backend drops the `state` requirement or the UI
+    // grows a state input.
+    const city = shipping.city.trim();
+    const shippingAddress = {
+      fullName: shipping.fullName.trim(),
+      phone: shipping.phone.trim(),
+      street: shipping.address.trim(),
+      city,
+      state: city,
+      postcode: shipping.postalCode.trim(),
+    };
+
+    try {
+      await checkoutMutation.mutateAsync({
+        shippingAddress,
+        paymentMethod,
+      });
+
+      await showAlert({
+        title: 'Order Placed!',
+        message:
+          'Your order has been placed successfully. You will receive a confirmation shortly.',
+        tone: 'success',
+      });
+      router.replace('/(tabs)/home');
+    } catch (err) {
+      // The backend may reject if the coupon went invalid between apply and
+      // checkout, or if a product became unavailable. Show the server's
+      // message so the user can act on it.
+      const msg =
+        err instanceof ApiError
+          ? err.message
+          : 'Something went wrong placing your order. Please try again.';
+      showAlert({
+        title: 'Could not place order',
+        message: msg,
+        tone: 'warning',
+      });
+    }
   };
 
   const progressWidth = progressAnim.interpolate({
@@ -234,6 +319,66 @@ export default function CheckoutScreen() {
     <View style={s.section}>
       <Text style={s.sectionTitle}>Shipping Address</Text>
       <Text style={s.sectionSubtitle}>Where should we deliver your order?</Text>
+
+      {savedAddresses.length > 0 && (
+        <View style={s.savedWrap}>
+          <Text style={s.savedTitle}>Saved addresses</Text>
+          {savedAddresses.map((a) => {
+            const active = selectedAddressId === a._id;
+            return (
+              <TouchableOpacity
+                key={a._id}
+                style={[s.savedCard, active && s.savedCardActive]}
+                activeOpacity={0.7}
+                onPress={() => applyAddress(a)}
+              >
+                <View
+                  style={[s.radioOuter, active && s.radioOuterActive]}
+                >
+                  {active && <View style={s.radioInner} />}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.savedLabel}>
+                    {a.label || 'Address'}
+                    {a.isDefault ? '  ·  Default' : ''}
+                  </Text>
+                  <Text style={s.savedLine} numberOfLines={1}>
+                    {a.fullName} · {a.phone}
+                  </Text>
+                  <Text style={s.savedLine} numberOfLines={1}>
+                    {a.street}, {a.city} {a.postcode}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+
+          <TouchableOpacity
+            style={[
+              s.savedCard,
+              selectedAddressId === null && s.savedCardActive,
+            ]}
+            activeOpacity={0.7}
+            onPress={startNewAddress}
+          >
+            <View
+              style={[
+                s.radioOuter,
+                selectedAddressId === null && s.radioOuterActive,
+              ]}
+            >
+              {selectedAddressId === null && <View style={s.radioInner} />}
+            </View>
+            <Ionicons
+              name="add-circle-outline"
+              size={scale(18)}
+              color="#999"
+              style={{ marginRight: scale(8) }}
+            />
+            <Text style={s.savedLabel}>Use a new address</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={s.inputGroup}>
         <View style={s.inputIcon}>
@@ -600,9 +745,7 @@ export default function CheckoutScreen() {
           <Text style={s.reviewCardTitle}>Items ({itemCount})</Text>
         </View>
         {cartItems.map((item) => {
-          const product = getProduct(item.productId);
-          if (!product) return null;
-          const unitPrice = product.price + (item.customizationFee ?? 0);
+          const unitPrice = item.product.price + item.customizationFee;
           const customLabel =
             item.customization &&
             [
@@ -612,13 +755,10 @@ export default function CheckoutScreen() {
               .filter(Boolean)
               .join(' ');
           return (
-            <View
-              key={item.lineId ?? `${item.productId}-${item.color}-${item.size}`}
-              style={s.reviewItem}
-            >
-              <Image source={{ uri: product.thumbnail }} style={s.reviewItemImage} />
+            <View key={item.lineId} style={s.reviewItem}>
+              <Image source={{ uri: item.product.thumbnail }} style={s.reviewItemImage} />
               <View style={s.reviewItemInfo}>
-                <Text style={s.reviewItemTitle} numberOfLines={1}>{product.title}</Text>
+                <Text style={s.reviewItemTitle} numberOfLines={1}>{item.product.title}</Text>
                 <Text style={s.reviewItemMeta}>
                   {item.isCustom && customLabel
                     ? `${customLabel} · ${item.size} · Qty: ${item.quantity}`
@@ -659,7 +799,7 @@ export default function CheckoutScreen() {
         </View>
         <View style={s.priceRow}>
           <Text style={s.priceLabel}>Shipping</Text>
-          <Text style={s.priceValue}>{SHIPPING_FEE.toFixed(2)} TND</Text>
+          <Text style={s.priceValue}>{shippingFee.toFixed(2)} TND</Text>
         </View>
         {discount > 0 && (
           <View style={s.priceRow}>
@@ -716,11 +856,12 @@ export default function CheckoutScreen() {
         <TouchableOpacity
           style={[s.nextBtn, step === 2 && s.placeOrderBtn]}
           onPress={goNext}
+          disabled={checkoutMutation.isPending}
           activeOpacity={0.85}
         >
           {step === 2 && <Ionicons name="lock-closed" size={scale(16)} color="#f9b418" style={{ marginRight: scale(6) }} />}
           <Text style={[s.nextBtnText, step === 2 && s.placeOrderBtnText]}>
-            {nextLabels[step]}
+            {checkoutMutation.isPending && step === 2 ? 'Placing…' : nextLabels[step]}
           </Text>
           {step < 2 && <Ionicons name="arrow-forward" size={scale(16)} color="#1a1a1a" style={{ marginLeft: scale(6) }} />}
         </TouchableOpacity>

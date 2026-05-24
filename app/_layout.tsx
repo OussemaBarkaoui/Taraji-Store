@@ -8,6 +8,7 @@ import { CartProvider } from "@/features/cart/context/CartContext";
 import { FavoritesProvider } from "@/features/favorites/context/FavoritesContext";
 import { queryClient } from "@/features/auth/api";
 import { setOnUnauthorized, setToastHandler } from "@/features/auth/api/client";
+import { usePushNotifications } from "@/features/notifications/usePushNotifications";
 import ToastHost, { showToast } from "@/shared/components/Toast";
 import ConfirmHost from "@/shared/components/ConfirmDialog";
 
@@ -26,6 +27,10 @@ export default function RootLayout() {
   const [fontsLoaded] = useFonts({
     "BebasNeue": require("@/assets/fonts/BebasNeue-Regular.ttf"),
   });
+
+  // Push notifications — registers the device token with the backend when
+  // the user is logged in, and routes notification taps to the right screen.
+  usePushNotifications();
 
   useEffect(() => {
     setToastHandler(showToast);
@@ -81,6 +86,18 @@ export default function RootLayout() {
                 animation: 'slide_from_right',
                 headerShown: false,
               }}
+            />
+            <Stack.Screen
+              name="orders"
+              options={{ animation: "slide_from_right", headerShown: false }}
+            />
+            <Stack.Screen
+              name="order/[id]"
+              options={{ animation: "slide_from_right", headerShown: false }}
+            />
+            <Stack.Screen
+              name="addresses"
+              options={{ animation: "slide_from_right", headerShown: false }}
             />
           </Stack>
           <ToastHost />

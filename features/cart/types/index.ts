@@ -1,32 +1,63 @@
 export type Customization = {
   playerName: string;
   playerNumber: string;
+  /** "Coupe d'Afrique" sleeve badge add-on. Optional — defaults to false. */
+  cafBadge?: boolean;
 };
 
-export type CartItem = {
+/** Inline-hydrated product summary shipped with every cart line. */
+export type CartLineProduct = {
+  id: string;
+  title: string;
+  price: number;
+  currency: string;
+  thumbnail: string;
+  stockLabel?: string;
+};
+
+/** One server-side cart line. */
+export type CartLine = {
+  lineId: string;
   productId: string;
   size: string;
   color: string;
   quantity: number;
-  lineId?: string;
-  isCustom?: boolean;
-  customization?: Customization;
-  customizationFee?: number;
-  nonRefundable?: boolean;
+  isCustom: boolean;
+  customization: Customization | null;
+  customizationFee: number;
+  nonRefundable: boolean;
+  addedAt: string;
+  product: CartLineProduct;
 };
 
-export type Coupon = {
+export type AppliedCoupon = {
   code: string;
   discountAmount: number;
 };
 
-export type CartContextType = {
-  cartItems: CartItem[];
-  addToCart: (item: CartItem) => void;
-  updateQuantity: (productId: string, color: string, size: string, delta: number, lineId?: string) => void;
-  removeItem: (productId: string, color: string, size: string, lineId?: string) => void;
-  appliedCoupon: Coupon | null;
-  applyCoupon: (coupon: Coupon) => void;
-  removeCoupon: () => void;
-  clearCart: () => void;
+/** Full server cart response. Computed fields recomputed by the backend on every read. */
+export type ServerCart = {
+  items: CartLine[];
+  appliedCoupon: AppliedCoupon | null;
+  subtotal: number;
+  shippingFee: number;
+  discount: number;
+  total: number;
+  itemCount: number;
 };
+
+/**
+ * Payload for `POST /cart/items`. The server ignores any client-supplied
+ * `lineId`, `customizationFee`, or `nonRefundable` — those are server-set.
+ */
+export type AddItemInput = {
+  productId: string;
+  size: string;
+  color: string;
+  quantity: number;
+  isCustom?: boolean;
+  customization?: Customization;
+};
+
+/* ── Legacy alias kept so existing imports compile. Same shape as AppliedCoupon. */
+export type Coupon = AppliedCoupon;

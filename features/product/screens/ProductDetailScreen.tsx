@@ -212,7 +212,9 @@ export default function ProductDetailScreen() {
     addToCart({
       productId: product.id,
       size: selectedSize,
-      color: selectedColor,
+      // Backend rejects empty color. For products without color variants,
+      // fall back to "Default" so dedup on (productId, size, color) still works.
+      color: selectedColor || "Default",
       quantity,
     });
     dismiss();

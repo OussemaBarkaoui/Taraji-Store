@@ -28,6 +28,7 @@ import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
 import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 import HomeShortcuts from "@/features/home/components/HomeShortcuts";
+import OfflineBanner from "@/shared/components/OfflineBanner";
 import BannerCarousel from "@/features/banner/components/BannerCarousel";
 import ForKids from "../components/ForKids";
 import NewArrival from "../components/NewArrival";
@@ -51,11 +52,18 @@ export default function HomeScreen() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  const { data: searchData, isLoading: searchLoading } = useProducts(
+  const {
+    data: searchData,
+    isLoading: searchLoading,
+    isError: searchError,
+  } = useProducts(
     debouncedQuery ? { q: debouncedQuery, limit: 50 } : { limit: 12 },
   );
   const searchFiltered = searchData?.items ?? [];
   const recommended = searchFiltered.slice(0, 6);
+
+  // Offline with cached catalog data → keep rendering it, just flag it.
+  const showOfflineBanner = searchError && searchFiltered.length > 0;
 
   const handleBannerScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) =>
     setActiveBanner(Math.round(e.nativeEvent.contentOffset.x / BANNER_WIDTH));
@@ -229,6 +237,8 @@ export default function HomeScreen() {
           )}
         </View>
       )}
+
+      {showOfflineBanner && <OfflineBanner />}
 
       {/* ── Body ── */}
       <ScrollView

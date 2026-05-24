@@ -36,6 +36,12 @@ yarn-error.*
 # local env files
 .env*.local
 
+# Firebase admin / service-account keys — these ARE secrets, never commit.
+# Note: google-services.json and GoogleService-Info.plist are NOT secrets
+# (Firebase docs explicitly say to check them in — the API keys inside are
+# restricted by package name + signing cert) so they stay tracked.
+*firebase-adminsdk*.json
+
 # typescript
 *.tsbuildinfo
 
