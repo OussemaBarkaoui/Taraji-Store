@@ -1,0 +1,164 @@
+import { useEffect, useRef } from "react";
+import { Platform } from "react-native";
+import * as Notifications from "expo-notifications";
+import * as Device from "expo-device";
+import Constants from "expo-constants";
+import { useRouter } from "expo-router";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { pushTokensApi } from "./api/pushTokens.api";
+
+/**
+ * Show notifications while the app is in the foreground (otherwise the OS
+ * suppresses them when the app is visible). Module-level so it's set once.
+ */
+Notifications.setNotificationHandler({
+  handleNotification: async () => ({
+    shouldShowBanner: true,
+    shouldShowList: true,
+    shouldPlaySound: true,
+    shouldSetBadge: true,
+  }),
+});
+
+/** Shape of `data` we ship with every push from the backend. */
+type PushData = {
+  type?: "abandoned-cart" | "promo" | "order-update";
+  /** For type=promo, slug of the collection to open. */
+  collectionSlug?: string;
+  /** For type=order-update, the order id to open. */
+  orderId?: string;
+};
+
+/**
+ * Mount once in the root layout. When the user is logged in:
+ *   1. Requests notification permission (no-op if already granted/denied).
+ *   2. Fetches the Expo push token (FCM under the hood on Android).
+ *   3. Registers it with the backend so the server can target this device.
+ *   4. Listens for taps and deep-links into the right screen.
+ *
+ * Gracefully no-ops on the simulator, on web, or when the user is logged
+ * out. The backend endpoint can also 404 without breaking anything —
+ * we swallow registration failures (best-effort).
+ */
+export function usePushNotifications() {
+  const router = useRouter();
+  const accessToken = useAuthStore((s) => s.accessToken);
+  // Remember the last registered token so we can DELETE it on logout.
+  const registeredRef = useRef<string | null>(null);
+
+  // ── Permission + token registration ────────────────────────────
+  useEffect(() => {
+    if (!accessToken) {
+      // User logged out — best-effort unregister so they stop receiving pushes.
+      if (registeredRef.current) {
+        pushTokensApi.unregister(registeredRef.current).catch(() => {});
+        registeredRef.current = null;
+      }
+      return;
+    }
+
+    // Push only works on real devices. Skip emulators / web.
+    if (!Device.isDevice) return;
+    if (Platform.OS === "web") return;
+
+    let cancelled = false;
+
+    (async () => {
+      try {
+        // Android requires a notification channel to actually show a banner.
+        if (Platform.OS === "android") {
+          await Notifications.setNotificationChannelAsync("default", {
+            name: "Default",
+            importance: Notifications.AndroidImportance.DEFAULT,
+            vibrationPattern: [0, 250, 250, 250],
+            lightColor: "#9b1917",
+          });
+        }
+
+        const settings = await Notifications.getPermissionsAsync();
+        let granted =
+          settings.granted ||
+          settings.ios?.status ===
+            Notifications.IosAuthorizationStatus.PROVISIONAL;
+
+        if (!granted) {
+          const req = await Notifications.requestPermissionsAsync();
+          granted = req.granted;
+        }
+        if (!granted || cancelled) return;
+
+        const projectId =
+          (Constants.expoConfig?.extra as any)?.eas?.projectId ??
+          (Constants.easConfig as any)?.projectId;
+
+        const { data: token } = await Notifications.getExpoPushTokenAsync(
+          projectId ? { projectId } : undefined,
+        );
+        if (cancelled || !token) return;
+
+        if (__DEV__) console.log("[push] expo push token:", token);
+
+        await pushTokensApi.register(
+          token,
+          Platform.OS === "ios" ? "ios" : "android",
+        );
+        registeredRef.current = token;
+      } catch (err) {
+        // Permission denied, no Google Play Services, network blip — all
+        // best-effort. Don't surface to the user.
+        if (__DEV__) console.warn("[push] register failed:", err);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [accessToken]);
+
+  // ── Tap-to-open routing ────────────────────────────────────────
+  useEffect(() => {
+    // If the user opened the app *by tapping* a notification while it was
+    // killed, the OS hands us the response here.
+    Notifications.getLastNotificationResponseAsync().then((res) => {
+      if (res) handleTap(res, router);
+    });
+
+    const sub = Notifications.addNotificationResponseReceivedListener(
+      (response) => handleTap(response, router),
+    );
+    return () => sub.remove();
+  }, [router]);
+}
+
+function handleTap(
+  response: Notifications.NotificationResponse,
+  router: ReturnType<typeof useRouter>,
+) {
+  const data = (response.notification.request.content.data ?? {}) as PushData;
+
+  switch (data.type) {
+    case "abandoned-cart":
+      router.push("/(tabs)/cart");
+      return;
+    case "order-update":
+      if (data.orderId) {
+        router.push({ pathname: "/order/[id]", params: { id: data.orderId } });
+      } else {
+        router.push("/orders");
+      }
+      return;
+    case "promo":
+      if (data.collectionSlug) {
+        router.push({
+          pathname: "/collection/[name]",
+          params: { name: data.collectionSlug },
+        });
+      } else {
+        router.push("/(tabs)/home");
+      }
+      return;
+    default:
+      // Unknown / generic push — open the app to home.
+      router.push("/(tabs)/home");
+  }
+}

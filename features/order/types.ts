@@ -1,9 +1,11 @@
 /**
- * Order types — mirror the server's `Order` schema.
+ * Order types — mirror the backend `Order` schema exactly.
  *
- * `status` matches the admin-managed lifecycle. The wording is intentionally
- * customer-facing — these strings can show up directly in the order list
- * without translation.
+ *   PaymentStatus: pending | paid | failed | refunded
+ *   OrderStatus:   pending | confirmed | preparing | shipped |
+ *                  delivered | cancelled | refunded
+ *
+ * The fulfillment field on the document is `orderStatus` (NOT `status`).
  */
 export type OrderStatus =
   | "pending"
@@ -11,54 +13,46 @@ export type OrderStatus =
   | "preparing"
   | "shipped"
   | "delivered"
-  | "cancelled";
+  | "cancelled"
+  | "refunded";
+
+export type PaymentStatus = "pending" | "paid" | "failed" | "refunded";
+
+export type PaymentMethod = "card" | "cod";
 
 /**
- * Field names match the backend DTO exactly — `street`, `city`, `state`,
- * `postcode` (not `address`, `postalCode`). UI labels can differ; the
- * wire format is what matters here.
- *
- * NOTE: the backend currently requires both `city` and `state`. The mobile
- * UI only has one locality field — we send the same value to both until
- * the backend either makes `state` optional or the UI grows a state field.
+ * Shipping address. Field names match the backend `AddressSchema`.
+ * `state` is optional server-side; the checkout duplicates `city` into it.
  */
 export type ShippingAddress = {
   fullName: string;
   phone: string;
   street: string;
   city: string;
-  state: string;
+  state?: string;
   postcode: string;
 };
 
-export type PaymentMethod = "card" | "cod";
-
 /**
- * Payment state, independent of the fulfillment `status`. Set manually in
- * Mongo for now; a real payment webhook will own it once the payment API
- * is integrated.
+ * One order line — mirrors the backend `OrderItem` subschema. There is NO
+ * title/thumbnail snapshot and NO lineId (the subschema is `{ _id: false }`).
+ * Product display data is hydrated client-side from `productId`.
  */
-export type PaymentStatus = "unpaid" | "paid" | "refunded";
-
-/** Snapshot of a single line at the moment the order was created. */
 export type OrderLine = {
-  lineId: string;
   productId: string;
-  /** Snapshot — the product's title at order time. Doesn't change if the
-   *  product is later renamed. */
-  title: string;
-  thumbnail: string;
-  size: string;
-  color: string;
+  size?: string;
+  color?: string;
   quantity: number;
-  /** Snapshot of unit price + customizationFee at order time. */
-  unitPrice: number;
-  isCustom: boolean;
-  customization: {
-    playerName: string;
-    playerNumber: string;
+  isCustom?: boolean;
+  customization?: {
+    playerName?: string;
+    playerNumber?: string;
     cafBadge?: boolean;
   } | null;
+  customizationFee?: number;
+  nonRefundable?: boolean;
+  /** Unit price captured at order time (backend `priceSnapshot`). */
+  priceSnapshot: number;
 };
 
 export type OrderStatusHistoryEntry = {
@@ -74,20 +68,18 @@ export type Order = {
   userId: string;
   items: OrderLine[];
   shippingAddress: ShippingAddress;
-  paymentMethod: PaymentMethod;
-  /** Read straight from the DB. Defaults to "unpaid" if absent. */
-  paymentStatus?: PaymentStatus;
-  /** Optional buyer note. Capped at 500 chars on the backend. */
-  note?: string;
   subtotal: number;
   shippingFee: number;
-  /** Snapshot of the discount applied at checkout. */
+  total: number;
+  paymentMethod: PaymentMethod;
+  /** Defaults to "pending" server-side. */
+  paymentStatus: PaymentStatus;
+  /** Fulfillment lifecycle. Defaults to "pending" server-side. */
+  orderStatus: OrderStatus;
+  trackingNumber?: string;
   couponCode: string | null;
   couponDiscount: number;
-  total: number;
-  status: OrderStatus;
-  /** Append-only timeline — `pending` entry written by checkout, then one
-   *  per admin transition. Sorted oldest first. */
+  /** Append-only timeline — one entry per status transition. */
   statusHistory: OrderStatusHistoryEntry[];
   createdAt: string;
   updatedAt: string;

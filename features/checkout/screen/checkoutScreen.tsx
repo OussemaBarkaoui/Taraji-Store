@@ -15,6 +15,8 @@ import {
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
 import { useCheckout } from '@/features/order/hooks/useOrders';
+import { useAddresses } from '@/features/profile/hooks/useAddresses';
+import type { Address } from '@/features/profile/types';
 import { ApiError } from '@/features/auth/api/client';
 import { showAlert } from '@/shared/components/ConfirmDialog';
 import { checkoutStyles as s } from './checkoutScreen.styles';
@@ -58,6 +60,7 @@ export default function CheckoutScreen() {
     itemCount,
   } = useCart();
   const checkoutMutation = useCheckout();
+  const { data: savedAddresses = [] } = useAddresses();
   const [step, setStep] = useState(0);
   const progressAnim = useRef(new Animated.Value(0)).current;
 
@@ -68,6 +71,13 @@ export default function CheckoutScreen() {
     city: '',
     postalCode: '',
   });
+  // Which saved address is selected (null = entering a new one manually).
+  const [selectedAddressId, setSelectedAddressId] = useState<string | null>(
+    null,
+  );
+  // Prefill from the default saved address once, on first load — but never
+  // clobber anything the user has already typed.
+  const prefilledRef = useRef(false);
 
   const [differentBilling, setDifferentBilling] = useState(false);
   const [billing, setBilling] = useState<BillingInfo>({
@@ -96,6 +106,39 @@ export default function CheckoutScreen() {
       setPaymentMethod('card');
     }
   }, [hasCustomItems, paymentMethod]);
+
+  const applyAddress = (a: Address) => {
+    setSelectedAddressId(a._id);
+    setShipping({
+      fullName: a.fullName,
+      phone: a.phone,
+      address: a.street,
+      city: a.city,
+      postalCode: a.postcode,
+    });
+  };
+
+  // Auto-select the default saved address on first load.
+  useEffect(() => {
+    if (prefilledRef.current || savedAddresses.length === 0) return;
+    const def =
+      savedAddresses.find((a) => a.isDefault) ?? savedAddresses[0];
+    if (def) {
+      applyAddress(def);
+      prefilledRef.current = true;
+    }
+  }, [savedAddresses]);
+
+  const startNewAddress = () => {
+    setSelectedAddressId(null);
+    setShipping({
+      fullName: '',
+      phone: '',
+      address: '',
+      city: '',
+      postalCode: '',
+    });
+  };
 
   const animateProgress = (toStep: number) => {
     Animated.timing(progressAnim, {
@@ -276,6 +319,66 @@ export default function CheckoutScreen() {
     <View style={s.section}>
       <Text style={s.sectionTitle}>Shipping Address</Text>
       <Text style={s.sectionSubtitle}>Where should we deliver your order?</Text>
+
+      {savedAddresses.length > 0 && (
+        <View style={s.savedWrap}>
+          <Text style={s.savedTitle}>Saved addresses</Text>
+          {savedAddresses.map((a) => {
+            const active = selectedAddressId === a._id;
+            return (
+              <TouchableOpacity
+                key={a._id}
+                style={[s.savedCard, active && s.savedCardActive]}
+                activeOpacity={0.7}
+                onPress={() => applyAddress(a)}
+              >
+                <View
+                  style={[s.radioOuter, active && s.radioOuterActive]}
+                >
+                  {active && <View style={s.radioInner} />}
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={s.savedLabel}>
+                    {a.label || 'Address'}
+                    {a.isDefault ? '  ·  Default' : ''}
+                  </Text>
+                  <Text style={s.savedLine} numberOfLines={1}>
+                    {a.fullName} · {a.phone}
+                  </Text>
+                  <Text style={s.savedLine} numberOfLines={1}>
+                    {a.street}, {a.city} {a.postcode}
+                  </Text>
+                </View>
+              </TouchableOpacity>
+            );
+          })}
+
+          <TouchableOpacity
+            style={[
+              s.savedCard,
+              selectedAddressId === null && s.savedCardActive,
+            ]}
+            activeOpacity={0.7}
+            onPress={startNewAddress}
+          >
+            <View
+              style={[
+                s.radioOuter,
+                selectedAddressId === null && s.radioOuterActive,
+              ]}
+            >
+              {selectedAddressId === null && <View style={s.radioInner} />}
+            </View>
+            <Ionicons
+              name="add-circle-outline"
+              size={scale(18)}
+              color="#999"
+              style={{ marginRight: scale(8) }}
+            />
+            <Text style={s.savedLabel}>Use a new address</Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
       <View style={s.inputGroup}>
         <View style={s.inputIcon}>

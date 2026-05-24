@@ -11,6 +11,9 @@ import { scale } from "@/shared/utils/responsive";
 import { showConfirm } from "@/shared/components/ConfirmDialog";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useCurrentUser, useLogout, useMe } from "@/features/auth/hooks/useAuth";
+import { useFavorites } from "@/features/favorites/context/FavoritesContext";
+import { useOrders } from "@/features/order/hooks/useOrders";
+import { useLoyaltyMe } from "@/features/loyalty/hooks/useLoyalty";
 import { ProfileHeader } from "@/features/profile/components/ProfileHeader";
 import { ProfileStats } from "@/features/profile/components/ProfileStats";
 import { ProfileMenu, MenuItem } from "@/features/profile/components/ProfileMenu";
@@ -25,11 +28,6 @@ const USER = {
   avatar: null as string | null,
 };
 
-const STATS = [
-  { label: "Orders", value: "12" },
-  { label: "Wishlist", value: "8" },
-  { label: "Points", value: "2,450" },
-];
 
 export default function ProfileScreen() {
   const router = useRouter();
@@ -37,8 +35,30 @@ export default function ProfileScreen() {
   const { cartItems } = useCart();
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
+  // Live profile stats
+  const { favorites } = useFavorites();
+  const { data: orders } = useOrders();
+  const { data: loyalty } = useLoyaltyMe();
+
+  const stats = [
+    { label: "Orders", value: String(orders?.length ?? 0) },
+    { label: "Favorites", value: String(favorites.length) },
+    {
+      label: "Points",
+      value: (loyalty?.balance ?? 0).toLocaleString(),
+    },
+  ];
+
   const navigateToCart = () => {
     router.push("/(tabs)/cart");
+  };
+
+  const navigateToMyOrders = () => {
+    router.push("/orders");
+  };
+
+  const navigateToAddresses = () => {
+    router.push("/addresses");
   };
 
   const { mutate: logoutMutate } = useLogout();
@@ -66,13 +86,13 @@ export default function ProfileScreen() {
           icon: "receipt-outline",
           label: "My Orders",
           subtitle: "Track & manage your orders",
-          onPress: () => {},
+          onPress: navigateToMyOrders,
         },
         {
           icon: "location-outline",
           label: "Shipping Addresses",
           subtitle: "Manage delivery addresses",
-          onPress: () => {},
+          onPress: navigateToAddresses,
         },
         {
           icon: "card-outline",
@@ -153,7 +173,7 @@ export default function ProfileScreen() {
         onEditPress={() => router.push("/edit-profile")}
       />
 
-      <ProfileStats stats={STATS} />
+      <ProfileStats stats={stats} />
 
       <ProfileMenu sections={menuSections} />
 

@@ -102,7 +102,8 @@ export default function OrderDetailScreen() {
   // forward steps muted, unless the order was cancelled (terminal).
   const history = order.statusHistory ?? [];
   const reachedSet = new Set(history.map((h) => h.status));
-  const isCancelled = order.status === "cancelled";
+  const isCancelled =
+    order.orderStatus === "cancelled" || order.orderStatus === "refunded";
   const upcomingSteps = isCancelled
     ? []
     : STATUS_ORDER.filter((step) => !reachedSet.has(step));
@@ -150,7 +151,9 @@ export default function OrderDetailScreen() {
               item.product ?? productMap.get(item.productId) ?? {};
             const title = item.title ?? product.title ?? "Product";
             const thumbnail = item.thumbnail ?? product.thumbnail;
+            // Backend snapshots unit price as `priceSnapshot`.
             const unitPrice =
+              item.priceSnapshot ??
               item.unitPrice ??
               item.price ??
               product.price ??

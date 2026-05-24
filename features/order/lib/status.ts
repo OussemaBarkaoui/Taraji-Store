@@ -15,21 +15,24 @@ const PRESENTATION: Record<OrderStatus, StatusPresentation> = {
   shipped: { label: "Shipped", bg: "rgba(101,55,202,0.12)", fg: "#5b34b3" },
   delivered: { label: "Delivered", bg: "rgba(46,125,50,0.12)", fg: "#2e7d32" },
   cancelled: { label: "Cancelled", bg: "rgba(150,150,150,0.18)", fg: "#666" },
+  refunded: { label: "Refunded", bg: "rgba(150,150,150,0.18)", fg: "#666" },
 };
 
-export const statusPresentation = (status: OrderStatus): StatusPresentation =>
-  PRESENTATION[status] ?? PRESENTATION.pending;
+export const statusPresentation = (
+  status: OrderStatus | undefined,
+): StatusPresentation => PRESENTATION[status ?? "pending"] ?? PRESENTATION.pending;
 
 const PAYMENT_PRESENTATION: Record<PaymentStatus, StatusPresentation> = {
-  unpaid: { label: "Unpaid", bg: "rgba(249,180,24,0.12)", fg: "#b67e00" },
+  pending: { label: "Pending", bg: "rgba(249,180,24,0.12)", fg: "#b67e00" },
   paid: { label: "Paid", bg: "rgba(46,125,50,0.12)", fg: "#2e7d32" },
+  failed: { label: "Failed", bg: "rgba(200,16,46,0.12)", fg: "#c0102e" },
   refunded: { label: "Refunded", bg: "rgba(150,150,150,0.18)", fg: "#666" },
 };
 
 export const paymentPresentation = (
   status: PaymentStatus | undefined,
 ): StatusPresentation =>
-  PAYMENT_PRESENTATION[status ?? "unpaid"] ?? PAYMENT_PRESENTATION.unpaid;
+  PAYMENT_PRESENTATION[status ?? "pending"] ?? PAYMENT_PRESENTATION.pending;
 
 /**
  * Format `Order.createdAt` into a short relative label for the recent-orders

@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Text, TouchableOpacity, View } from "react-native";
-import { useRouter } from "expo-router";
+import { Text, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
 import { useOrders } from "@/features/order/hooks/useOrders";
+import { useProductsByIds } from "@/features/product/hooks/useProducts";
 import {
   formatOrderDate,
   paymentPresentation,
@@ -20,9 +20,16 @@ const MAX_RECENT = 6;
  * disappears so the screen doesn't show "Recent Orders / 0 transactions".
  */
 export function RecentOrders() {
-  const router = useRouter();
   const { data: orders = [], isLoading } = useOrders();
   const recent = orders.slice(0, MAX_RECENT);
+
+  // Order lines carry only `productId` (no title snapshot), so hydrate the
+  // first product of each recent order to show a real name.
+  const firstProductIds = recent
+    .map((o) => o.items[0]?.productId)
+    .filter(Boolean) as string[];
+  const { data: hydrated = [] } = useProductsByIds(firstProductIds);
+  const titleById = new Map(hydrated.map((p) => [p.id, p.title]));
 
   // Don't render the section while the first fetch is in flight — the rest
   // of the screen (loyalty points, leaderboard) carries the visual weight.
@@ -38,9 +45,6 @@ export function RecentOrders() {
             {orders.length} {orders.length === 1 ? "order" : "orders"}
           </Text>
         </View>
-        <TouchableOpacity>
-          <Text style={styles.seeAll}>See All</Text>
-        </TouchableOpacity>
       </View>
 
       <View style={styles.txCard}>
@@ -50,19 +54,14 @@ export function RecentOrders() {
             (sum, line) => sum + line.quantity,
             0,
           );
-          const firstTitle = order.items[0]?.title ?? "Order";
+          const firstProductId = order.items[0]?.productId;
+          const firstTitle =
+            (firstProductId && titleById.get(firstProductId)) || "Order";
 
           return (
-            <TouchableOpacity
+            <View
               key={order._id}
               style={[styles.txRow, i < recent.length - 1 && styles.txBorder]}
-              activeOpacity={0.7}
-              onPress={() =>
-                router.push({
-                  pathname: "/order/[id]",
-                  params: { id: order._id },
-                })
-              }
             >
               <View
                 style={[
@@ -98,7 +97,7 @@ export function RecentOrders() {
                   {formatOrderDate(order.createdAt)}
                 </Text>
               </View>
-            </TouchableOpacity>
+            </View>
           );
         })}
       </View>

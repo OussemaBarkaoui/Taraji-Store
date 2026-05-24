@@ -526,4 +526,42 @@ export const checkoutStyles = StyleSheet.create({
     color: '#333',
     lineHeight: scale(18),
   },
+
+  // ── Saved addresses picker ──
+  savedWrap: {
+    marginBottom: verticalScale(16),
+  },
+  savedTitle: {
+    fontSize: scale(12),
+    fontWeight: '700',
+    color: '#888',
+    textTransform: 'uppercase',
+    letterSpacing: 0.4,
+    marginBottom: verticalScale(8),
+  },
+  savedCard: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e6e6e6',
+    borderRadius: scale(12),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(12),
+    marginBottom: verticalScale(8),
+  },
+  savedCardActive: {
+    borderColor: '#f9b418',
+    backgroundColor: 'rgba(249,180,24,0.06)',
+  },
+  savedLabel: {
+    fontSize: scale(13),
+    fontWeight: '800',
+    color: '#1a1a1a',
+  },
+  savedLine: {
+    fontSize: scale(11),
+    color: '#888',
+    marginTop: verticalScale(2),
+  },
 });
