@@ -49,3 +49,7 @@ yarn-error.*
 /ios
 /android
 *.json
+.claude/skills/graphify/.graphify_version
+graphify-out/.graphify_python
+graphify-out/graph.html
+graphify-out/.graphify_uncached.txt

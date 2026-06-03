@@ -30,6 +30,7 @@ import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 import HomeShortcuts from "@/features/home/components/HomeShortcuts";
 import OfflineBanner from "@/shared/components/OfflineBanner";
 import BannerCarousel from "@/features/banner/components/BannerCarousel";
+import EventBanner from "@/features/event/components/EventBanner";
 import ForKids from "../components/ForKids";
 import NewArrival from "../components/NewArrival";
 import Collections from "../components/Collections";
@@ -247,6 +248,10 @@ export default function HomeScreen() {
       >
         {/* Banners — image-only, auto-swiping carousel from /banners */}
         <BannerCarousel />
+
+        {/* Active match event — banner with countdown + 2× points badge.
+            Renders nothing when no event is in its live window. */}
+        <EventBanner />
 
         {/* Shortcuts — Shop by Category + Customize Your Jersey */}
         <HomeShortcuts />
