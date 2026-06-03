@@ -99,6 +99,10 @@ export default function RootLayout() {
               name="addresses"
               options={{ animation: "slide_from_right", headerShown: false }}
             />
+            <Stack.Screen
+              name="event/[slug]"
+              options={{ animation: "slide_from_right", headerShown: false }}
+            />
           </Stack>
           <ToastHost />
           <ConfirmHost />

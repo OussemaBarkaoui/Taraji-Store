@@ -313,18 +313,6 @@ export default function CartScreen() {
           );
         })}
 
-        {hasCustomItems && (
-          <View style={CartScreensStyles.customNotice}>
-            <Ionicons
-              name="information-circle"
-              size={scale(16)}
-              color="#e65100"
-            />
-            <Text style={CartScreensStyles.customNoticeText}>
-              Your cart contains customized items that are non-refundable.
-            </Text>
-          </View>
-        )}
 
         {appliedCoupon && (
           <View style={CartScreensStyles.promoCard}>
