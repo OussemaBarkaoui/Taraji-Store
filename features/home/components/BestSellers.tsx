@@ -12,14 +12,11 @@ type Props = {
 
 export default function BestSellers({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
-  // Server-derived from real order data (15-min cached), with newest as a
-  // fallback so the section is never empty when no orders exist yet.
-  const ranked = useProducts({ sort: "best_sellers", limit: 8 });
-  const fallback = useProducts({ sort: "newest", limit: 8 });
-  const data =
-    ranked.data && ranked.data.items.length > 0 ? ranked.data : fallback.data;
+  // Server-derived from real order data (15-min cached). No newest fallback:
+  // if nothing has sold yet, these are genuinely no best sellers and we hide
+  // the whole section rather than passing off newest products as best sellers.
+  const { data, isLoading } = useProducts({ sort: "best_sellers", limit: 8 });
   const best = data?.items ?? [];
-  const isLoading = ranked.isLoading && fallback.isLoading;
 
   const handleFavorite = (id: string) => {
     if (isFavorite(id)) {
@@ -28,6 +25,9 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
       addFavorite(id);
     }
   };
+
+  // No best sellers yet → hide the section entirely until products start selling.
+  if (!isLoading && best.length === 0) return null;
 
   return (
     <View style={styles.section}>

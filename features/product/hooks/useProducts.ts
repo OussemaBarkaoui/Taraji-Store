@@ -46,13 +46,22 @@ export const useProducts = (
     retry: skipRetryOn4xx,
   });
 
-/** Single product by id. Used by ProductDetailScreen + CustomizeJerseyScreen. */
+/**
+ * Single product by id. Used by ProductDetailScreen + CustomizeJerseyScreen.
+ *
+ * Stock can change between sessions, so the detail view must show fresh data:
+ * `staleTime: 0` + `refetchOnMount: "always"` means every time the screen
+ * mounts (i.e. the user opens the product) we refetch, picking up the latest
+ * per-combo stock. Lists keep their 60s staleTime — they don't drive the
+ * buy decision, the detail screen does.
+ */
 export const useProduct = (id: string | undefined) =>
   useQuery({
     queryKey: productKeys.byId(id ?? ""),
     queryFn: () => productsApi.byId(id!),
     enabled: Boolean(id),
-    staleTime: 1000 * 60,
+    staleTime: 0,
+    refetchOnMount: "always",
     retry: skipRetryOn4xx,
   });
 

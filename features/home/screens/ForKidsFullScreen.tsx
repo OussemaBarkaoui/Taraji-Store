@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Animated,
   Modal,
@@ -14,15 +14,8 @@ import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
-import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
-import {
-  allLeavesForTopLevel,
-  findTopLevelByName,
-} from "@/features/category/lib/tree";
 import HomeProductCard from "@/features/home/components/HomeProductCard";
 import { sectionFullScreenStyles as styles } from "./SectionFullScreen.styles";
-
-const KIDS_TOP_LEVEL = "Kids & Babies";
 
 export default function ForKidsFullScreen() {
   const router = useRouter();
@@ -36,31 +29,23 @@ export default function ForKidsFullScreen() {
   const [maxPrice, setMaxPrice] = useState("");
   const [sortBy, setSortBy] = useState<"none" | "priceLow" | "priceHigh">("none");
 
-  // Resolve "Kids & Babies" top-level → all its leaf names (live taxonomy).
-  const { data: treeData } = useCategoryTree();
-  const kidsLeaves = useMemo(() => {
-    const top = findTopLevelByName(treeData?.items ?? [], KIDS_TOP_LEVEL);
-    return top ? allLeavesForTopLevel(top) : [];
-  }, [treeData]);
-
-  const { data } = useProducts(
-    {
-      categories: kidsLeaves.length > 0 ? kidsLeaves : undefined,
-      q: searchQuery.trim() || undefined,
-      priceMin: minPrice ? parseFloat(minPrice) : undefined,
-      priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
-      sort:
-        sortBy === "priceLow"
-          ? "price_asc"
-          : sortBy === "priceHigh"
-            ? "price_desc"
-            : undefined,
-      limit: 200,
-    },
-    // Hold the request until we know the leaves — otherwise the first
-    // render fetches the whole catalog.
-    { enabled: kidsLeaves.length > 0 },
-  );
+  // Kids products carry an explicit "Kids" category — a single filter returns
+  // exactly the kids catalog. We avoid expanding the "Kids & Babies" taxonomy
+  // to leaf names because those leaves are shared with adult branches and would
+  // leak adult products in via OR-match.
+  const { data } = useProducts({
+    categories: ["Kids"],
+    q: searchQuery.trim() || undefined,
+    priceMin: minPrice ? parseFloat(minPrice) : undefined,
+    priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
+    sort:
+      sortBy === "priceLow"
+        ? "price_asc"
+        : sortBy === "priceHigh"
+          ? "price_desc"
+          : undefined,
+    limit: 200,
+  });
   const finalProducts = data?.items ?? [];
 
   useEffect(() => {

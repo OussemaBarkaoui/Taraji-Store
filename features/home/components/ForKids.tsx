@@ -1,17 +1,9 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { useMemo } from "react";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
-import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
-import {
-  allLeavesForTopLevel,
-  findTopLevelByName,
-} from "@/features/category/lib/tree";
 import ProductCard from "@/features/product/components/ProductCard";
 import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
 import { forKidsStyles as styles } from "./ForKids.styles";
-
-const KIDS_TOP_LEVEL = "Kids & Babies";
 
 type Props = {
   onPress: (id: string) => void;
@@ -19,30 +11,21 @@ type Props = {
 };
 
 /**
- * "For Kids" home rail. Filtered by the live `Kids & Babies` top-level
- * category — we expand it to its leaf names and pass them as `categories`
- * to `/products`, which already does OR-match. This stays in sync as the
- * admin edits the taxonomy.
+ * "For Kids" home rail. Kids products carry an explicit `"Kids"` category, so
+ * a single `categories=Kids` filter returns exactly the kids catalog.
+ *
+ * We deliberately do NOT expand the `Kids & Babies` taxonomy to its leaf names:
+ * those leaves (e.g. "T-Shirts & Polos", "Jackets & Puffer Jackets") are shared
+ * with the adult Teamwear/Fashion branches, so an OR-match on leaf names leaks
+ * adult products in. The single "Kids" tag avoids that collision.
  */
 export default function ForKids({ onPress, onSeeAll }: Props) {
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
-  // Resolve the "Kids & Babies" top-level → its full set of leaf names.
-  const { data: treeData, isLoading: treeLoading } = useCategoryTree();
-  const kidsLeaves = useMemo(() => {
-    const top = findTopLevelByName(treeData?.items ?? [], KIDS_TOP_LEVEL);
-    return top ? allLeavesForTopLevel(top) : [];
-  }, [treeData]);
-
-  // Hold the products query until we know which leaves to filter by —
-  // otherwise we'd briefly fetch the whole catalog.
-  const { data, isLoading: productsLoading } = useProducts(
-    { categories: kidsLeaves, limit: 12 },
-    { enabled: kidsLeaves.length > 0 },
-  );
-
-  const isLoading =
-    treeLoading || (kidsLeaves.length > 0 && productsLoading);
+  const { data, isLoading } = useProducts({
+    categories: ["Kids"],
+    limit: 200,
+  });
   const best = data?.items ?? [];
 
   const handleFavorite = (id: string) => {
@@ -53,8 +36,8 @@ export default function ForKids({ onPress, onSeeAll }: Props) {
     }
   };
 
-  // Hide the rail entirely if the live taxonomy doesn't have a Kids top-level.
-  if (!treeLoading && kidsLeaves.length === 0) return null;
+  // Hide the rail entirely once we know there are no kids products.
+  if (!isLoading && best.length === 0) return null;
 
   return (
     <View style={styles.section}>

@@ -24,8 +24,17 @@ const buildParams = (filters: ProductFilters | undefined) => {
   if (filters.category !== undefined) params.category = filters.category;
   if (filters.categories && filters.categories.length > 0) {
     params.categories = filters.categories.join(",");
+    // Only send the mode when AND is requested; backend defaults to "or".
+    if (filters.categoriesMode === "and") {
+      params.categoriesMode = "and";
+    }
     if (__DEV__) {
-      console.log("[products] categories filter:", params.categories);
+      console.log(
+        "[products] categories filter:",
+        params.categories,
+        "mode:",
+        filters.categoriesMode ?? "or",
+      );
     }
   }
   if (filters.collection !== undefined) params.collection = filters.collection;

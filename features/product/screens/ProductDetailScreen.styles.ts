@@ -91,6 +91,12 @@ export const productDetailStyles = StyleSheet.create({
   stockBadgeTextSoldOut: {
     color: "#c62828",
   },
+  stockBadgeLimited: {
+    backgroundColor: "#fff8e1",
+  },
+  stockBadgeTextLimited: {
+    color: "#b9770e",
+  },
   sku: {
     fontSize: scale(12),
     color: "#999",
@@ -135,6 +141,22 @@ export const productDetailStyles = StyleSheet.create({
     flexDirection: "row",
     gap: scale(12),
     marginTop: verticalScale(28),
+  },
+  soldOutEmpty: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    marginTop: verticalScale(28),
+    paddingVertical: verticalScale(16),
+    borderRadius: scale(16),
+    backgroundColor: "#ffebee",
+  },
+  soldOutEmptyText: {
+    color: "#c62828",
+    fontSize: scale(14),
+    fontWeight: "800",
+    letterSpacing: 0.4,
   },
   customizeButton: {
     flexDirection: "row",

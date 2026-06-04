@@ -11,12 +11,22 @@ import {
   View,
 } from "react-native";
 import { showAlert } from "@/shared/components/ConfirmDialog";
-import { useCallback, useMemo, useRef, useState } from "react";
+import { showToast } from "@/shared/components/Toast";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useProduct } from "@/features/product/hooks/useProducts";
 import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
+import { ApiError } from "@/features/auth/api/client";
+import {
+  availableColors as getAvailableColors,
+  availableSizesFor,
+  DEFAULT_COLOR,
+  hasStockData,
+  isCombinationInStock,
+  isFullySoldOut as getIsFullySoldOut,
+} from "@/features/product/lib/stock";
 import {
   productDetailStyles as styles,
   SCREEN_WIDTH,
@@ -52,6 +62,46 @@ export default function ProductDetailScreen() {
     return names.map((label) => ({ label, hex: resolveColorHex(label) }));
   }, [product]);
 
+  /* ── Per-combo stock ──────────────────────────────────────────
+   * `stock` is the source of truth for which buttons are tappable. When the
+   * product has no `stock` array (older responses), `hasStock` is false and we
+   * fall back to legacy behavior: nothing is disabled, no auto-selection. */
+  const hasStock = hasStockData(product);
+  // Products without colorVariants key their stock under "Default".
+  const effectiveColor = colorOptions.length > 0 ? selectedColor : DEFAULT_COLOR;
+
+  const availableColorList = useMemo(
+    () => (hasStock ? getAvailableColors(product) : undefined),
+    [product, hasStock],
+  );
+
+  const availableSizeList = useMemo(
+    () => (hasStock ? availableSizesFor(product, effectiveColor) : undefined),
+    [product, hasStock, effectiveColor],
+  );
+
+  const fullySoldOut = getIsFullySoldOut(product);
+
+  /* ── Pre-select the first in-stock (color, size) combo on load ──
+   * Runs once per product. If nothing is in stock we leave selections empty
+   * and the screen renders the sold-out state. Legacy products (no stock data)
+   * keep the old behavior: no auto-selection. */
+  const didInitRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!product || !hasStock) return;
+    if (didInitRef.current === product.id) return;
+    didInitRef.current = product.id;
+
+    const hasVariants = colorOptions.length > 0;
+    const initialColor = hasVariants
+      ? (getAvailableColors(product)[0] ?? "")
+      : DEFAULT_COLOR;
+    const initialSize = availableSizesFor(product, initialColor)[0] ?? "";
+
+    if (hasVariants) setSelectedColor(initialColor);
+    setSelectedSize(initialSize);
+  }, [product, hasStock, colorOptions.length]);
+
   /* ── Derive images from selected color variant ── */
   const allImages = useMemo(() => {
     if (!product) return [];
@@ -84,13 +134,24 @@ export default function ProductDetailScreen() {
   const handleSelectColor = useCallback(
     (color: string) => {
       setSelectedColor(color);
+
+      // Re-evaluate size for the new color: a size in stock for the old color
+      // may be sold out for this one. Keep the current size if still available,
+      // otherwise fall back to the first in-stock size (or clear).
+      if (hasStockData(product)) {
+        const sizes = availableSizesFor(product, color);
+        setSelectedSize((prev) =>
+          sizes.includes(prev) ? prev : (sizes[0] ?? ""),
+        );
+      }
+
       setActiveIndex(0);
       activeIndexRef.current = 0;
       heroScrollRef.current?.scrollTo({ x: 0, animated: false });
       thumbScrollRef.current?.scrollTo({ x: 0, animated: false });
       thumbScales.forEach((s, i) => s.setValue(i === 0 ? 1 : 0.85));
     },
-    [thumbScales],
+    [thumbScales, product],
   );
 
   const dismiss = useCallback(() => {
@@ -193,9 +254,20 @@ export default function ProductDetailScreen() {
 
   const isSoldOut = product?.stockLabel === "Sold Out";
 
-  const handleAddToCart = useCallback(() => {
+  // Is the currently selected (color, size) buyable? With stock data, check the
+  // exact combo. Without it (legacy), fall back to the coarse stockLabel.
+  const selectedComboInStock = hasStock
+    ? Boolean(selectedSize) &&
+      isCombinationInStock(product, effectiveColor, selectedSize)
+    : !isSoldOut;
+
+  // Disabled unless: not fully sold out, a size is chosen, and the combo has stock.
+  const canAddToCart =
+    Boolean(product) && !fullySoldOut && Boolean(selectedSize) && selectedComboInStock;
+
+  const handleAddToCart = useCallback(async () => {
     if (!product) return;
-    if (isSoldOut) return;
+    if (fullySoldOut) return;
 
     const missing: string[] = [];
     if (colorOptions.length > 0 && !selectedColor) missing.push("color");
@@ -209,15 +281,36 @@ export default function ProductDetailScreen() {
       return;
     }
 
-    addToCart({
-      productId: product.id,
-      size: selectedSize,
-      // Backend rejects empty color. For products without color variants,
-      // fall back to "Default" so dedup on (productId, size, color) still works.
-      color: selectedColor || "Default",
-      quantity,
-    });
-    dismiss();
+    // Defense in depth: never POST a sold-out combo.
+    if (hasStock && !isCombinationInStock(product, effectiveColor, selectedSize)) {
+      showToast({
+        kind: "warning",
+        title: "That size just sold out — try another.",
+      });
+      return;
+    }
+
+    try {
+      await addToCart({
+        productId: product.id,
+        size: selectedSize,
+        // Backend rejects empty color. For products without color variants,
+        // fall back to "Default" so dedup on (productId, size, color) still works.
+        color: selectedColor || DEFAULT_COLOR,
+        quantity,
+      });
+      dismiss();
+    } catch (err) {
+      // Stock raced out between fetch and POST — backend rejected with 422.
+      if (err instanceof ApiError && err.status === 422) {
+        showToast({
+          kind: "warning",
+          title: "That size just sold out — try another.",
+        });
+        return;
+      }
+      throw err;
+    }
   }, [
     addToCart,
     product,
@@ -226,7 +319,9 @@ export default function ProductDetailScreen() {
     quantity,
     dismiss,
     colorOptions.length,
-    isSoldOut,
+    fullySoldOut,
+    hasStock,
+    effectiveColor,
   ]);
 
   return (
@@ -279,6 +374,7 @@ export default function ProductDetailScreen() {
                 options={colorOptions}
                 selectedColor={selectedColor}
                 onSelectColor={handleSelectColor}
+                availableColors={availableColorList}
               />
             ) : null}
 
@@ -288,6 +384,7 @@ export default function ProductDetailScreen() {
                 sizes={product.sizes}
                 selectedSize={selectedSize}
                 onSelectSize={setSelectedSize}
+                availableSizes={availableSizeList}
               />
 
               {/* Title + Stock badge */}
@@ -297,13 +394,19 @@ export default function ProductDetailScreen() {
                   <View
                     style={[
                       styles.stockBadge,
-                      isSoldOut && styles.stockBadgeSoldOut,
+                      product.stockLabel === "Sold Out" &&
+                        styles.stockBadgeSoldOut,
+                      product.stockLabel === "Limited" &&
+                        styles.stockBadgeLimited,
                     ]}
                   >
                     <Text
                       style={[
                         styles.stockBadgeText,
-                        isSoldOut && styles.stockBadgeTextSoldOut,
+                        product.stockLabel === "Sold Out" &&
+                          styles.stockBadgeTextSoldOut,
+                        product.stockLabel === "Limited" &&
+                          styles.stockBadgeTextLimited,
                       ]}
                     >
                       {product.stockLabel}
@@ -337,27 +440,43 @@ export default function ProductDetailScreen() {
               <Text style={styles.description}>{product.description}</Text>
 
               {/* ── ACTION BUTTONS ROW ── */}
-              <View style={styles.actionRow}>
-                {/* Add to Cart */}
-                <TouchableOpacity
-                  style={[
-                    styles.addButton,
-                    isSoldOut && styles.actionBtnDisabled,
-                  ]}
-                  activeOpacity={0.85}
-                  onPress={handleAddToCart}
-                  disabled={isSoldOut}
-                >
-                  <Text
-                    style={[
-                      styles.addButtonText,
-                      isSoldOut && styles.actionBtnDisabledText,
-                    ]}
-                  >
-                    {isSoldOut ? "Sold Out" : "Add to Cart"}
+              {fullySoldOut ? (
+                // Fully sold out: no buyable combo — hide Add-to-Cart entirely.
+                <View style={styles.soldOutEmpty}>
+                  <Ionicons
+                    name="ban-outline"
+                    size={scale(18)}
+                    color="#c62828"
+                  />
+                  <Text style={styles.soldOutEmptyText}>
+                    This product is sold out.
                   </Text>
-                </TouchableOpacity>
-              </View>
+                </View>
+              ) : (
+                <View style={styles.actionRow}>
+                  {/* Add to Cart — disabled when the selected combo has no stock */}
+                  <TouchableOpacity
+                    style={[
+                      styles.addButton,
+                      !canAddToCart && styles.actionBtnDisabled,
+                    ]}
+                    activeOpacity={0.85}
+                    onPress={handleAddToCart}
+                    disabled={!canAddToCart}
+                  >
+                    <Text
+                      style={[
+                        styles.addButtonText,
+                        !canAddToCart && styles.actionBtnDisabledText,
+                      ]}
+                    >
+                      {!selectedComboInStock && selectedSize
+                        ? "Sold Out"
+                        : "Add to Cart"}
+                    </Text>
+                  </TouchableOpacity>
+                </View>
+              )}
             </View>
           </ScrollView>
         )}

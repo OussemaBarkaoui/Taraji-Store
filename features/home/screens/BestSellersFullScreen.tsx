@@ -40,18 +40,14 @@ export default function BestSellersFullScreen() {
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
   };
-  // Real best-sellers from order data; fall back to "newest" when no orders
-  // exist yet so the page is never empty. User-chosen price sort overrides.
-  const ranked = useProducts({
+  // Real best-sellers from order data — no "newest" fallback, so we never pass
+  // off newest products as best sellers. When empty (no sales, or no search
+  // match) the existing "No products found" empty state renders instead.
+  // User-chosen price sort overrides the best_sellers ranking.
+  const { data } = useProducts({
     ...sharedFilters,
     sort: userPriceSort ?? "best_sellers",
   });
-  const fallback = useProducts({
-    ...sharedFilters,
-    sort: userPriceSort ?? "newest",
-  });
-  const data =
-    ranked.data && ranked.data.items.length > 0 ? ranked.data : fallback.data;
   const finalProducts = data?.items ?? [];
 
   useEffect(() => {

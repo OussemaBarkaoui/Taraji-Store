@@ -39,4 +39,10 @@ export const sizeSelectorStyles = StyleSheet.create({
     color: RED,
     fontWeight: "800",
   },
+  sizeChipDisabled: {
+    opacity: 0.3,
+  },
+  sizeTextDisabled: {
+    textDecorationLine: "line-through",
+  },
 });

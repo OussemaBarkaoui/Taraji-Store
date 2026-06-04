@@ -12,6 +12,12 @@ type ColorPickerProps = {
   options: ColorOption[];
   selectedColor: string;
   onSelectColor: (color: string) => void;
+  /**
+   * Colors that have stock. When provided, any color NOT in this list is
+   * rendered disabled (greyed, not tappable). When omitted, all are enabled
+   * (legacy behavior for responses without per-combo stock).
+   */
+  availableColors?: string[];
 };
 
 /**
@@ -34,6 +40,7 @@ export function ColorPicker({
   options,
   selectedColor,
   onSelectColor,
+  availableColors,
 }: ColorPickerProps) {
   const activeOption = options.find((c) => c.label === selectedColor);
   // Any near-white hex (e.g. #fff, #fafafa) would be invisible on the white
@@ -51,16 +58,21 @@ export function ColorPicker({
       <View style={styles.colorRow}>
         {options.map((c) => {
           const isActive = c.label === selectedColor;
+          const isDisabled = availableColors
+            ? !availableColors.includes(c.label)
+            : false;
           return (
             <TouchableOpacity
               key={c.label}
               onPress={() => onSelectColor(c.label)}
               activeOpacity={0.8}
+              disabled={isDisabled}
               style={[
                 styles.colorSwatch,
                 { backgroundColor: c.hex },
                 isActive && styles.colorSwatchActive,
                 isLight(c.hex) && styles.colorSwatchWhite,
+                isDisabled && styles.colorSwatchDisabled,
               ]}
             >
               {isActive && (
@@ -70,6 +82,7 @@ export function ColorPicker({
                   color={isLight(c.hex) ? "#333" : "#fff"}
                 />
               )}
+              {isDisabled && <View style={styles.colorSwatchStrike} />}
             </TouchableOpacity>
           );
         })}

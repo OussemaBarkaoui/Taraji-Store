@@ -37,6 +37,17 @@ export const colorPickerStyles = StyleSheet.create({
     borderWidth: 1.5,
     borderColor: "#ddd",
   },
+  colorSwatchDisabled: {
+    opacity: 0.3,
+  },
+  // Diagonal line through a sold-out swatch for extra clarity.
+  colorSwatchStrike: {
+    position: "absolute",
+    width: scale(44),
+    height: 1.5,
+    backgroundColor: "#777",
+    transform: [{ rotate: "-45deg" }],
+  },
   colorLabel: {
     marginTop: verticalScale(6),
     fontSize: scale(12),

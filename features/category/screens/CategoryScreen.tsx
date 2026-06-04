@@ -18,8 +18,6 @@ import { useProducts } from "@/features/product/hooks/useProducts";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
 import {
-  allLeavesForTopLevel,
-  collectLeaves,
   findTopLevelByName,
   subcategoryChips,
 } from "@/features/category/lib/tree";
@@ -77,24 +75,25 @@ export default function CategoryScreen() {
     return () => clearTimeout(t);
   }, [searchQuery]);
 
-  // Build the category-leaf filter:
-  //   - top + sub picked   → leaves of that subcategory chip (1 or more)
-  //   - top + no sub       → all leaves of the top-level group
-  //   - no top yet (tree still loading) → no filter, products fetch will be
-  //     re-issued once `top` resolves and `categoryFilter` changes
-  const categoryFilter: string[] = useMemo(() => {
+  // Build the category filter (Option B — top-level tag + AND mode):
+  //   - top + no sub → [topName]                 → OR/default, the top-level tag
+  //   - top + sub    → [topName, subName] + AND   → must carry BOTH tags
+  // No leaf expansion: every product is tagged with its top-level name, so
+  // AND(top, sub) is unambiguous even when a sub name (e.g. "T-Shirts & Polos")
+  // is shared across top-levels.
+  const categoryNames: string[] = useMemo(() => {
     if (!top) return [];
-    if (!subLabel) return allLeavesForTopLevel(top);
-    const chip = subs.find((c) => c.name === subLabel);
-    return chip ? collectLeaves(chip) : [];
-  }, [top, subs, subLabel]);
+    return subLabel ? [top.name, subLabel] : [top.name];
+  }, [top, subLabel]);
 
   const isSearching = debouncedQuery.length > 0;
+  const useAndMode = !isSearching && Boolean(subLabel);
 
   const { data, isLoading, isError } = useProducts({
     q: debouncedQuery || undefined,
     categories:
-      !isSearching && categoryFilter.length > 0 ? categoryFilter : undefined,
+      !isSearching && categoryNames.length > 0 ? categoryNames : undefined,
+    categoriesMode: useAndMode ? "and" : undefined,
     priceMin: minPrice ? parseFloat(minPrice) : undefined,
     priceMax: maxPrice ? parseFloat(maxPrice) : undefined,
     sort:
