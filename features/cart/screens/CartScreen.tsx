@@ -11,6 +11,7 @@ import {
 } from 'react-native';
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
+import { useRedeemedCoupons } from '@/features/loyalty/store/redeemedCoupons';
 import { showAlert, showConfirm } from '@/shared/components/ConfirmDialog';
 import { CartScreensStyles } from './CartScreen.styles';
 
@@ -39,6 +40,7 @@ export default function CartScreen() {
     removeCoupon,
   } = useCart();
   const [couponInput, setCouponInput] = useState('');
+  const removeLocalCoupon = useRedeemedCoupons((s) => s.remove);
 
   const handleRemove = async (
     lineId: string | undefined,
@@ -91,6 +93,10 @@ export default function CartScreen() {
         tone: 'success',
       });
     } else {
+      // The code was rejected (expired, used, deactivated…). If it's one of the
+      // user's locally-cached redeemed coupons, drop it so the dead code stops
+      // showing as "Active" in My Coupons.
+      removeLocalCoupon(code);
       showAlert({
         title: 'Invalid coupon',
         message: result.message ?? 'This coupon code is not valid',
