@@ -9,8 +9,6 @@ import { LinearGradient } from "expo-linear-gradient";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
 import { PeriodSelector } from "@/features/loyalty/components/PeriodSelector";
-import { MyRankRow } from "@/features/loyalty/components/MyRankRow";
-import { DistanceToNext } from "@/features/loyalty/components/DistanceToNext";
 import {
   useLeaderboard,
   useMyRank,
@@ -99,6 +97,45 @@ export function Leaderboard() {
           selector is the primary navigation for this view, and the API
           already paginates with `limit`. */}
       <PeriodSelector value={period} onChange={setPeriod} />
+
+      {/* Your standing — surfaced up top so you see yourself first, not last. */}
+      {myRank && (
+        <View style={standStyles.card}>
+          <View style={standStyles.badge}>
+            <Text style={standStyles.badgeText}>
+              {myRank.rank != null ? `#${myRank.rank}` : "—"}
+            </Text>
+          </View>
+          <View style={{ flex: 1 }}>
+            <Text style={standStyles.title}>
+              {myRank.rank != null
+                ? `You're #${myRank.rank} of ${myRank.totalUsers.toLocaleString()}`
+                : "You're not ranked yet"}
+            </Text>
+            <Text style={standStyles.sub} numberOfLines={1}>
+              {myRank.rank == null
+                ? "Earn points to climb the leaderboard."
+                : myRank.rank === 1
+                  ? "Top of the board — defend your lead 🏆"
+                  : myRank.pointsToNextRank
+                    ? `${myRank.pointsToNextRank.toLocaleString()} pts to pass ${
+                        myRank.nextRankFirstName
+                          ? `${myRank.nextRankFirstName} ${
+                              myRank.nextRankLastNameInitial ?? ""
+                            }`.trim()
+                          : `#${myRank.rank - 1}`
+                      }`
+                    : "Keep earning to climb"}
+            </Text>
+          </View>
+          <View style={standStyles.ptsWrap}>
+            <Text style={standStyles.pts}>
+              {myRank.points.toLocaleString()}
+            </Text>
+            <Text style={standStyles.ptsLabel}>PTS</Text>
+          </View>
+        </View>
+      )}
 
       <View style={styles.podiumCard}>
         <LinearGradient
@@ -202,7 +239,9 @@ export function Leaderboard() {
               <LeaderRow key={entry.rank} entry={entry} index={i} />
             ))}
 
-            {me && (
+            {/* Only show the in-list "YOUR RANK" row when the user is NOT on
+                the podium — otherwise they'd appear twice (podium + here). */}
+            {me && me.rank > 3 && (
               <>
                 <View style={styles.divider}>
                   <View style={styles.divLine} />
@@ -214,9 +253,6 @@ export function Leaderboard() {
                 <LeaderRow entry={me} index={rest.length + 1} />
               </>
             )}
-
-            <DistanceToNext myRank={myRank} />
-            {myRank && <MyRankRow data={myRank} />}
           </View>
         )}
       </View>
@@ -265,6 +301,55 @@ function SkeletonPodium() {
     </View>
   );
 }
+
+const standStyles = StyleSheet.create({
+  card: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: COLORS.HEADER,
+    borderRadius: scale(16),
+    paddingVertical: verticalScale(12),
+    paddingHorizontal: scale(14),
+    marginBottom: verticalScale(14),
+    gap: scale(12),
+  },
+  badge: {
+    minWidth: scale(40),
+    height: scale(40),
+    borderRadius: scale(20),
+    paddingHorizontal: scale(6),
+    backgroundColor: COLORS.GOLD,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  badgeText: {
+    fontSize: scale(14),
+    fontWeight: "900",
+    color: "#0b0b0b",
+  },
+  title: {
+    fontSize: scale(13.5),
+    fontWeight: "800",
+    color: "#fff",
+  },
+  sub: {
+    fontSize: scale(11),
+    color: "rgba(255,255,255,0.65)",
+    marginTop: verticalScale(2),
+  },
+  ptsWrap: { alignItems: "flex-end" },
+  pts: {
+    fontSize: scale(15),
+    fontWeight: "900",
+    color: COLORS.GOLD,
+  },
+  ptsLabel: {
+    fontSize: scale(8.5),
+    fontWeight: "800",
+    color: "rgba(255,255,255,0.5)",
+    letterSpacing: 0.6,
+  },
+});
 
 const skelStyles = StyleSheet.create({
   avatar: {

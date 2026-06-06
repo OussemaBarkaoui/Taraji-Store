@@ -91,9 +91,10 @@ export default function OrderDetailScreen() {
     );
   }
 
-  // Header pill reflects PAYMENT status (paid / unpaid / refunded). The
-  // fulfillment lifecycle lives in the timeline card further down.
-  const tone = paymentPresentation(order.paymentStatus);
+  // Header pill reflects the FULFILLMENT status (pending → delivered). The
+  // payment status lives in the shipping-address card below, and the full
+  // fulfillment lifecycle is in the timeline card.
+  const tone = statusPresentation(order.orderStatus);
   const shortId = order._id.slice(-6).toUpperCase();
   const itemCount = order.items.reduce((sum, l) => sum + l.quantity, 0);
 

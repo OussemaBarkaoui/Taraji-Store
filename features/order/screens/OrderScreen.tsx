@@ -1,10 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { RefreshControl, ScrollView, View } from "react-native";
+import { Animated, RefreshControl, ScrollView, View } from "react-native";
+import { useQueryClient } from "@tanstack/react-query";
 import { verticalScale } from "@/shared/utils/responsive";
 import { showToast } from "@/shared/components/Toast";
 import { OrderHeader } from "@/features/order/components/OrderHeader";
+import { OrderTabs, type OrderTabKey } from "@/features/order/components/OrderTabs";
 import { Leaderboard } from "@/features/order/components/Leaderboard";
 import { RecentOrders } from "@/features/order/components/RecentOrders";
+import { orderKeys } from "@/features/order/hooks/useOrders";
 import { PointsHeader } from "@/features/loyalty/components/PointsHeader";
 import { PointsHistory } from "@/features/loyalty/components/PointsHistory";
 import {
@@ -16,7 +19,11 @@ import { orderScreenStyles as styles } from "./OrderScreen.styles";
 
 export default function OrderScreen() {
   const [refreshing, setRefreshing] = useState(false);
+  // The bottom tab is called "Orders", so land on My Orders — that's what a
+  // user expects to see first. Rewards/Ranking are one tap away.
+  const [activeTab, setActiveTab] = useState<OrderTabKey>("orders");
   const refreshAll = useRefreshAllLoyalty();
+  const queryClient = useQueryClient();
 
   // Surface a single error toast per screen mount, regardless of which
   // background query failed. Avoids spamming when several queries fail
@@ -37,17 +44,31 @@ export default function OrderScreen() {
       errorToastShownRef.current = true;
       showToast({
         kind: "error",
-        title: "Couldn't load leaderboard",
+        title: "Couldn't load your rewards",
         message: "Pull down to retry.",
       });
     }
   }, [anyError]);
 
+  // Fade content in on each tab switch so the swap feels intentional.
+  const fade = useRef(new Animated.Value(1)).current;
+  useEffect(() => {
+    fade.setValue(0);
+    Animated.timing(fade, {
+      toValue: 1,
+      duration: 220,
+      useNativeDriver: true,
+    }).start();
+  }, [activeTab, fade]);
+
   const onRefresh = async () => {
     setRefreshing(true);
     try {
       errorToastShownRef.current = false;
-      await refreshAll();
+      await Promise.all([
+        refreshAll(),
+        queryClient.invalidateQueries({ queryKey: orderKeys.all }),
+      ]);
     } finally {
       setRefreshing(false);
     }
@@ -57,6 +78,10 @@ export default function OrderScreen() {
     <View style={styles.screen}>
       <OrderHeader />
 
+      <View style={styles.tabsWrap}>
+        <OrderTabs value={activeTab} onChange={setActiveTab} />
+      </View>
+
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={styles.scroll}
@@ -64,10 +89,19 @@ export default function OrderScreen() {
           <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
         }
       >
-        <PointsHeader />
-        <Leaderboard />
-        <PointsHistory />
-        <RecentOrders />
+        <Animated.View style={{ opacity: fade }}>
+          {activeTab === "rewards" && (
+            <>
+              <PointsHeader />
+              <PointsHistory />
+            </>
+          )}
+
+          {activeTab === "ranking" && <Leaderboard />}
+
+          {activeTab === "orders" && <RecentOrders standalone />}
+        </Animated.View>
+
         {/* Clear the bottom tab bar with breathing room. */}
         <View style={{ height: verticalScale(140) }} />
       </ScrollView>
