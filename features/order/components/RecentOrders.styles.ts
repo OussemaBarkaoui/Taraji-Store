@@ -18,6 +18,27 @@ export const recentOrdersStyles = StyleSheet.create({
   },
   seeAll: { fontSize: scale(13), fontWeight: "600", color: COLORS.GOLD },
 
+  // Standalone "My Orders" tab empty state
+  emptyState: {
+    alignItems: "center",
+    justifyContent: "center",
+    paddingTop: verticalScale(70),
+    paddingHorizontal: scale(40),
+  },
+  emptyTitle: {
+    fontSize: scale(16),
+    fontWeight: "800",
+    color: COLORS.TEXT,
+    marginTop: verticalScale(12),
+  },
+  emptySubtitle: {
+    fontSize: scale(12.5),
+    color: COLORS.MUTED,
+    textAlign: "center",
+    marginTop: verticalScale(6),
+    lineHeight: scale(18),
+  },
+
   txCard: {
     backgroundColor: COLORS.WHITE,
     borderRadius: scale(16),
@@ -29,19 +50,66 @@ export const recentOrdersStyles = StyleSheet.create({
     shadowRadius: 4,
   },
   txRow: {
-    flexDirection: "row",
-    alignItems: "center",
     paddingVertical: verticalScale(12),
     paddingHorizontal: scale(14),
   },
+  txMain: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   txBorder: { borderBottomWidth: 1, borderBottomColor: "#f0f0f0" },
-  txIcon: {
-    width: scale(40),
-    height: scale(40),
+  txImageWrap: {
+    marginRight: scale(12),
+  },
+  txImage: {
+    width: scale(46),
+    height: scale(46),
     borderRadius: scale(10),
+    backgroundColor: "#f2f2f2",
+  },
+  txImageFallback: {
     alignItems: "center",
     justifyContent: "center",
-    marginRight: scale(12),
+    backgroundColor: "rgba(249,180,24,0.12)",
+  },
+  // "+N" badge for multi-product orders, pinned to the photo's corner.
+  moreBadge: {
+    position: "absolute",
+    right: scale(-5),
+    bottom: scale(-5),
+    minWidth: scale(20),
+    height: scale(20),
+    borderRadius: scale(10),
+    paddingHorizontal: scale(4),
+    backgroundColor: COLORS.HEADER,
+    borderWidth: 1.5,
+    borderColor: COLORS.WHITE,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  moreBadgeText: {
+    fontSize: scale(10),
+    fontWeight: "800",
+    color: COLORS.GOLD,
+  },
+  buyAgainBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(6),
+    alignSelf: "flex-end",
+    marginTop: verticalScale(10),
+    paddingVertical: verticalScale(7),
+    paddingHorizontal: scale(14),
+    borderRadius: scale(10),
+    backgroundColor: COLORS.HEADER,
+    minWidth: scale(110),
+  },
+  buyAgainText: {
+    fontSize: scale(12),
+    fontWeight: "800",
+    color: COLORS.GOLD,
+    letterSpacing: 0.3,
   },
   txInfo: { flex: 1 },
   txTitle: { fontSize: scale(13), fontWeight: "600", color: COLORS.TEXT },
@@ -75,5 +143,11 @@ export const recentOrdersStyles = StyleSheet.create({
     paddingVertical: verticalScale(16),
     color: COLORS.MUTED,
     fontSize: scale(12),
+  },
+  skeletonRow: {
+    height: verticalScale(58),
+    marginHorizontal: scale(12),
+    marginVertical: verticalScale(8),
+    borderRadius: scale(10),
   },
 });

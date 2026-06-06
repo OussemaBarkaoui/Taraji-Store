@@ -5,7 +5,10 @@ import type {
   LoyaltyPeriod,
   LoyaltyTransaction,
   MyRank,
+  RedeemResult,
+  Reward,
   Season,
+  UserCoupon,
 } from "../types/loyalty";
 
 export const loyaltyApi = {
@@ -48,5 +51,37 @@ export const loyaltyApi = {
       _skipErrorToast: true,
     } as any);
     return data;
+  },
+
+  /** Catalog of rewards the user can redeem points for. */
+  rewards: async () => {
+    const { data } = await apiClient.get<{ items: Reward[] }>(
+      "/loyalty/rewards",
+      { _skipErrorToast: true } as any,
+    );
+    return data.items;
+  },
+
+  /**
+   * Redeem a reward. The server deducts the points and issues a coupon code.
+   * `_skipErrorToast` so the screen can show specific messages (e.g. not
+   * enough points = 422, reward unavailable = 409).
+   */
+  redeem: async (rewardId: string) => {
+    const { data } = await apiClient.post<RedeemResult>(
+      "/loyalty/redeem",
+      { rewardId },
+      { _skipErrorToast: true } as any,
+    );
+    return data;
+  },
+
+  /** Coupons owned by the current user (active / used / expired). */
+  myCoupons: async () => {
+    const { data } = await apiClient.get<{ items: UserCoupon[] }>(
+      "/loyalty/coupons",
+      { _skipErrorToast: true } as any,
+    );
+    return data.items;
   },
 };

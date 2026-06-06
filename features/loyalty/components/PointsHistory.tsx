@@ -33,6 +33,8 @@ const describe = (
       return { title: `Order #${orderShort} refunded` };
     case "signup_bonus":
       return { title: "Welcome bonus 🎉" };
+    case "reward_redemption":
+      return { title: tx.note?.trim() || "Reward redeemed 🎁" };
     case "admin_adjustment":
       return { title: tx.note?.trim() || "Adjustment" };
     default:

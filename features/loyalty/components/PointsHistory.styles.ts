@@ -64,8 +64,10 @@ export const pointsHistoryStyles = StyleSheet.create({
   amountPositive: {
     color: "#2e7d32",
   },
+  // Amber, not red — red + white is the rival's palette. Amber still reads
+  // as a deduction without it.
   amountNegative: {
-    color: COLORS.RED,
+    color: "#c77f0e",
   },
   empty: {
     paddingVertical: verticalScale(24),
