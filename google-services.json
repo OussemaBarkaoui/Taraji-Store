@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "461356890761",
+    "project_id": "taraji-store-e9457",
+    "storage_bucket": "taraji-store-e9457.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:461356890761:android:41a1edfed4bf19862ca458",
+        "android_client_info": {
+          "package_name": "com.taraji.mobile"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBfYEM6iWuLEaz9djaLgsgbLQkZcQqiYoc"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
