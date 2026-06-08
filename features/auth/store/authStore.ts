@@ -37,9 +37,13 @@ export const useAuthStore = create<AuthState>()(
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
       }),
-      onRehydrateStorage: () => (state) => {
-        state?.isHydrated && state;
-        if (state) state.isHydrated = true;
+      // Mark hydration complete via setState (not direct mutation) so
+      // subscribers re-render — the splash gate in app/_layout.tsx and the
+      // entry redirect in app/index.tsx depend on this flipping to true.
+      // Runs after storage resolves on success OR error, so the app never
+      // hangs on the splash screen.
+      onRehydrateStorage: () => () => {
+        useAuthStore.setState({ isHydrated: true });
       },
     },
   ),

@@ -8,7 +8,7 @@
     "splash": {
       "image": "./assets/tarajiapplogo.png",
       "resizeMode": "contain",
-      "backgroundColor": "#00000000"
+      "backgroundColor": "#9b1917"
     },
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -36,10 +36,10 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/tarajiLogo.png",
-          "imageWidth": 200,
+          "image": "./assets/tarajiapplogo.png",
+          "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#ffffff"
+          "backgroundColor": "#9b1917"
         }
       ],
       "expo-font",

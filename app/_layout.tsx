@@ -1,16 +1,23 @@
 import { Stack, router } from "expo-router";
 import { useFonts } from "expo-font";
+import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { CartProvider } from "@/features/cart/context/CartContext";
 import { FavoritesProvider } from "@/features/favorites/context/FavoritesContext";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import { queryClient } from "@/features/auth/api";
 import { setOnUnauthorized, setToastHandler } from "@/features/auth/api/client";
 import { usePushNotifications } from "@/features/notifications/usePushNotifications";
 import ToastHost, { showToast } from "@/shared/components/Toast";
 import ConfirmHost from "@/shared/components/ConfirmDialog";
+
+// Keep the native splash visible until BOTH the font and the persisted session
+// are ready, so the entry redirect (app/index.tsx) is never made against a
+// not-yet-hydrated auth store.
+SplashScreen.preventAutoHideAsync().catch(() => {});
 
 const asyncPersister = createAsyncStoragePersister({
   storage: AsyncStorage,
@@ -28,6 +35,10 @@ export default function RootLayout() {
     "BebasNeue": require("@/assets/fonts/BebasNeue-Regular.ttf"),
   });
 
+  // Whether the persisted auth session has finished loading from storage.
+  const authHydrated = useAuthStore((s) => s.isHydrated);
+  const appReady = fontsLoaded && authHydrated;
+
   // Push notifications — registers the device token with the backend when
   // the user is logged in, and routes notification taps to the right screen.
   usePushNotifications();
@@ -41,7 +52,12 @@ export default function RootLayout() {
     };
   }, []);
 
-  if (!fontsLoaded) return null;
+  // Hide the native splash only once fonts AND the session are ready.
+  useEffect(() => {
+    if (appReady) SplashScreen.hideAsync().catch(() => {});
+  }, [appReady]);
+
+  if (!appReady) return null;
 
   return (
     <PersistQueryClientProvider
