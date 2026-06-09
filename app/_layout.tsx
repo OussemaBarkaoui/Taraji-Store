@@ -1,7 +1,7 @@
 import { Stack, router } from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -37,7 +37,17 @@ export default function RootLayout() {
 
   // Whether the persisted auth session has finished loading from storage.
   const authHydrated = useAuthStore((s) => s.isHydrated);
-  const appReady = fontsLoaded && authHydrated;
+
+  // Safety net: never let the splash hang. If hydration hasn't reported within
+  // a few seconds (e.g. storage hiccup), proceed anyway — the entry redirect
+  // then falls back to the login route rather than freezing on the splash.
+  const [hydrationTimedOut, setHydrationTimedOut] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setHydrationTimedOut(true), 3000);
+    return () => clearTimeout(t);
+  }, []);
+
+  const appReady = fontsLoaded && (authHydrated || hydrationTimedOut);
 
   // Push notifications — registers the device token with the backend when
   // the user is logged in, and routes notification taps to the right screen.

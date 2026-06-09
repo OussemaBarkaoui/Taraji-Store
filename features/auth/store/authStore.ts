@@ -37,17 +37,21 @@ export const useAuthStore = create<AuthState>()(
         accessToken: state.accessToken,
         refreshToken: state.refreshToken,
       }),
-      // Mark hydration complete via setState (not direct mutation) so
-      // subscribers re-render — the splash gate in app/_layout.tsx and the
-      // entry redirect in app/index.tsx depend on this flipping to true.
-      // Runs after storage resolves on success OR error, so the app never
-      // hangs on the splash screen.
-      onRehydrateStorage: () => () => {
-        useAuthStore.setState({ isHydrated: true });
-      },
     },
   ),
 );
+
+// Flag hydration completion via the persist API. `onFinishHydration` fires
+// AFTER the persisted state is fully merged, so the flag can't be clobbered by
+// the merge that finalizes right after — that race is what left the app stuck
+// on the splash on a cold reopen (when there's a saved session to merge).
+// `hasHydrated()` covers the case where hydration already finished by now.
+useAuthStore.persist.onFinishHydration(() => {
+  useAuthStore.setState({ isHydrated: true });
+});
+if (useAuthStore.persist.hasHydrated()) {
+  useAuthStore.setState({ isHydrated: true });
+}
 
 export const getAccessToken = () => useAuthStore.getState().accessToken;
 export const getRefreshToken = () => useAuthStore.getState().refreshToken;
