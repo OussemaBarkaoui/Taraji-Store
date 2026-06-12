@@ -23,6 +23,7 @@ import { scale } from "@/shared/utils/responsive";
 import { useCart } from "@/features/cart/context/CartContext";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
+import { useNotificationsInbox } from "@/features/notifications/store/notificationsInbox";
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
@@ -39,6 +40,10 @@ export default function HomeScreen() {
   const router = useRouter();
   const { cartItems } = useCart();
   const firstName = useAuthStore((s) => s.user?.firstName);
+  const userId = useAuthStore((s) => s.user?._id) ?? "";
+  const hasUnreadNotifs = useNotificationsInbox((s) =>
+    s.notifications.some((n) => n.userId === userId && !n.read),
+  );
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const [searchQuery, setSearchQuery] = useState("");
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -98,13 +103,16 @@ export default function HomeScreen() {
                 color="#fff"
               />
             </TouchableOpacity>
-            <TouchableOpacity style={homeScreenStyles.headerBtn}>
+            <TouchableOpacity
+              style={homeScreenStyles.headerBtn}
+              onPress={() => router.push("/notifications")}
+            >
               <Ionicons
                 name="notifications-outline"
                 size={scale(20)}
                 color="#fff"
               />
-              <View style={homeScreenStyles.notifDot} />
+              {hasUnreadNotifs && <View style={homeScreenStyles.notifDot} />}
             </TouchableOpacity>
             <TouchableOpacity
               style={homeScreenStyles.headerBtn}
@@ -299,7 +307,7 @@ export default function HomeScreen() {
                 {recommended.length !== 1 ? "s" : ""} available
               </Text>
             </View>
-            <TouchableOpacity>
+            <TouchableOpacity onPress={() => router.push("/recommended")}>
               <Text style={homeScreenStyles.seeAllText}>See All</Text>
             </TouchableOpacity>
           </View>

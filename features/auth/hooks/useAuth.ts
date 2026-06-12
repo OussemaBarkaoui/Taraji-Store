@@ -110,6 +110,18 @@ export const useResetPassword = () =>
       authApi.resetPassword(payload),
   });
 
+export const useDeleteAccount = () => {
+  const queryClient = useQueryClient();
+  const clear = useAuthStore((s) => s.clear);
+  return useMutation({
+    mutationFn: () => authApi.deleteAccount(),
+    onSuccess: () => {
+      clear();
+      queryClient.clear();
+    },
+  });
+};
+
 export const useEditProfile = () => {
   const setUser = useAuthStore((s) => s.setUser);
   const queryClient = useQueryClient();

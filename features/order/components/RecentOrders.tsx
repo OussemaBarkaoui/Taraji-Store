@@ -163,10 +163,7 @@ export function RecentOrders({ standalone = false }: Props) {
           const extraCount = distinctCount - 1;
 
           return (
-            <View
-              key={order._id}
-              style={[styles.txRow, i < recent.length - 1 && styles.txBorder]}
-            >
+            <View key={order._id} style={styles.txRow}>
               <TouchableOpacity
                 style={styles.txMain}
                 activeOpacity={0.7}
@@ -212,6 +209,9 @@ export function RecentOrders({ standalone = false }: Props) {
                   <View
                     style={[styles.statusBadge, { backgroundColor: tone.bg }]}
                   >
+                    <View
+                      style={[styles.statusDot, { backgroundColor: tone.fg }]}
+                    />
                     <Text style={[styles.statusText, { color: tone.fg }]}>
                       {tone.label}
                     </Text>
@@ -225,7 +225,15 @@ export function RecentOrders({ standalone = false }: Props) {
                     {formatOrderDate(order.createdAt)}
                   </Text>
                 </View>
+                <Ionicons
+                  name="chevron-forward"
+                  size={scale(16)}
+                  color="#ccc"
+                  style={styles.txChevron}
+                />
               </TouchableOpacity>
+
+              <View style={styles.txDivider} />
 
               {/* Buy again — re-adds the whole order to the cart */}
               <TouchableOpacity

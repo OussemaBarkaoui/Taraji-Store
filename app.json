@@ -6,9 +6,9 @@
     "orientation": "portrait",
     "icon": "./assets/tarajiLogo.png",
     "splash": {
-      "image": "./assets/tarajiapplogo.png",
+      "image": "./assets/tarajisplashscreen.png",
       "resizeMode": "contain",
-      "backgroundColor": "#9b1917"
+      "backgroundColor": "#bd1020"
     },
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -25,21 +25,18 @@
       "predictiveBackGestureEnabled": false
     },
     "notification": {
-      "icon": "./assets/tarajiapplogo.png",
+      "icon": "./assets/tarajinotif.png",
       "color": "#9b1917"
-    },
-    "web": {
-      "favicon": "./assets/tarajiapplogo.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/tarajiapplogo.png",
+          "image": "./assets/tarajisplashscreen.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#9b1917"
+          "backgroundColor": "#bd1020"
         }
       ],
       "expo-font",
@@ -54,7 +51,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/tarajiapplogo.png",
+          "icon": "./assets/tarajinotif.png",
           "color": "#9b1917"
         }
       ]

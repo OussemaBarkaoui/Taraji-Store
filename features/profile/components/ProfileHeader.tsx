@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { profileHeaderStyles as styles } from "./ProfileHeader.styles";
 
@@ -31,6 +31,12 @@ export function ProfileHeader({
       <View style={styles.headerTop}>
         <Text style={styles.headerTitle}>Profile</Text>
         <View style={styles.headerActions}>
+          <TouchableOpacity
+            style={[styles.settingsBtn, { marginRight: scale(10) }]}
+            onPress={onEditPress}
+          >
+            <Ionicons name="create-outline" size={scale(22)} color="#fff" />
+          </TouchableOpacity>
           <TouchableOpacity style={styles.settingsBtn} onPress={onCartPress}>
             <Ionicons name="cart-outline" size={scale(22)} color="#fff" />
             {cartItemCount > 0 && (
@@ -43,16 +49,9 @@ export function ProfileHeader({
       </View>
 
       <View style={styles.avatarSection}>
-        {user.avatar ? (
-          <Image source={{ uri: user.avatar }} style={styles.avatar} />
-        ) : (
-          <View style={styles.avatarPlaceholder}>
-            <Text style={styles.avatarInitials}>{initials}</Text>
-          </View>
-        )}
-        <TouchableOpacity style={styles.editAvatarBtn} onPress={onEditPress}>
-          <Ionicons name="create-outline" size={scale(14)} color="#fff" />
-        </TouchableOpacity>
+        <View style={styles.avatarPlaceholder}>
+          <Text style={styles.avatarInitials}>{initials}</Text>
+        </View>
       </View>
 
       <Text style={styles.userName}>

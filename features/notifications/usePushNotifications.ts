@@ -1,11 +1,12 @@
 import { useEffect, useRef } from "react";
-import { Platform } from "react-native";
+import { AppState, Platform } from "react-native";
 import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { pushTokensApi } from "./api/pushTokens.api";
+import { useNotificationsInbox } from "./store/notificationsInbox";
 
 /**
  * Show notifications while the app is in the foreground (otherwise the OS
@@ -22,11 +23,15 @@ Notifications.setNotificationHandler({
 
 /** Shape of `data` we ship with every push from the backend. */
 type PushData = {
-  type?: "abandoned-cart" | "promo" | "order-update";
-  /** For type=promo, slug of the collection to open. */
+  type?: "abandoned-cart" | "promo" | "order-update" | "event" | "loyalty";
+  /** For type=promo (new collection), slug of the collection to open. */
   collectionSlug?: string;
   /** For type=order-update, the order id to open. */
   orderId?: string;
+  /** For type=event, slug of the event to open. */
+  eventSlug?: string;
+  /** For type=loyalty, points awarded (display only). */
+  points?: number;
 };
 
 /**
@@ -67,9 +72,10 @@ export function usePushNotifications() {
       try {
         // Android requires a notification channel to actually show a banner.
         if (Platform.OS === "android") {
+          // HIGH so pushes show a heads-up banner, not just a tray entry.
           await Notifications.setNotificationChannelAsync("default", {
             name: "Default",
-            importance: Notifications.AndroidImportance.DEFAULT,
+            importance: Notifications.AndroidImportance.HIGH,
             vibrationPattern: [0, 250, 250, 250],
             lightColor: "#9b1917",
           });
@@ -115,19 +121,78 @@ export function usePushNotifications() {
     };
   }, [accessToken]);
 
+  // ── Inbox capture ──────────────────────────────────────────────
+  // Record every push the device receives so the bell-icon Notifications
+  // screen can list it. Dedupe is by request identifier inside the store.
+  useEffect(() => {
+    const sub = Notifications.addNotificationReceivedListener((notification) =>
+      recordToInbox(notification, false),
+    );
+    return () => sub.remove();
+  }, []);
+
+  // The receive listener only fires in the foreground. Pushes that arrived
+  // while the app was backgrounded/killed sit in the OS tray — sync them into
+  // the inbox on launch and whenever the app returns to the foreground.
+  useEffect(() => {
+    const syncTray = () => {
+      Notifications.getPresentedNotificationsAsync()
+        .then((presented) => {
+          presented.forEach((n) => recordToInbox(n, false));
+        })
+        .catch(() => {});
+    };
+
+    syncTray(); // initial launch
+
+    const sub = AppState.addEventListener("change", (state) => {
+      if (state === "active") syncTray();
+    });
+    return () => sub.remove();
+  }, []);
+
   // ── Tap-to-open routing ────────────────────────────────────────
   useEffect(() => {
     // If the user opened the app *by tapping* a notification while it was
     // killed, the OS hands us the response here.
     Notifications.getLastNotificationResponseAsync().then((res) => {
-      if (res) handleTap(res, router);
+      if (res) {
+        recordToInbox(res.notification, true);
+        handleTap(res, router);
+      }
     });
 
     const sub = Notifications.addNotificationResponseReceivedListener(
-      (response) => handleTap(response, router),
+      (response) => {
+        recordToInbox(response.notification, true);
+        handleTap(response, router);
+      },
     );
     return () => sub.remove();
   }, [router]);
+}
+
+/**
+ * Save a notification into the device inbox. Tapped notifications are stored
+ * as already-read (the user has seen them); foreground receives start unread.
+ */
+function recordToInbox(
+  notification: Notifications.Notification,
+  read: boolean,
+) {
+  const userId = useAuthStore.getState().user?._id ?? "";
+  if (!userId) return; // No session — nothing to scope the entry to.
+
+  const { request } = notification;
+  useNotificationsInbox.getState().add({
+    id: request.identifier,
+    userId,
+    title: request.content.title ?? "Taraji Store",
+    body: request.content.body ?? "",
+    data: (request.content.data ?? {}) as Record<string, unknown>,
+    receivedAt: new Date(notification.date ?? Date.now()).toISOString(),
+    read,
+  });
 }
 
 function handleTap(
@@ -156,6 +221,19 @@ function handleTap(
       } else {
         router.push("/(tabs)/home");
       }
+      return;
+    case "event":
+      if (data.eventSlug) {
+        router.push({
+          pathname: "/event/[slug]",
+          params: { slug: data.eventSlug },
+        });
+      } else {
+        router.push("/(tabs)/home");
+      }
+      return;
+    case "loyalty":
+      router.push("/rewards");
       return;
     default:
       // Unknown / generic push — open the app to home.

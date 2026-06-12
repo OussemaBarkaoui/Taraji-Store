@@ -68,6 +68,8 @@ export type Order = {
   userId: string;
   items: OrderLine[];
   shippingAddress: ShippingAddress;
+  /** Present when the customer used a separate billing address at checkout. */
+  billingAddress?: ShippingAddress;
   subtotal: number;
   shippingFee: number;
   total: number;
@@ -87,6 +89,11 @@ export type Order = {
 
 export type CheckoutInput = {
   shippingAddress: ShippingAddress;
+  /**
+   * Optional separate billing address. When omitted, the backend should treat
+   * billing as identical to `shippingAddress`.
+   */
+  billingAddress?: ShippingAddress;
   paymentMethod: PaymentMethod;
   note?: string;
 };

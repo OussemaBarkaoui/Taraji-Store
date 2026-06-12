@@ -18,7 +18,7 @@ export const orderTabsStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     gap: scale(6),
-    paddingVertical: verticalScale(9),
+    paddingVertical: verticalScale(11),
     borderRadius: scale(11),
   },
   tabActive: {

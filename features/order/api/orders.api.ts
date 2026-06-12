@@ -26,6 +26,20 @@ export const ordersApi = {
     return data.items;
   },
 
+  /**
+   * Cancel an order. Only allowed while it's still `pending` (server enforces).
+   * `_skipErrorToast` so the screen can show a specific message (e.g. the order
+   * already moved past pending). Returns the updated order.
+   */
+  cancel: async (id: string): Promise<Order> => {
+    const { data } = await apiClient.patch<Order>(
+      `/orders/${id}/cancel`,
+      undefined,
+      { _skipErrorToast: true } as any,
+    );
+    return data;
+  },
+
   /** One order by id. */
   byId: async (id: string): Promise<Order> => {
     const { data } = await apiClient.get<Order>(`/orders/${id}`);

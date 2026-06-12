@@ -16,9 +16,11 @@ import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
 import { useCheckout } from '@/features/order/hooks/useOrders';
 import { useAddresses } from '@/features/profile/hooks/useAddresses';
+import { useRedeemedCoupons } from '@/features/loyalty/store/redeemedCoupons';
 import type { Address } from '@/features/profile/types';
 import { ApiError } from '@/features/auth/api/client';
 import { showAlert } from '@/shared/components/ConfirmDialog';
+import { showToast } from '@/shared/components/Toast';
 import { checkoutStyles as s } from './checkoutScreen.styles';
 
 const STEPS = ['Shipping', 'Payment', 'Review'];
@@ -31,22 +33,9 @@ type ShippingInfo = {
   postalCode: string;
 };
 
-type BillingInfo = {
-  fullName: string;
-  phone: string;
-  address: string;
-  city: string;
-  postalCode: string;
-};
+type BillingInfo = ShippingInfo;
 
 type PaymentMethod = 'cod' | 'card';
-
-type CardInfo = {
-  number: string;
-  holder: string;
-  expiry: string;
-  cvv: string;
-};
 
 export default function CheckoutScreen() {
   const router = useRouter();
@@ -58,10 +47,14 @@ export default function CheckoutScreen() {
     discount,
     total,
     itemCount,
+    applyCoupon,
+    removeCoupon,
   } = useCart();
   const checkoutMutation = useCheckout();
   const { data: savedAddresses = [] } = useAddresses();
+  const removeLocalCoupon = useRedeemedCoupons((st) => st.remove);
   const [step, setStep] = useState(0);
+  const [couponInput, setCouponInput] = useState('');
   const progressAnim = useRef(new Animated.Value(0)).current;
 
   const [shipping, setShipping] = useState<ShippingInfo>({
@@ -89,13 +82,6 @@ export default function CheckoutScreen() {
   });
 
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cod');
-  // Note: the hasCustomItems -> force card effect is applied inline below.
-  const [cardInfo, setCardInfo] = useState<CardInfo>({
-    number: '',
-    holder: '',
-    expiry: '',
-    cvv: '',
-  });
 
   // Cart totals now come pre-computed from the server (`useCart`).
   const hasCustomItems = cartItems.some((i) => i.isCustom);
@@ -206,8 +192,8 @@ export default function CheckoutScreen() {
       return false;
     }
     if (differentBilling) {
-      const { fullName: bName, phone: bPhone, address: bAddr, city: bCity } = billing;
-      if (!bName.trim() || !bPhone.trim() || !bAddr.trim() || !bCity.trim()) {
+      const { fullName: bName, phone: bPhone, address: bAddr, city: bCity, postalCode: bPost } = billing;
+      if (!bName.trim() || !bPhone.trim() || !bAddr.trim() || !bCity.trim() || !bPost.trim()) {
         showAlert({
           title: 'Missing Info',
           message: 'Please fill in all required billing fields.',
@@ -219,17 +205,38 @@ export default function CheckoutScreen() {
     return true;
   };
 
-  const validatePayment = (): boolean => {
-    if (paymentMethod === 'cod') return true;
-    const { number, holder, expiry, cvv } = cardInfo;
-    if (!number.trim() || !holder.trim() || !expiry.trim() || !cvv.trim()) {
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim();
+    if (!code) {
       showAlert({
-        title: 'Missing Info',
-        message: 'Please fill in all card details.',
+        title: 'Empty',
+        message: 'Please enter a coupon code',
         tone: 'warning',
       });
-      return false;
+      return;
     }
+    const result = await applyCoupon(code);
+    if (result.ok) {
+      setCouponInput('');
+      showToast({
+        kind: 'success',
+        title: `Coupon ${code.toUpperCase()} applied`,
+      });
+    } else {
+      // Dead/expired code — drop it from the locally-cached redeemed list so it
+      // stops showing as "Active" in My Coupons.
+      removeLocalCoupon(code);
+      showAlert({
+        title: 'Invalid coupon',
+        message: result.message ?? 'This coupon code is not valid',
+        tone: 'warning',
+      });
+    }
+  };
+
+  const validatePayment = (): boolean => {
+    // Card payments aren't processed yet (no payment API wired), so there are
+    // no card fields to validate. Both COD and card just proceed.
     return true;
   };
 
@@ -252,9 +259,24 @@ export default function CheckoutScreen() {
       postcode: shipping.postalCode.trim(),
     };
 
+    // Only send a separate billing address when the user opted in; otherwise
+    // the backend treats billing as identical to shipping.
+    const billingCity = billing.city.trim();
+    const billingAddress = differentBilling
+      ? {
+          fullName: billing.fullName.trim(),
+          phone: billing.phone.trim(),
+          street: billing.address.trim(),
+          city: billingCity,
+          state: billingCity,
+          postcode: billing.postalCode.trim(),
+        }
+      : undefined;
+
     try {
       await checkoutMutation.mutateAsync({
         shippingAddress,
+        billingAddress,
         paymentMethod,
       });
 
@@ -525,7 +547,7 @@ export default function CheckoutScreen() {
               </View>
               <TextInput
                 style={s.input}
-                placeholder="Postal Code"
+                placeholder="Postal Code *"
                 placeholderTextColor="#aaa"
                 keyboardType="number-pad"
                 value={billing.postalCode}
@@ -604,67 +626,14 @@ export default function CheckoutScreen() {
       </TouchableOpacity>
 
       {paymentMethod === 'card' && (
-        <View style={s.cardForm}>
-          <View style={s.inputGroup}>
-            <View style={s.inputIcon}>
-              <Ionicons name="card-outline" size={scale(18)} color="#999" />
-            </View>
-            <TextInput
-              style={s.input}
-              placeholder="Card Number"
-              placeholderTextColor="#aaa"
-              keyboardType="number-pad"
-              maxLength={19}
-              value={cardInfo.number}
-              onChangeText={(t) => setCardInfo((p) => ({ ...p, number: t }))}
-            />
-          </View>
-
-          <View style={s.inputGroup}>
-            <View style={s.inputIcon}>
-              <Ionicons name="person-outline" size={scale(18)} color="#999" />
-            </View>
-            <TextInput
-              style={s.input}
-              placeholder="Card Holder Name"
-              placeholderTextColor="#aaa"
-              value={cardInfo.holder}
-              onChangeText={(t) => setCardInfo((p) => ({ ...p, holder: t }))}
-            />
-          </View>
-
-          <View style={s.rowInputs}>
-            <View style={[s.inputGroup, s.halfInput]}>
-              <TextInput
-                style={[s.input, { paddingLeft: scale(14) }]}
-                placeholder="MM/YY"
-                placeholderTextColor="#aaa"
-                keyboardType="number-pad"
-                maxLength={5}
-                value={cardInfo.expiry}
-                onChangeText={(t) => setCardInfo((p) => ({ ...p, expiry: t }))}
-              />
-            </View>
-            <View style={[s.inputGroup, s.halfInput]}>
-              <TextInput
-                style={[s.input, { paddingLeft: scale(14) }]}
-                placeholder="CVV"
-                placeholderTextColor="#aaa"
-                keyboardType="number-pad"
-                maxLength={4}
-                secureTextEntry
-                value={cardInfo.cvv}
-                onChangeText={(t) => setCardInfo((p) => ({ ...p, cvv: t }))}
-              />
-            </View>
-          </View>
+        <View style={s.codDisabledNote}>
+          <Ionicons name="information-circle" size={scale(16)} color="#e65100" />
+          <Text style={s.codDisabledText}>
+            Online card payment isn't available yet — you won't be charged now.
+            Your order is placed and we'll arrange payment with you.
+          </Text>
         </View>
       )}
-
-      <View style={s.secureNote}>
-        <Ionicons name="lock-closed-outline" size={scale(14)} color="#2e7d32" />
-        <Text style={s.secureNoteText}>Your payment information is secure and encrypted</Text>
-      </View>
     </View>
   );
 
@@ -734,7 +703,7 @@ export default function CheckoutScreen() {
         <Text style={s.reviewText}>
           {paymentMethod === 'cod'
             ? 'Cash on Delivery'
-            : `Card ending in ${cardInfo.number.slice(-4)}`}
+            : 'Card (payment to be arranged)'}
         </Text>
       </View>
 
@@ -789,6 +758,41 @@ export default function CheckoutScreen() {
             I understand that customized items are made-to-order and cannot be returned or refunded.
           </Text>
         </TouchableOpacity>
+      )}
+
+      {/* Coupon */}
+      {appliedCoupon ? (
+        <View style={s.couponChip}>
+          <Ionicons name="pricetag" size={scale(18)} color="#2e7d32" />
+          <View style={s.couponChipTextWrap}>
+            <Text style={s.couponChipTitle}>{appliedCoupon.code} applied</Text>
+            <Text style={s.couponChipSub}>
+              You save {appliedCoupon.discountAmount.toFixed(2)} TND
+            </Text>
+          </View>
+          <TouchableOpacity onPress={() => removeCoupon()}>
+            <Ionicons name="close-circle" size={scale(20)} color="#aaa" />
+          </TouchableOpacity>
+        </View>
+      ) : (
+        <View style={s.couponInputRow}>
+          <TextInput
+            style={s.couponInput}
+            placeholder="Enter coupon code"
+            placeholderTextColor="#999"
+            value={couponInput}
+            onChangeText={setCouponInput}
+            autoCapitalize="characters"
+            autoCorrect={false}
+          />
+          <TouchableOpacity
+            style={s.couponApplyBtn}
+            onPress={handleApplyCoupon}
+            activeOpacity={0.85}
+          >
+            <Text style={s.couponApplyBtnText}>Apply</Text>
+          </TouchableOpacity>
+        </View>
       )}
 
       {/* Price summary */}

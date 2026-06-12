@@ -29,6 +29,23 @@ export const availableSizesFor = (
     .filter((e) => e.color === color && e.quantity > 0)
     .map((e) => e.size);
 
+/**
+ * Available quantity for a specific (color, size) combo.
+ * Returns `null` when the product carries no per-combo stock data (so callers
+ * treat it as uncapped), otherwise the quantity (0 = sold out).
+ */
+export const comboQuantity = (
+  product: Product | undefined,
+  color: string,
+  size: string,
+): number | null => {
+  if (!hasStockData(product)) return null;
+  return (
+    product!.stock!.find((e) => e.color === color && e.size === size)
+      ?.quantity ?? 0
+  );
+};
+
 /** True when the specific (color, size) combo has stock. */
 export const isCombinationInStock = (
   product: Product | undefined,

@@ -10,6 +10,8 @@ export const productKeys = {
   byId: (id: string) => ["products", "byId", id] as const,
   byIds: (ids: string[]) =>
     ["products", "byIds", [...ids].sort().join(",")] as const,
+  recommendations: (ids: string[]) =>
+    ["products", "recommendations", [...ids].sort().join(",")] as const,
   categories: ["products", "categories"] as const,
   collections: ["products", "collections"] as const,
 };
@@ -82,6 +84,20 @@ export const useProductsByIds = (ids: string[]) =>
     },
     enabled: ids.length > 0,
     staleTime: 1000 * 60,
+    retry: skipRetryOn4xx,
+  });
+
+/**
+ * Cart upsell recommendations ("frequently bought together"). Pass the cart's
+ * product ids; the server returns products to upsell, excluding those already
+ * in the cart. Disabled when the cart is empty.
+ */
+export const useCartRecommendations = (productIds: string[]) =>
+  useQuery({
+    queryKey: productKeys.recommendations(productIds),
+    queryFn: () => productsApi.recommendations(productIds, 6),
+    enabled: productIds.length > 0,
+    staleTime: 1000 * 60 * 5,
     retry: skipRetryOn4xx,
   });
 

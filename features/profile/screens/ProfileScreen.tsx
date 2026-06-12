@@ -8,9 +8,15 @@ import {
   View,
 } from "react-native";
 import { scale } from "@/shared/utils/responsive";
-import { showConfirm } from "@/shared/components/ConfirmDialog";
+import { showAlert, showConfirm } from "@/shared/components/ConfirmDialog";
+import { ApiError } from "@/features/auth/api/client";
 import { useCart } from "@/features/cart/context/CartContext";
-import { useCurrentUser, useLogout, useMe } from "@/features/auth/hooks/useAuth";
+import {
+  useCurrentUser,
+  useDeleteAccount,
+  useLogout,
+  useMe,
+} from "@/features/auth/hooks/useAuth";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { useOrders } from "@/features/order/hooks/useOrders";
 import { useLoyaltyMe } from "@/features/loyalty/hooks/useLoyalty";
@@ -62,8 +68,38 @@ export default function ProfileScreen() {
   };
 
   const { mutate: logoutMutate } = useLogout();
+  const { mutateAsync: deleteAccount, isPending: deleting } = useDeleteAccount();
   const currentUser = useCurrentUser();
   useMe(); // sync full user document (phone, addresses, createdAt...) into Zustand
+
+  const handleDeleteAccount = async () => {
+    const ok = await showConfirm({
+      title: "Delete Account",
+      message:
+        "This action is permanent and cannot be undone. All your data, orders, and preferences will be permanently deleted.\n\nAre you sure you want to continue?",
+      confirmText: "Delete My Account",
+      tone: "danger",
+    });
+    if (!ok || deleting) return;
+    try {
+      await deleteAccount();
+      await showAlert({
+        title: "Account deleted",
+        message: "Your account and data have been permanently removed.",
+        tone: "success",
+      });
+      router.replace("/auth/login");
+    } catch (err) {
+      showAlert({
+        title: "Couldn't delete account",
+        message:
+          err instanceof ApiError
+            ? err.message
+            : "Something went wrong. Please try again or contact support.",
+        tone: "warning",
+      });
+    }
+  };
 
   const handleLogout = async () => {
     const ok = await showConfirm({
@@ -189,19 +225,13 @@ export default function ProfileScreen() {
       <TouchableOpacity
         style={styles.deleteButton}
         activeOpacity={0.8}
-        onPress={async () => {
-          const ok = await showConfirm({
-            title: "Delete Account",
-            message:
-              "This action is permanent and cannot be undone. All your data, orders, and preferences will be permanently deleted.\n\nAre you sure you want to continue?",
-            confirmText: "Delete My Account",
-            tone: "danger",
-          });
-          if (ok) router.replace("/");
-        }}
+        disabled={deleting}
+        onPress={handleDeleteAccount}
       >
         <Ionicons name="trash-outline" size={scale(18)} color="#999" />
-        <Text style={styles.deleteText}>Delete My Account</Text>
+        <Text style={styles.deleteText}>
+          {deleting ? "Deleting…" : "Delete My Account"}
+        </Text>
       </TouchableOpacity>
 
       <View style={styles.bottomSpacer} />

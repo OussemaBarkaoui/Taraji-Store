@@ -28,6 +28,13 @@ export type CartLine = {
   nonRefundable: boolean;
   addedAt: string;
   product: CartLineProduct;
+  /**
+   * Live remaining stock for this exact (productId, color, size), server-
+   * computed on every read. `0` = sold out (or combo no longer exists);
+   * custom lines are always `1` (server-locked). FE caps "+" at this and
+   * flags lines where `quantity > availableQty`.
+   */
+  availableQty: number;
 };
 
 export type AppliedCoupon = {

@@ -3,6 +3,7 @@ import type {
   Product,
   ProductFilters,
   ProductListResponse,
+  RecommendedProduct,
 } from "@/features/product/types";
 
 type RawProduct = Omit<Product, "id"> & {
@@ -93,6 +94,29 @@ export const productsApi = {
       _skipErrorToast: true,
     } as any);
     return data.items.map(mapProduct);
+  },
+
+  /**
+   * Cart upsell recommendations — "frequently bought together" computed from
+   * order history (with a best-sellers fallback). Pass the cart's product ids;
+   * the server excludes them and returns products to upsell.
+   */
+  recommendations: async (
+    productIds: string[],
+    limit = 6,
+  ): Promise<RecommendedProduct[]> => {
+    if (productIds.length === 0) return [];
+    const { data } = await apiClient.get<{
+      items: (RawProduct & { coPurchasePct?: number })[];
+    }>("/products/recommendations", {
+      params: { ids: productIds.join(","), limit },
+      _skipErrorToast: true,
+    } as any);
+    // Map _id → id like every other endpoint; keep the optional coPurchasePct.
+    return data.items.map((raw) => ({
+      ...mapProduct(raw),
+      coPurchasePct: raw.coPurchasePct,
+    }));
   },
 
   categories: async (): Promise<string[]> => {

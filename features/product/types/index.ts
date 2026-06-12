@@ -48,6 +48,15 @@ export type Product = {
   customizationFee?: number;
 };
 
+/**
+ * A product returned by the cart recommendations endpoint. Same shape as
+ * Product, with an optional co-purchase percentage ("X% also bought") computed
+ * server-side from real order history.
+ */
+export type RecommendedProduct = Product & {
+  coPurchasePct?: number;
+};
+
 export type ProductSort =
   | "price_asc"
   | "price_desc"

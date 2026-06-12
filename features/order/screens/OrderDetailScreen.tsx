@@ -2,14 +2,19 @@ import {
   ActivityIndicator,
   Image,
   ScrollView,
+  StyleSheet,
   Text,
   TouchableOpacity,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { verticalScale } from "@/shared/utils/responsive";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
-import { useOrder } from "@/features/order/hooks/useOrders";
+import { ApiError } from "@/features/auth/api/client";
+import { showConfirm } from "@/shared/components/ConfirmDialog";
+import { showToast } from "@/shared/components/Toast";
+import { useCancelOrder, useOrder } from "@/features/order/hooks/useOrders";
 import { useProductsByIds } from "@/features/product/hooks/useProducts";
 import {
   formatOrderDate,
@@ -29,6 +34,17 @@ const STATUS_ORDER = [
   "delivered",
 ] as const;
 
+const STEP_ICONS: Record<
+  (typeof STATUS_ORDER)[number],
+  keyof typeof Ionicons.glyphMap
+> = {
+  pending: "receipt-outline",
+  confirmed: "checkmark-circle-outline",
+  preparing: "cube-outline",
+  shipped: "car-outline",
+  delivered: "bag-check-outline",
+};
+
 const formatDateTime = (iso: string) => {
   const d = new Date(iso);
   const date = d.toLocaleDateString(undefined, {
@@ -47,6 +63,7 @@ export default function OrderDetailScreen() {
   const router = useRouter();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: order, isLoading, isError } = useOrder(id);
+  const cancelOrder = useCancelOrder();
 
   // Order lines only store `productId` (no title/thumbnail/price snapshot),
   // so hydrate the products to render them. Order totals still come from
@@ -105,9 +122,44 @@ export default function OrderDetailScreen() {
   const reachedSet = new Set(history.map((h) => h.status));
   const isCancelled =
     order.orderStatus === "cancelled" || order.orderStatus === "refunded";
-  const upcomingSteps = isCancelled
-    ? []
-    : STATUS_ORDER.filter((step) => !reachedSet.has(step));
+
+  // Furthest reached step for the horizontal progress bar.
+  const currentIndex = isCancelled
+    ? -1
+    : Math.max(
+        STATUS_ORDER.indexOf(order.orderStatus as (typeof STATUS_ORDER)[number]),
+        STATUS_ORDER.reduce(
+          (acc, step, i) => (reachedSet.has(step) ? i : acc),
+          -1,
+        ),
+      );
+  const latest = history[history.length - 1];
+
+  const handleCancel = async () => {
+    if (cancelOrder.isPending) return;
+    const ok = await showConfirm({
+      title: "Cancel order?",
+      message:
+        "Your order is still pending, so you can cancel it now. This can't be undone.",
+      confirmText: "Cancel order",
+      cancelText: "Keep order",
+      tone: "danger",
+    });
+    if (!ok) return;
+    try {
+      await cancelOrder.mutateAsync(order._id);
+      showToast({ kind: "success", title: "Order cancelled" });
+    } catch (err) {
+      showToast({
+        kind: "warning",
+        title: "Couldn't cancel order",
+        message:
+          err instanceof ApiError
+            ? err.message
+            : "It may have already been confirmed. Please refresh.",
+      });
+    }
+  };
 
   return (
     <View style={s.screen}>
@@ -135,6 +187,66 @@ export default function OrderDetailScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scroll}
       >
+        {/* ── Status progress (horizontal stepper) ──────────── */}
+        {isCancelled ? (
+          <View style={stepStyles.cancelledCard}>
+            <Ionicons name="close-circle" size={scale(18)} color="#c62828" />
+            <Text style={stepStyles.cancelledText}>
+              This order was{" "}
+              {order.orderStatus === "refunded" ? "refunded" : "cancelled"}.
+            </Text>
+          </View>
+        ) : (
+          <View style={s.card}>
+            <View style={stepStyles.nodesRow}>
+              {STATUS_ORDER.map((step, i) => {
+                const done = i <= currentIndex;
+                return (
+                  <View key={step} style={stepStyles.col}>
+                    {i > 0 && (
+                      <View
+                        style={[
+                          stepStyles.connector,
+                          i <= currentIndex && stepStyles.connectorDone,
+                        ]}
+                      />
+                    )}
+                    <View
+                      style={[stepStyles.node, done && stepStyles.nodeDone]}
+                    >
+                      <Ionicons
+                        name={STEP_ICONS[step]}
+                        size={scale(15)}
+                        color={done ? "#fff" : "#bbb"}
+                      />
+                    </View>
+                  </View>
+                );
+              })}
+            </View>
+            <View style={stepStyles.labelsRow}>
+              {STATUS_ORDER.map((step, i) => {
+                const done = i <= currentIndex;
+                return (
+                  <Text
+                    key={step}
+                    style={[stepStyles.label, done && stepStyles.labelDone]}
+                    numberOfLines={1}
+                  >
+                    {statusPresentation(step).label}
+                  </Text>
+                );
+              })}
+            </View>
+            {latest ? (
+              <Text style={stepStyles.updatedText}>
+                {statusPresentation(latest.status).label} ·{" "}
+                {formatDateTime(latest.changedAt)}
+              </Text>
+            ) : null}
+          </View>
+        )}
+
         {/* ── Items ─────────────────────────────────────────── */}
         <View style={s.card}>
           <View style={s.cardHeaderRow}>
@@ -308,69 +420,161 @@ export default function OrderDetailScreen() {
           );
         })()}
 
-        {/* ── Timeline ──────────────────────────────────────── */}
-        <View style={s.card}>
-          <View style={s.cardHeaderRow}>
+        {/* ── Billing address (only when it differs from shipping) ── */}
+        {(() => {
+          const bill = (order.billingAddress ?? null) as any;
+          if (!bill) return null;
+          const ship = (order.shippingAddress ?? {}) as any;
+          const same =
+            (bill.fullName ?? "") === (ship.fullName ?? "") &&
+            (bill.phone ?? "") === (ship.phone ?? "") &&
+            (bill.street ?? bill.address ?? "") ===
+              (ship.street ?? ship.address ?? "") &&
+            (bill.city ?? "") === (ship.city ?? "") &&
+            (bill.postcode ?? bill.postalCode ?? "") ===
+              (ship.postcode ?? ship.postalCode ?? "");
+          if (same) return null; // identical to shipping — don't clutter
+
+          const rows: { label: string; value?: string }[] = [
+            { label: "Recipient", value: bill.fullName ?? bill.name },
+            { label: "Phone", value: bill.phone ?? bill.phoneNumber },
+            { label: "Street", value: bill.street ?? bill.address },
+            { label: "City", value: bill.city },
+            { label: "State", value: bill.state },
+            {
+              label: "Postcode",
+              value: bill.postcode ?? bill.postalCode ?? bill.zip,
+            },
+          ];
+          const visible = rows.filter(
+            (r) => r.value != null && String(r.value).trim() !== "",
+          );
+          if (visible.length === 0) return null;
+          return (
+            <View style={s.card}>
+              <View style={s.cardHeaderRow}>
+                <Ionicons name="receipt" size={scale(16)} color="#9b1917" />
+                <Text style={s.cardTitle}>Billing address</Text>
+              </View>
+              {visible.map((r) => (
+                <View key={r.label} style={s.addressRow}>
+                  <Text style={s.addressLabel}>{r.label}</Text>
+                  <Text style={s.addressValue}>{r.value}</Text>
+                </View>
+              ))}
+            </View>
+          );
+        })()}
+
+        {/* ── Cancel order (only while pending) ── */}
+        {order.orderStatus === "pending" && (
+          <TouchableOpacity
+            style={stepStyles.cancelBtn}
+            activeOpacity={0.85}
+            disabled={cancelOrder.isPending}
+            onPress={handleCancel}
+          >
             <Ionicons
-              name="time-outline"
-              size={scale(16)}
-              color="#9b1917"
+              name="close-circle-outline"
+              size={scale(18)}
+              color="#c62828"
             />
-            <Text style={s.cardTitle}>Order timeline</Text>
-          </View>
-
-          {/* Done states from server */}
-          {history.map((entry, i) => {
-            const entryTone = statusPresentation(entry.status);
-            const isLast =
-              i === history.length - 1 && upcomingSteps.length === 0;
-            return (
-              <View key={`${entry.status}-${entry.changedAt}-${i}`} style={s.timelineRow}>
-                <View style={s.timelineDotWrap}>
-                  <View
-                    style={[s.timelineDot, { backgroundColor: entryTone.fg }]}
-                  />
-                  {!isLast ? <View style={s.timelineLine} /> : null}
-                </View>
-                <View style={s.timelineBody}>
-                  <Text style={s.timelineLabel}>{entryTone.label}</Text>
-                  <Text style={s.timelineWhen}>
-                    {formatDateTime(entry.changedAt)}
-                  </Text>
-                  {entry.note ? (
-                    <Text style={s.timelineNote}>“{entry.note}”</Text>
-                  ) : null}
-                </View>
-              </View>
-            );
-          })}
-
-          {/* Muted upcoming steps */}
-          {upcomingSteps.map((step, i) => {
-            const stepTone = statusPresentation(step);
-            const isLast = i === upcomingSteps.length - 1;
-            return (
-              <View key={`upcoming-${step}`} style={s.timelineRow}>
-                <View style={s.timelineDotWrap}>
-                  <View
-                    style={[
-                      s.timelineDot,
-                      { backgroundColor: "#e2e2e2" },
-                    ]}
-                  />
-                  {!isLast ? <View style={s.timelineLine} /> : null}
-                </View>
-                <View style={s.timelineBody}>
-                  <Text style={[s.timelineLabel, { color: "#999" }]}>
-                    {stepTone.label}
-                  </Text>
-                  <Text style={s.timelineWhen}>Pending</Text>
-                </View>
-              </View>
-            );
-          })}
-        </View>
+            <Text style={stepStyles.cancelBtnText}>
+              {cancelOrder.isPending ? "Cancelling…" : "Cancel order"}
+            </Text>
+          </TouchableOpacity>
+        )}
       </ScrollView>
     </View>
   );
 }
+
+const STEP_NODE = scale(30);
+
+const stepStyles = StyleSheet.create({
+  nodesRow: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+  },
+  col: {
+    flex: 1,
+    alignItems: "center",
+    justifyContent: "flex-start",
+  },
+  // Connector spans from this node's center back to the previous node's center.
+  connector: {
+    position: "absolute",
+    top: STEP_NODE / 2 - 1.25,
+    right: "50%",
+    width: "100%",
+    height: 2.5,
+    backgroundColor: "#e3e3e3",
+  },
+  connectorDone: {
+    backgroundColor: "#9b1917",
+  },
+  node: {
+    width: STEP_NODE,
+    height: STEP_NODE,
+    borderRadius: STEP_NODE / 2,
+    backgroundColor: "#f0f0f0",
+    alignItems: "center",
+    justifyContent: "center",
+    zIndex: 1,
+  },
+  nodeDone: {
+    backgroundColor: "#9b1917",
+  },
+  labelsRow: {
+    flexDirection: "row",
+    marginTop: verticalScale(6),
+  },
+  label: {
+    flex: 1,
+    textAlign: "center",
+    fontSize: scale(9.5),
+    color: "#999",
+    fontWeight: "600",
+  },
+  labelDone: {
+    color: "#1a1a1a",
+    fontWeight: "800",
+  },
+  updatedText: {
+    marginTop: verticalScale(12),
+    fontSize: scale(11),
+    color: "#777",
+    textAlign: "center",
+  },
+  cancelledCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(8),
+    backgroundColor: "#ffebee",
+    borderRadius: scale(14),
+    padding: scale(14),
+    marginBottom: verticalScale(14),
+  },
+  cancelledText: {
+    flex: 1,
+    fontSize: scale(13),
+    fontWeight: "700",
+    color: "#c62828",
+  },
+  cancelBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(8),
+    paddingVertical: verticalScale(14),
+    borderRadius: scale(14),
+    backgroundColor: "#ffebee",
+    borderWidth: 1,
+    borderColor: "#f3c2c2",
+  },
+  cancelBtnText: {
+    color: "#c62828",
+    fontWeight: "800",
+    fontSize: scale(14),
+  },
+});

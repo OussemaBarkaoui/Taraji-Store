@@ -45,6 +45,22 @@ export const useOrder = (id: string | undefined) =>
   });
 
 /**
+ * Cancel an order (allowed only while pending; the server enforces it). On
+ * success we update the cached order + refresh the list so the status flips
+ * everywhere immediately.
+ */
+export const useCancelOrder = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => ordersApi.cancel(id),
+    onSuccess: (order: Order) => {
+      qc.setQueryData(orderKeys.byId(order._id), order);
+      qc.invalidateQueries({ queryKey: orderKeys.list });
+    },
+  });
+};
+
+/**
  * Place an order from the current cart.
  *
  * On success the backend clears the cart server-side. We invalidate both

@@ -83,4 +83,17 @@ export const authApi = {
     const { data } = await apiClient.patch<User>("/users/profile", payload);
     return data;
   },
+
+  /**
+   * Permanently delete the current user's account. Backend should cascade
+   * (orders, loyalty, cart, favorites, addresses, push tokens) and revoke all
+   * sessions. `_skipErrorToast` so the screen shows a specific message.
+   */
+  deleteAccount: async () => {
+    const { data } = await apiClient.delete<{ success: boolean }>(
+      "/users/account",
+      { _skipErrorToast: true } as any,
+    );
+    return data;
+  },
 };

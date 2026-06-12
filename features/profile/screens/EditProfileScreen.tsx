@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import {
   ActivityIndicator,
   Animated,
-  Image,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -31,7 +30,9 @@ export default function EditProfileScreen() {
 
   const [firstName, setFirstName] = useState(currentUser?.firstName ?? "");
   const [lastName, setLastName] = useState(currentUser?.lastName ?? "");
-  const [email, setEmail] = useState(currentUser?.email ?? "");
+  // Email is read-only here — it's the account's login identity and changing it
+  // safely needs verification/re-auth (handled elsewhere), so it's display-only.
+  const email = currentUser?.email ?? "";
   const [phone, setPhone] = useState(currentUser?.phone ?? "");
 
   const [currentPassword, setCurrentPassword] = useState("");
@@ -45,7 +46,6 @@ export default function EditProfileScreen() {
   const scaleAnim = useRef(new Animated.Value(1)).current;
 
   const initials = `${(firstName[0] ?? "?").toUpperCase()}${(lastName[0] ?? "").toUpperCase()}`;
-  const avatar = null as string | null;
 
   const buildDiffPayload = (): EditProfilePayload => {
 
@@ -55,8 +55,7 @@ export default function EditProfileScreen() {
       payload.firstName = firstName.trim();
     if (lastName.trim() && lastName !== (currentUser?.lastName ?? ""))
       payload.lastName = lastName.trim();
-    if (email.trim() && email !== (currentUser?.email ?? ""))
-      payload.email = email.trim();
+    // Email is intentionally never sent — it's read-only on this screen.
     if (phone.trim() !== (currentUser?.phone ?? ""))
       payload.phone = phone.trim();
     if (newPassword) {
@@ -170,21 +169,13 @@ export default function EditProfileScreen() {
 
         <View style={s.avatarSection}>
           <View style={s.avatarRing}>
-            {avatar ? (
-              <Image source={{ uri: avatar }} style={s.avatar} />
-            ) : (
-              <View style={s.avatarPlaceholder}>
-                <Text style={s.avatarInitials}>{initials}</Text>
-              </View>
-            )}
-            <TouchableOpacity style={s.cameraBtn}>
-              <Ionicons name="camera" size={scale(14)} color="#fff" />
-            </TouchableOpacity>
+            <View style={s.avatarPlaceholder}>
+              <Text style={s.avatarInitials}>{initials}</Text>
+            </View>
           </View>
           <Text style={s.avatarName}>
             {firstName} {lastName}
           </Text>
-          <Text style={s.avatarHint}>Tap the camera to change photo</Text>
         </View>
       </View>
 
@@ -258,25 +249,25 @@ export default function EditProfileScreen() {
 
             <View style={s.field}>
               <Text style={s.label}>Email Address</Text>
-              <View
-                style={[
-                  s.inputWrap,
-                  focusedField === "email" && s.inputWrapFocused,
-                ]}
-              >
+              <View style={[s.inputWrap, { backgroundColor: "#f3f3f3" }]}>
                 <Ionicons name="mail-outline" size={scale(16)} color="#bbb" />
                 <TextInput
-                  style={s.input}
+                  style={[s.input, { color: "#888" }]}
                   value={email}
-                  onChangeText={setEmail}
-                  placeholder="Email address"
-                  placeholderTextColor="#ccc"
-                  keyboardType="email-address"
-                  autoCapitalize="none"
-                  onFocus={() => setFocusedField("email")}
-                  onBlur={() => setFocusedField(null)}
+                  editable={false}
+                  selectTextOnFocus={false}
                 />
+                <Ionicons name="lock-closed" size={scale(15)} color="#bbb" />
               </View>
+              <Text
+                style={{
+                  fontSize: scale(11),
+                  color: "#aaa",
+                  marginTop: scale(6),
+                }}
+              >
+                Your email can't be changed here.
+              </Text>
             </View>
 
             <View style={s.field}>

@@ -108,7 +108,7 @@ export const CartScreensStyles = StyleSheet.create({
     borderColor: 'rgba(0,0,0,0.1)',
   },
   colorBadgeText: {
-    color: '#C8102E',
+    color: '#9b1917',
   },
   stockLabel: {
     fontSize: scale(10),

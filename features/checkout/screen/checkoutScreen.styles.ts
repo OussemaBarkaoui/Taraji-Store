@@ -564,4 +564,58 @@ export const checkoutStyles = StyleSheet.create({
     color: '#888',
     marginTop: verticalScale(2),
   },
+
+  // ── Coupon (Review step) ──
+  couponInputRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(10),
+    marginBottom: verticalScale(12),
+  },
+  couponInput: {
+    flex: 1,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#e6e6e6',
+    borderRadius: scale(12),
+    paddingHorizontal: scale(14),
+    paddingVertical: verticalScale(12),
+    fontSize: scale(13),
+    color: '#1a1a1a',
+  },
+  couponApplyBtn: {
+    backgroundColor: '#f9b418',
+    paddingHorizontal: scale(22),
+    paddingVertical: verticalScale(12),
+    borderRadius: scale(12),
+  },
+  couponApplyBtnText: {
+    fontSize: scale(14),
+    fontWeight: '700',
+    color: '#9b1917',
+  },
+  couponChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: scale(10),
+    backgroundColor: '#eef7ee',
+    borderWidth: 1,
+    borderColor: '#cfe8cf',
+    borderRadius: scale(12),
+    padding: scale(12),
+    marginBottom: verticalScale(12),
+  },
+  couponChipTextWrap: {
+    flex: 1,
+  },
+  couponChipTitle: {
+    fontSize: scale(13),
+    fontWeight: '800',
+    color: '#2e7d32',
+  },
+  couponChipSub: {
+    fontSize: scale(11),
+    color: '#4a7a4a',
+    marginTop: verticalScale(2),
+  },
 });
