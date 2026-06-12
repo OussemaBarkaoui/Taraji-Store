@@ -19,13 +19,13 @@
       "versionCode": 1,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/tarajiapplogo.png",
+        "foregroundImage": "./assets/tarajisplashscreen.png",
         "backgroundColor": "#00000000"
       },
       "predictiveBackGestureEnabled": false
     },
     "notification": {
-      "icon": "./assets/tarajinotif.png",
+      "icon": "./assets/notification-icon.png",
       "color": "#9b1917"
     },
     "plugins": [
@@ -51,7 +51,7 @@
       [
         "expo-notifications",
         {
-          "icon": "./assets/tarajinotif.png",
+          "icon": "./assets/notification-icon.png",
           "color": "#9b1917"
         }
       ]
