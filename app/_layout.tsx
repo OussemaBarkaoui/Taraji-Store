@@ -2,6 +2,8 @@ import { Stack, router } from "expo-router";
 import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
+import { AppState } from "react-native";
+import { focusManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -28,10 +30,16 @@ const asyncPersister = createAsyncStoragePersister({
 // Whitelist of cacheable, non-sensitive catalog queries. Cart, auth,
 // loyalty, orders, and favorites are intentionally excluded — they must
 // be fresh and some are sensitive.
-const PERSISTED_KEYS = ["products", "categories", "collections", "banners"];
+const PERSISTED_KEYS = [
+  "products",
+  "categories",
+  "collections",
+  "banners",
+  "promos",
+];
 
 export default function RootLayout() {
-  const [fontsLoaded] = useFonts({
+  const [fontsLoaded, fontError] = useFonts({
     "BebasNeue": require("@/assets/fonts/BebasNeue-Regular.ttf"),
   });
 
@@ -47,7 +55,10 @@ export default function RootLayout() {
     return () => clearTimeout(t);
   }, []);
 
-  const appReady = fontsLoaded && (authHydrated || hydrationTimedOut);
+  // Never let the font block the app: proceed when it loads, errors, or the
+  // safety timeout elapses — the UI just falls back to the system font.
+  const fontsReady = fontsLoaded || Boolean(fontError) || hydrationTimedOut;
+  const appReady = fontsReady && (authHydrated || hydrationTimedOut);
 
   // Push notifications — registers the device token with the backend when
   // the user is logged in, and routes notification taps to the right screen.
@@ -60,6 +71,15 @@ export default function RootLayout() {
       setToastHandler(null);
       setOnUnauthorized(null);
     };
+  }, []);
+
+  // Refetch stale queries when the app returns to the foreground, so changes
+  // made elsewhere (e.g. the admin backend) appear without a manual reload.
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (status) => {
+      focusManager.setFocused(status === "active");
+    });
+    return () => sub.remove();
   }, []);
 
   // Hide the native splash only once fonts AND the session are ready.

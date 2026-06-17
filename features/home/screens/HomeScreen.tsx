@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Animated,
   Image,
   Keyboard,
   NativeScrollEvent,
   NativeSyntheticEvent,
+  RefreshControl,
   ScrollView,
   Text,
   TextInput,
@@ -12,6 +13,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import ProductCard from "@/features/product/components/ProductCard";
 import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
@@ -40,7 +42,14 @@ export default function HomeScreen() {
   const router = useRouter();
   const { cartItems } = useCart();
   const firstName = useAuthStore((s) => s.user?.firstName);
-  const userId = useAuthStore((s) => s.user?._id) ?? "";
+  const userId =
+    useAuthStore(
+      (s) => (s.user as { _id?: string; id?: string } | null)?._id,
+    ) ??
+    useAuthStore(
+      (s) => (s.user as { _id?: string; id?: string } | null)?.id,
+    ) ??
+    "";
   const hasUnreadNotifs = useNotificationsInbox((s) =>
     s.notifications.some((n) => n.userId === userId && !n.read),
   );
@@ -49,7 +58,21 @@ export default function HomeScreen() {
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
   const [activeBanner, setActiveBanner] = useState(0);
   const [storesVisible, setStoresVisible] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const scrollX = useRef(new Animated.Value(0)).current;
+  const queryClient = useQueryClient();
+
+  // Pull-to-refresh — force a refetch of every home query (banners, promos,
+  // events, products, collections, categories…) regardless of stale time, so
+  // backend changes show without reloading the whole app.
+  const onRefresh = useCallback(async () => {
+    setRefreshing(true);
+    try {
+      await queryClient.invalidateQueries();
+    } finally {
+      setRefreshing(false);
+    }
+  }, [queryClient]);
 
   // Debounce the search query 300ms before firing the API.
   const [debouncedQuery, setDebouncedQuery] = useState("");
@@ -253,6 +276,14 @@ export default function HomeScreen() {
       <ScrollView
         showsVerticalScrollIndicator={false}
         contentContainerStyle={homeScreenStyles.scrollContent}
+        refreshControl={
+          <RefreshControl
+            refreshing={refreshing}
+            onRefresh={onRefresh}
+            tintColor="#9b1917"
+            colors={["#9b1917"]}
+          />
+        }
       >
         {/* Banners — image-only, auto-swiping carousel from /banners */}
         <BannerCarousel />
@@ -272,20 +303,9 @@ export default function HomeScreen() {
           onSeeAll={() => router.push("/newArrival")}
         />
 
-        {/* Promos — grab attention with deals early */}
-        <View style={homeScreenStyles.promoSection}>
-          <View style={homeScreenStyles.sectionHeader}>
-            <View>
-              <Text style={homeScreenStyles.sectionTitle}>
-                Our Best Promos
-              </Text>
-              <Text style={homeScreenStyles.sectionSubtitle}>
-                Don't miss out on our exclusive offers
-              </Text>
-            </View>
-          </View>
-          <PromoStrip />
-        </View>
+        {/* Promos — grab attention with deals early. Self-contained: renders
+            its own header from /promos and hides when none are active. */}
+        <PromoStrip />
 
         {/* Best Sellers — social proof */}
         <BestSellers

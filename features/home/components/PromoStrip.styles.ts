@@ -4,6 +4,26 @@ import { PROMO_CARD_GAP, PROMO_CARD_WIDTH } from "@/shared/constants/Dimensions"
 import { DARK_RED, GOLD, RED } from "@/shared/constants/Colors";
 
 export const promoStripStyles = StyleSheet.create({
+  section: { marginTop: verticalScale(28) },
+  sectionHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    paddingHorizontal: scale(20),
+    marginBottom: verticalScale(12),
+  },
+  sectionTitle: { fontSize: scale(18), fontWeight: "700", color: "#1a1a1a" },
+  sectionSubtitle: {
+    fontSize: scale(11),
+    color: "#aaa",
+    marginTop: verticalScale(2),
+  },
+  cardSkeleton: {
+    width: PROMO_CARD_WIDTH,
+    minHeight: verticalScale(202),
+    borderRadius: scale(24),
+    backgroundColor: "#ececec",
+  },
   wrap: {
     gap: verticalScale(10),
   },

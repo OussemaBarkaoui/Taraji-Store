@@ -173,25 +173,56 @@ export function usePushNotifications() {
 }
 
 /**
+ * The backend may serialize the user id as `_id` (raw Mongo) or `id`
+ * (transformed) — accept either so inbox scoping never silently breaks.
+ */
+export function authUserId(): string {
+  const user = useAuthStore.getState().user as
+    | ({ _id?: string; id?: string } & object)
+    | null;
+  return user?._id ?? user?.id ?? "";
+}
+
+/**
  * Save a notification into the device inbox. Tapped notifications are stored
  * as already-read (the user has seen them); foreground receives start unread.
+ *
+ * Launch-time paths (killed-app tap, tray sync) can run before the persisted
+ * session has rehydrated — in that case, wait for hydration before recording
+ * instead of silently dropping the notification.
  */
 function recordToInbox(
   notification: Notifications.Notification,
   read: boolean,
 ) {
-  const userId = useAuthStore.getState().user?._id ?? "";
-  if (!userId) return; // No session — nothing to scope the entry to.
+  const record = () => {
+    const userId = authUserId();
+    if (!userId) {
+      if (__DEV__)
+        console.warn(
+          "[inbox] dropped notification — no user id on auth store user",
+        );
+      return;
+    }
+    const { request } = notification;
+    useNotificationsInbox.getState().add({
+      id: request.identifier,
+      userId,
+      title: request.content.title ?? "Taraji Store",
+      body: request.content.body ?? "",
+      data: (request.content.data ?? {}) as Record<string, unknown>,
+      receivedAt: new Date(notification.date ?? Date.now()).toISOString(),
+      read,
+    });
+  };
 
-  const { request } = notification;
-  useNotificationsInbox.getState().add({
-    id: request.identifier,
-    userId,
-    title: request.content.title ?? "Taraji Store",
-    body: request.content.body ?? "",
-    data: (request.content.data ?? {}) as Record<string, unknown>,
-    receivedAt: new Date(notification.date ?? Date.now()).toISOString(),
-    read,
+  if (useAuthStore.persist.hasHydrated()) {
+    record();
+    return;
+  }
+  const unsub = useAuthStore.persist.onFinishHydration(() => {
+    unsub();
+    record();
   });
 }
 

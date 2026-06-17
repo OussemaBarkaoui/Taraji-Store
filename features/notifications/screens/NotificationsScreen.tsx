@@ -80,7 +80,14 @@ function relativeTime(iso: string): string {
 
 export default function NotificationsScreen() {
   const router = useRouter();
-  const userId = useAuthStore((st) => st.user?._id) ?? "";
+  const userId =
+    useAuthStore(
+      (st) => (st.user as { _id?: string; id?: string } | null)?._id,
+    ) ??
+    useAuthStore(
+      (st) => (st.user as { _id?: string; id?: string } | null)?.id,
+    ) ??
+    "";
   const all = useNotificationsInbox((st) => st.notifications);
   const markRead = useNotificationsInbox((st) => st.markRead);
   const markAllRead = useNotificationsInbox((st) => st.markAllRead);

@@ -46,6 +46,9 @@ export type Product = {
   // Backend-driven flags
   isCustomizable?: boolean;
   customizationFee?: number;
+  /** Admin-curated merchandising flags (drive the promo screens + badges). */
+  isLimitedEdition?: boolean;
+  isDiscounted?: boolean;
 };
 
 /**
@@ -94,6 +97,10 @@ export type ProductFilters = {
   ids?: string[];
   limit?: number;
   offset?: number;
+  /** Admin-curated flag — only products marked as limited edition. */
+  limitedEdition?: boolean;
+  /** Admin-curated flag — only products currently on discount. */
+  discounted?: boolean;
 };
 
 export type ProductListResponse = {

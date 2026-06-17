@@ -44,6 +44,8 @@ const buildParams = (filters: ProductFilters | undefined) => {
   if (filters.sort !== undefined) params.sort = filters.sort;
   if (filters.limit !== undefined) params.limit = filters.limit;
   if (filters.offset !== undefined) params.offset = filters.offset;
+  if (filters.limitedEdition) params.limitedEdition = true;
+  if (filters.discounted) params.discounted = true;
 
   // Comma-separated IDs as documented in the backend contract.
   if (filters.ids && filters.ids.length > 0) {
