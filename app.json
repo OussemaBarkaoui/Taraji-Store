@@ -4,11 +4,11 @@
     "version": "1.0.0",
     "slug": "TarajiMobile",
     "orientation": "portrait",
-    "icon": "./assets/tarajiLogo.png",
+    "icon": "./assets/tarajisplashscreen.png",
     "splash": {
       "image": "./assets/tarajisplashscreen.png",
       "resizeMode": "contain",
-      "backgroundColor": "#bd1020"
+      "backgroundColor": "#8D011C"
     },
     "userInterfaceStyle": "automatic",
     "ios": {
@@ -19,8 +19,8 @@
       "versionCode": 1,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "foregroundImage": "./assets/tarajisplashscreen.png",
-        "backgroundColor": "#00000000"
+        "foregroundImage": "./assets/icon-foreground.png",
+        "backgroundColor": "#8D011C"
       },
       "predictiveBackGestureEnabled": false
     },
@@ -36,7 +36,7 @@
           "image": "./assets/tarajisplashscreen.png",
           "imageWidth": 220,
           "resizeMode": "contain",
-          "backgroundColor": "#bd1020"
+          "backgroundColor": "#8D011C"
         }
       ],
       "expo-font",
