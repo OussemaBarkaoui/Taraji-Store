@@ -10,7 +10,10 @@ import type { AuthTokens } from "../types/auth";
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
-const REQUEST_TIMEOUT_MS = 15_000;
+// 30s: Render's free tier sleeps after inactivity and can take ~30-60s to cold
+// start, so the first request after idle needs a longer window than a typical
+// API call would. Combined with React Query's retry, this rides out wake-ups.
+const REQUEST_TIMEOUT_MS = 30_000;
 const SKIP_AUTH_ENDPOINTS = ["/auth/login", "/auth/register", "/auth/refresh"];
 
 export type ApiErrorKind =
