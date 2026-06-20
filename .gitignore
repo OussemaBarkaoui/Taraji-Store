@@ -49,6 +49,9 @@ yarn-error.*
 /ios
 /android
 
+# IDE — Android Studio / JetBrains project settings (machine-specific)
+.idea/
+
 # graphify generated artifacts only — do NOT use a global "*.json" here: it also
 # ignores package.json / app.json / eas.json / google-services.json and breaks
 # EAS builds (the upload drops every .json, so the builder has no package.json).

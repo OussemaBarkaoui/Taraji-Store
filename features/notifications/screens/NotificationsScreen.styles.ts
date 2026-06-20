@@ -45,6 +45,36 @@ export const notificationsStyles = StyleSheet.create({
     paddingBottom: verticalScale(30),
   },
 
+  permWarn: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(10),
+    backgroundColor: "#fdecea",
+    marginHorizontal: scale(20),
+    marginTop: verticalScale(14),
+    borderRadius: scale(12),
+    padding: scale(12),
+    borderWidth: 1,
+    borderColor: "#f5c6c2",
+  },
+  permWarnTitle: {
+    fontSize: scale(12.5),
+    fontWeight: "800",
+    color: "#9b1917",
+  },
+  permWarnSub: {
+    fontSize: scale(11),
+    color: "#a3564f",
+    marginTop: verticalScale(2),
+    lineHeight: scale(15),
+  },
+  permWarnAction: {
+    fontSize: scale(12),
+    fontWeight: "800",
+    color: "#9b1917",
+    textDecorationLine: "underline",
+  },
+
   sectionLabel: {
     fontSize: scale(11),
     fontWeight: "800",

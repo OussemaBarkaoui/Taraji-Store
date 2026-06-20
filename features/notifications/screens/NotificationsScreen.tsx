@@ -1,7 +1,15 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useEffect, useState } from "react";
+import {
+  AppState,
+  Linking,
+  ScrollView,
+  Text,
+  TouchableOpacity,
+  View,
+} from "react-native";
+import * as Notifications from "expo-notifications";
 import { scale } from "@/shared/utils/responsive";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { showConfirm } from "@/shared/components/ConfirmDialog";
@@ -64,6 +72,28 @@ const DEFAULT_VISUAL = {
   label: "News",
 };
 
+/**
+ * Resolve a card's visual. Prefers the backend `data.type`; when it's missing
+ * (e.g. the events cron sends untyped reminders), infers a sensible category
+ * from the text so the inbox never becomes a wall of identical grey "News"
+ * bells. Display-only — deep-link behavior still relies on real `data`.
+ */
+function resolveVisual(n: InboxNotification) {
+  const type = (n.data?.type as string) ?? "";
+  if (TYPE_VISUALS[type]) return TYPE_VISUALS[type];
+
+  const text = `${n.title} ${n.body}`.toLowerCase();
+  if (/match|derby|kickoff|fixture|stadium|forza|whistle|pre-match/.test(text))
+    return TYPE_VISUALS.event;
+  if (/sale|discount|% off|deal|offer|promo|drop|collection/.test(text))
+    return TYPE_VISUALS.promo;
+  if (/point|reward|loyalty|coupon/.test(text)) return TYPE_VISUALS.loyalty;
+  if (/order|shipped|delivered|cancel|refund/.test(text))
+    return TYPE_VISUALS["order-update"];
+  if (/cart|left behind|basket/.test(text)) return TYPE_VISUALS["abandoned-cart"];
+  return DEFAULT_VISUAL;
+}
+
 function relativeTime(iso: string): string {
   const t = new Date(iso).getTime();
   if (Number.isNaN(t)) return "";
@@ -96,6 +126,35 @@ export default function NotificationsScreen() {
 
   const notifications = all.filter((n) => n.userId === userId);
   const unreadCount = notifications.filter((n) => !n.read).length;
+
+  // Surface the OS permission state so a user with notifications turned off
+  // isn't left wondering why nothing arrives. Re-checks on foreground (e.g.
+  // after they flip it in Settings). Also clears the app-icon badge on view.
+  const [permissionGranted, setPermissionGranted] = useState(true);
+  useEffect(() => {
+    let mounted = true;
+    const check = async () => {
+      try {
+        const settings = await Notifications.getPermissionsAsync();
+        const granted =
+          settings.granted ||
+          settings.ios?.status ===
+            Notifications.IosAuthorizationStatus.PROVISIONAL;
+        if (mounted) setPermissionGranted(granted);
+      } catch {
+        /* best-effort */
+      }
+    };
+    check();
+    Notifications.setBadgeCountAsync(0).catch(() => {});
+    const sub = AppState.addEventListener("change", (st) => {
+      if (st === "active") check();
+    });
+    return () => {
+      mounted = false;
+      sub.remove();
+    };
+  }, []);
 
   // Dev-only: seed sample notifications (one per type) so the screen can be
   // demoed without sending real pushes. Never runs in production builds.
@@ -235,6 +294,23 @@ export default function NotificationsScreen() {
         </View>
       </View>
 
+      {!permissionGranted && (
+        <TouchableOpacity
+          style={s.permWarn}
+          activeOpacity={0.85}
+          onPress={() => Linking.openSettings()}
+        >
+          <Ionicons name="notifications-off" size={scale(18)} color="#9b1917" />
+          <View style={{ flex: 1 }}>
+            <Text style={s.permWarnTitle}>Notifications are off</Text>
+            <Text style={s.permWarnSub}>
+              Turn them on to get order updates, offers and match alerts.
+            </Text>
+          </View>
+          <Text style={s.permWarnAction}>Enable</Text>
+        </TouchableOpacity>
+      )}
+
       {notifications.length === 0 ? (
         <View style={s.empty}>
           <View style={s.emptyIconWrap}>
@@ -265,9 +341,7 @@ export default function NotificationsScreen() {
               <View key={section}>
                 <Text style={s.sectionLabel}>{section}</Text>
                 {items.map((n) => {
-                  const visual =
-                    TYPE_VISUALS[(n.data?.type as string) ?? ""] ??
-                    DEFAULT_VISUAL;
+                  const visual = resolveVisual(n);
                   return (
                     <TouchableOpacity
                       key={n.id}

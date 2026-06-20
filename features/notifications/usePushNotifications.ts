@@ -138,7 +138,9 @@ export function usePushNotifications() {
     const syncTray = () => {
       Notifications.getPresentedNotificationsAsync()
         .then((presented) => {
-          presented.forEach((n) => recordToInbox(n, false));
+          // Capture into the inbox, then clear from the OS tray so a later
+          // foreground sync can't re-add one the user already deleted in-app.
+          presented.forEach((n) => recordToInbox(n, false, { dismiss: true }));
         })
         .catch(() => {});
     };
@@ -194,6 +196,7 @@ export function authUserId(): string {
 function recordToInbox(
   notification: Notifications.Notification,
   read: boolean,
+  options?: { dismiss?: boolean },
 ) {
   const record = () => {
     const userId = authUserId();
@@ -205,7 +208,8 @@ function recordToInbox(
       return;
     }
     const { request } = notification;
-    useNotificationsInbox.getState().add({
+    const inbox = useNotificationsInbox.getState();
+    inbox.add({
       id: request.identifier,
       userId,
       title: request.content.title ?? "Taraji Store",
@@ -214,6 +218,12 @@ function recordToInbox(
       receivedAt: new Date(notification.date ?? Date.now()).toISOString(),
       read,
     });
+    // `add` dedupes by id without touching `read`; if this came from a tap,
+    // explicitly mark it read so an already-stored unread entry updates too.
+    if (read) inbox.markRead(request.identifier);
+    if (options?.dismiss) {
+      Notifications.dismissNotificationAsync(request.identifier).catch(() => {});
+    }
   };
 
   if (useAuthStore.persist.hasHydrated()) {
