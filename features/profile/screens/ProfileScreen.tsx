@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
 import {
+  Linking,
   ScrollView,
   Text,
   TouchableOpacity,
@@ -25,19 +25,20 @@ import { ProfileStats } from "@/features/profile/components/ProfileStats";
 import { ProfileMenu, MenuItem } from "@/features/profile/components/ProfileMenu";
 import { profileScreenStyles as styles } from "./ProfileScreen.styles";
 
+// Neutral fallback shown only in the brief window before the real user
+// document loads — no fake personal data.
 const USER = {
-  firstName: "Oussema",
-  lastName: "Barkaoui",
-  email: "oussema.barkaoui@taraji.tn",
-  phone: "+216 55 123 456",
-  memberSince: "Jan 2024",
+  firstName: "Taraji",
+  lastName: "Fan",
+  email: "",
+  phone: "",
+  memberSince: "",
   avatar: null as string | null,
 };
 
 
 export default function ProfileScreen() {
   const router = useRouter();
-  const [notificationsEnabled, setNotificationsEnabled] = useState(true);
   const { cartItems } = useCart();
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
 
@@ -114,6 +115,14 @@ export default function ProfileScreen() {
     });
   };
 
+  const handleAbout = () => {
+    showAlert({
+      title: "Taraji Store",
+      message:
+        "Version 1.0.0\n\nThe official store for Espérance Sportive de Tunis supporters.",
+    });
+  };
+
   const menuSections: { title: string; items: MenuItem[] }[] = [
     {
       title: "My Account",
@@ -130,12 +139,6 @@ export default function ProfileScreen() {
           subtitle: "Manage delivery addresses",
           onPress: navigateToAddresses,
         },
-        {
-          icon: "card-outline",
-          label: "Payment Methods",
-          subtitle: "Cards & saved payments",
-          onPress: () => {},
-        },
       ],
     },
     {
@@ -144,37 +147,19 @@ export default function ProfileScreen() {
         {
           icon: "notifications-outline",
           label: "Notifications",
-          subtitle: notificationsEnabled ? "Enabled" : "Disabled",
-          onPress: () => setNotificationsEnabled((prev) => !prev),
-        },
-        {
-          icon: "language-outline",
-          label: "Language",
-          subtitle: "English",
-          onPress: () => {},
+          subtitle: "Manage in device settings",
+          onPress: () => Linking.openSettings(),
         },
       ],
     },
     {
-      title: "Support",
+      title: "About",
       items: [
         {
-          icon: "help-circle-outline",
-          label: "Help & Support",
-          subtitle: "FAQs, contact us",
-          onPress: () => {},
-        },
-        {
-          icon: "shield-checkmark-outline",
-          label: "Privacy Policy",
-          subtitle: "Data & security",
-          onPress: () => {},
-        },
-        {
           icon: "information-circle-outline",
-          label: "About TarajiMobile",
+          label: "About Taraji Store",
           subtitle: "Version 1.0.0",
-          onPress: () => {},
+          onPress: handleAbout,
         },
       ],
     },

@@ -29,7 +29,6 @@ import { useNotificationsInbox } from "@/features/notifications/store/notificati
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
-import { BANNERS, CATEGORIES } from "@/shared/constants/HomeScreenData";
 import HomeShortcuts from "@/features/home/components/HomeShortcuts";
 import OfflineBanner from "@/shared/components/OfflineBanner";
 import BannerCarousel from "@/features/banner/components/BannerCarousel";
@@ -258,14 +257,12 @@ export default function HomeScreen() {
             )}
           </ScrollView>
 
-          {/* Quick action footer */}
           {searchFiltered.length > 8 && (
-            <TouchableOpacity style={homeScreenStyles.searchFooter}>
+            <View style={homeScreenStyles.searchFooter}>
               <Text style={homeScreenStyles.searchFooterText}>
-                View all {searchFiltered.length} results
+                Showing top 8 — keep typing to narrow your search
               </Text>
-              <Ionicons name="arrow-forward" size={scale(14)} color={GOLD} />
-            </TouchableOpacity>
+            </View>
           )}
         </View>
       )}
