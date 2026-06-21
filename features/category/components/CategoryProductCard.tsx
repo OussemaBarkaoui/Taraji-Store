@@ -1,7 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
-import { Animated, Image, Pressable, Text, View } from "react-native";
+import { Animated, Pressable, Text, View } from "react-native";
+import { Image } from "expo-image";
 import { scale } from "@/shared/utils/responsive";
 import { resolveColorHex } from "@/shared/constants/Colors";
 import { categoryProductCardStyles as s } from "@/features/category/components/CategoryProductCard.styles";
@@ -73,9 +74,11 @@ export default function CategoryProductCard({
       <Animated.View style={[s.card, { transform: [{ scale: scaleAnim }] }]}>
         <View style={s.imageWrap}>
           <Image
-            source={{ uri: imageUri }}
+            source={imageUri}
             style={s.image}
-            resizeMode="cover"
+            contentFit="cover"
+            transition={150}
+            cachePolicy="memory-disk"
           />
           <LinearGradient
             colors={["transparent", "rgba(13,13,13,0.35)", "#0d0d0d"]}

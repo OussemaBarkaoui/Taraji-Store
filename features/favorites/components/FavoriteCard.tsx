@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Text, TouchableOpacity, View } from "react-native";
+import { Image } from "expo-image";
 import { scale } from "@/shared/utils/responsive";
 import { useProduct } from "@/features/product/hooks/useProducts";
 import type { Product } from "@/features/product/types";
@@ -32,8 +33,11 @@ export default function FavoriteCard({
         activeOpacity={0.8}
       >
         <Image
-          source={{ uri: product.thumbnail }}
+          source={product.thumbnail}
           style={FavoriteCardStyles.itemImage}
+          contentFit="cover"
+          transition={150}
+          cachePolicy="memory-disk"
         />
       </TouchableOpacity>
 

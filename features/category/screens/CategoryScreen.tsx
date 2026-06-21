@@ -14,7 +14,8 @@ import { categoryScreenStyles } from "./CategoryScreen.styles";
 import { categoryNavStyles } from "./CategoryNav.styles";
 import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
-import { useProducts } from "@/features/product/hooks/useProducts";
+import { useInfiniteProducts } from "@/features/product/hooks/useProducts";
+import { ProductGrid } from "@/features/product/components/ProductGrid";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
 import {
@@ -89,7 +90,14 @@ export default function CategoryScreen() {
   const isSearching = debouncedQuery.length > 0;
   const useAndMode = !isSearching && Boolean(subLabel);
 
-  const { data, isLoading, isError } = useProducts({
+  const {
+    data,
+    isLoading,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteProducts({
     q: debouncedQuery || undefined,
     categories:
       !isSearching && categoryNames.length > 0 ? categoryNames : undefined,
@@ -102,9 +110,8 @@ export default function CategoryScreen() {
         : sortBy === "priceHigh"
           ? "price_desc"
           : undefined,
-    limit: 200,
   });
-  const finalProducts = data?.items ?? [];
+  const finalProducts = data?.pages.flatMap((p) => p.items) ?? [];
   const showOfflineBanner = isError && finalProducts.length > 0;
 
   // Reset sub when top changes
@@ -296,72 +303,72 @@ export default function CategoryScreen() {
 
       {showOfflineBanner && <OfflineBanner />}
 
-      {/* Content */}
-      <Animated.ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={categoryScreenStyles.scrollContent}
-        style={{ opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
+      {/* Content — virtualized + paginated grid (scales to 1000s of products) */}
+      <Animated.View
+        style={{ flex: 1, opacity: fadeAnim, transform: [{ translateY: slideAnim }] }}
       >
-        {finalProducts.length === 0 ? (
-          isLoading || treeLoading ? (
-            <View style={categoryScreenStyles.productsGrid}>
-              {Array.from({ length: 6 }).map((_, i) => (
-                <View key={`sk-${i}`} style={categoryScreenStyles.gridItem}>
-                  <CategoryProductCardSkeleton />
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={categoryScreenStyles.emptyState}>
-              <Ionicons
-                name="search-outline"
-                size={scale(48)}
-                color="#ddd"
-                style={categoryScreenStyles.emptyIcon}
+        <ProductGrid
+          products={finalProducts}
+          contentContainerStyle={categoryScreenStyles.scrollContent}
+          onEndReached={() => {
+            if (hasNextPage) fetchNextPage();
+          }}
+          loadingMore={isFetchingNextPage}
+          renderCard={(product) => (
+            <View style={categoryScreenStyles.gridItem}>
+              <CategoryProductCard
+                title={product.title}
+                price={product.price}
+                oldPrice={product.originalPrice}
+                currency={product.currency}
+                imageUri={product.thumbnail}
+                colors={
+                  product.colorVariants
+                    ? Object.keys(product.colorVariants)
+                    : undefined
+                }
+                isFavorite={isFavorite(product.id)}
+                onPressFavorite={() => {
+                  if (isFavorite(product.id)) removeFavorite(product.id);
+                  else addFavorite(product.id);
+                }}
+                onPress={() =>
+                  router.push({
+                    pathname: "/product/[id]",
+                    params: { id: product.id },
+                  })
+                }
               />
-              <Text style={categoryScreenStyles.emptyTitle}>
-                No products found
-              </Text>
-              <Text style={categoryScreenStyles.emptySubtitle}>
-                Try a different category or search
-              </Text>
             </View>
-          )
-        ) : (
-          <View style={categoryScreenStyles.productsGrid}>
-            {finalProducts.map((product) => (
-              <View key={product.id} style={categoryScreenStyles.gridItem}>
-                <CategoryProductCard
-                  title={product.title}
-                  price={product.price}
-                  oldPrice={product.originalPrice}
-                  currency={product.currency}
-                  imageUri={product.thumbnail}
-                  colors={
-                    product.colorVariants
-                      ? Object.keys(product.colorVariants)
-                      : undefined
-                  }
-                  isFavorite={isFavorite(product.id)}
-                  onPressFavorite={() => {
-                    if (isFavorite(product.id)) {
-                      removeFavorite(product.id);
-                    } else {
-                      addFavorite(product.id);
-                    }
-                  }}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/product/[id]",
-                      params: { id: product.id },
-                    })
-                  }
-                />
+          )}
+          ListEmptyComponent={
+            isLoading || treeLoading ? (
+              <View style={categoryScreenStyles.productsGrid}>
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <View key={`sk-${i}`} style={categoryScreenStyles.gridItem}>
+                    <CategoryProductCardSkeleton />
+                  </View>
+                ))}
               </View>
-            ))}
-          </View>
-        )}
-      </Animated.ScrollView>
+            ) : (
+              <View style={categoryScreenStyles.emptyState}>
+                <Ionicons
+                  name="search-outline"
+                  size={scale(48)}
+                  color="#ddd"
+                  style={categoryScreenStyles.emptyIcon}
+                />
+                <Text style={categoryScreenStyles.emptyTitle}>
+                  No products found
+                </Text>
+                <Text style={categoryScreenStyles.emptySubtitle}>
+                  Try a different category or search
+                </Text>
+              </View>
+            )
+          }
+        />
+      </Animated.View>
 
       {/* Filter Modal */}
       <Modal

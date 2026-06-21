@@ -1,13 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import {
-  Image,
-  ScrollView,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { useQuery } from "@tanstack/react-query";
 import { useCart } from "@/features/cart/context/CartContext";
@@ -86,23 +79,26 @@ export default function FavoritesScreen() {
           </Text>
         </View>
       ) : (
-        <ScrollView
+        <FlatList
+          data={favorites}
+          keyExtractor={(item) => item.productId}
           style={FavoritesScreenStyles.scrollArea}
           contentContainerStyle={FavoritesScreenStyles.scrollContent}
           showsVerticalScrollIndicator={false}
-        >
-          {favorites.map((item) => (
+          renderItem={({ item }) => (
             <FavoriteCard
-              key={item.productId}
               productId={item.productId}
               product={productMap.get(item.productId)}
               onRemove={removeFavorite}
               onNavigate={navigateToProduct}
             />
-          ))}
-
-          <View style={FavoritesScreenStyles.bottomSpacer} />
-        </ScrollView>
+          )}
+          ListFooterComponent={<View style={FavoritesScreenStyles.bottomSpacer} />}
+          initialNumToRender={8}
+          maxToRenderPerBatch={8}
+          windowSize={5}
+          removeClippedSubviews
+        />
       )}
     </View>
   );

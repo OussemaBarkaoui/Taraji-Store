@@ -1,7 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/features/auth/api/client";
 import { productsApi } from "../api/products.api";
 import type { ProductFilters } from "@/features/product/types";
+
+/** Page size for infinite product lists. Keeps each fetch + render cheap. */
+export const PRODUCTS_PAGE_SIZE = 20;
 
 export const productKeys = {
   all: ["products"] as const,
@@ -45,6 +48,38 @@ export const useProducts = (
     queryFn: () => productsApi.list(filters),
     enabled: options?.enabled ?? true,
     staleTime: 1000 * 60, // 60s — catalog doesn't change minute-to-minute
+    retry: skipRetryOn4xx,
+  });
+
+/**
+ * Paginated, virtualization-friendly product list. Fetches one page at a time
+ * (`PRODUCTS_PAGE_SIZE`) and exposes `fetchNextPage` for infinite scroll, so a
+ * catalogue of thousands never loads or renders all at once.
+ *
+ * Usage:
+ *   const q = useInfiniteProducts({ categories });
+ *   const products = q.data?.pages.flatMap((p) => p.items) ?? [];
+ *   // FlatList onEndReached → q.hasNextPage && q.fetchNextPage()
+ */
+export const useInfiniteProducts = (
+  filters?: ProductFilters,
+  options?: { enabled?: boolean },
+) =>
+  useInfiniteQuery({
+    queryKey: ["products", "infinite", filters ?? {}],
+    queryFn: ({ pageParam }) =>
+      productsApi.list({
+        ...filters,
+        limit: PRODUCTS_PAGE_SIZE,
+        offset: pageParam,
+      }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      const loaded = lastPage.offset + lastPage.items.length;
+      return loaded < lastPage.total ? loaded : undefined;
+    },
+    enabled: options?.enabled ?? true,
+    staleTime: 1000 * 60,
     retry: skipRetryOn4xx,
   });
 

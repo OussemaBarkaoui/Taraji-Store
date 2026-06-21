@@ -1,0 +1,1472 @@
+{
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\.claude\\settings.local.json": {
+    "mtime": 1782072261.798586,
+    "ast_hash": "e2ecdb650892535f66ab8547df4b35d1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\App.tsx": {
+    "mtime": 1775500674.0248249,
+    "ast_hash": "4bc42ce4e531d3fa26745c214c5759b5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app.json": {
+    "mtime": 1781982403.6251504,
+    "ast_hash": "1c7921c4dbcf2763e9a5db0a58f920f1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\_layout.tsx": {
+    "mtime": 1776792156.3083684,
+    "ast_hash": "5c6b8612dce597f0e5c70def418c5541",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\cart.tsx": {
+    "mtime": 1775600880.5668943,
+    "ast_hash": "533910e50b9ffabadc9bb8ba6ac8d81e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\favorites.tsx": {
+    "mtime": 1775600880.5668943,
+    "ast_hash": "78e01b04305133198b0fb4e8fa431caf",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\home.tsx": {
+    "mtime": 1775600880.5668943,
+    "ast_hash": "dd109e6aa01d73541ba0cef8367d4005",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\order.tsx": {
+    "mtime": 1775600880.5738707,
+    "ast_hash": "0096c568b80caebcec861768f319f0d0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\(tabs)\\profile.tsx": {
+    "mtime": 1775600880.574183,
+    "ast_hash": "e3e7991e990c4955ddeb7e7215d9e036",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\_layout.tsx": {
+    "mtime": 1781510321.8893087,
+    "ast_hash": "3d942d1beee25f95c0e1bd8273f3d81d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\addresses.tsx": {
+    "mtime": 1779622389.9743085,
+    "ast_hash": "eb44b3083957bf2604820ed7172b4ad1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\_layout.tsx": {
+    "mtime": 1775925981.8974113,
+    "ast_hash": "f63b501aa34cefb83884aac66c43ae0c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\changePassword.tsx": {
+    "mtime": 1775925981.902666,
+    "ast_hash": "5340ce79cd0953b4eaa8f23c264d7b23",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\forgotPassword.tsx": {
+    "mtime": 1775925981.902666,
+    "ast_hash": "8c3050f71d07351319691a271c34a95a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\login.tsx": {
+    "mtime": 1775925981.9043598,
+    "ast_hash": "fc839fe315d7a8174c090476ef9f98a5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\otpVerification.tsx": {
+    "mtime": 1775925981.9043598,
+    "ast_hash": "1b281a4ed69b0a9dd8070996ef12f0d7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\auth\\register.tsx": {
+    "mtime": 1775925981.9043598,
+    "ast_hash": "8e333eb0037bcd00bc2f02e3ff872a68",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\bestSellers.tsx": {
+    "mtime": 1776279263.7238195,
+    "ast_hash": "52856a310f4b69b5707a9c73ce704646",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\category\\[label].tsx": {
+    "mtime": 1775777642.5936432,
+    "ast_hash": "b435173486e1bd86ba620e6435a5d397",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\checkout.tsx": {
+    "mtime": 1776188724.3964565,
+    "ast_hash": "424e6d10880c7dde8f2266b4591cb42c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\collection\\[name].tsx": {
+    "mtime": 1776421646.8244278,
+    "ast_hash": "1c3bcacd26e9593a6d5b4034626781df",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\custom-checkout.tsx": {
+    "mtime": 1776279263.7238195,
+    "ast_hash": "fc0ad4238cba4804b3e3f7db83954a4f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\discounts.tsx": {
+    "mtime": 1781345300.0255282,
+    "ast_hash": "7af60f1ef4b365f42f96a899e741fcee",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\edit-profile.tsx": {
+    "mtime": 1776421646.8244278,
+    "ast_hash": "251d4f5a4847be8427b66ae30e6a7ce9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\event\\[slug].tsx": {
+    "mtime": 1780497705.0145228,
+    "ast_hash": "40b0256e6f5ffc3dcbaa2ec977f6b6b7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\forKids.tsx": {
+    "mtime": 1776279263.7307825,
+    "ast_hash": "a29ac478831bba743781a2585207e2db",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\index.tsx": {
+    "mtime": 1781297227.1954768,
+    "ast_hash": "ff5ad45564e9862c77d23c3eeaf10127",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\limited-edition.tsx": {
+    "mtime": 1781345299.1180902,
+    "ast_hash": "7fd90e840fe180ddf0988aa0c58dcc45",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\my-coupons.tsx": {
+    "mtime": 1780746856.7844145,
+    "ast_hash": "ceff10bbc2c8bb84dcd8ae0a7c8e77bd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\newArrival.tsx": {
+    "mtime": 1776279263.7317927,
+    "ast_hash": "25f859533592a53f32ebad83e9db4693",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\notifications.tsx": {
+    "mtime": 1781216647.9766233,
+    "ast_hash": "f2a69f6e1c2dfcd56ffa342413a72ebb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\order\\[id].tsx": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "d4206543815d7f67565a59f6d41eb10c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\orders.tsx": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "e15e0dea6e5322061cf38a0229866330",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\product\\[id].tsx": {
+    "mtime": 1775777642.5956345,
+    "ast_hash": "c1a50c6f3dccc77a5ff7ae27c3e8f9e0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\product\\customize.tsx": {
+    "mtime": 1775777642.5956345,
+    "ast_hash": "1832601601504a143dadfe320025392d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\recommended.tsx": {
+    "mtime": 1781217080.8468976,
+    "ast_hash": "e71ace77841edbaafa8b0686f93f4e99",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\app\\rewards.tsx": {
+    "mtime": 1780746856.7854168,
+    "ast_hash": "da2e2a9bb8fff94c1b665457f5084fff",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\eas.json": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "00b8b8a7049984f3315afcb28fe9e159",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\api\\auth.api.ts": {
+    "mtime": 1780994137.3125026,
+    "ast_hash": "b3b028d6d4aa4c3e6ac0e17bc6f0c743",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\api\\client.ts": {
+    "mtime": 1781981775.0454328,
+    "ast_hash": "9af28790a658435f4527ceabc2f31ea0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\api\\index.ts": {
+    "mtime": 1777115819.8623812,
+    "ast_hash": "4a928fc47922a0ec7f3ab8a4c93eb047",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\api\\queryClient.ts": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "030e76a30daba59b855a140ec6927450",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthBackground.tsx": {
+    "mtime": 1777115819.8633804,
+    "ast_hash": "416c0ff4671c2eedd6dc1c252ee06e6b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthDivider.tsx": {
+    "mtime": 1777115819.8643832,
+    "ast_hash": "3665d02f06255ea9782016773f8f1fda",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthFooterLink.tsx": {
+    "mtime": 1777115819.8653815,
+    "ast_hash": "61ca06eaa9d5858925336fba990a1555",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthGoogleButton.tsx": {
+    "mtime": 1777115819.866888,
+    "ast_hash": "ceacb89aa044aa952d773380546038ea",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthInputField.tsx": {
+    "mtime": 1777115819.8678963,
+    "ast_hash": "bce4562752daf210eece08a2315ebd11",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthLogoBadge.tsx": {
+    "mtime": 1777115819.8688977,
+    "ast_hash": "4fdcc6e549d7e76d4e921c77b1c14f28",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\AuthSubmitButton.tsx": {
+    "mtime": 1777115819.8699057,
+    "ast_hash": "8d1e380a9c78a95b2503e81f924e8cfb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\FormTextInput.styles.ts": {
+    "mtime": 1775777642.6108818,
+    "ast_hash": "4041b87637aabebc657d7a9027df2374",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\FormTextInput.tsx": {
+    "mtime": 1775777642.6118705,
+    "ast_hash": "5443ea0db6ae31d4290018e84e9d6f80",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\PasswordStrengthMeter.tsx": {
+    "mtime": 1777115819.8709073,
+    "ast_hash": "85a2fcaa639acb5c100d2770b4bd674f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\PrimaryButton.styles.ts": {
+    "mtime": 1775777642.6128693,
+    "ast_hash": "3850905f042568c48a5ca7bd220b79a7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\components\\PrimaryButton.tsx": {
+    "mtime": 1775777642.6138692,
+    "ast_hash": "af784328418ee8415873dde213e0c978",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useAuth.ts": {
+    "mtime": 1780994154.7344046,
+    "ast_hash": "c62296995d7e598ecc756397a028553f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useChangePasswordAnimations.ts": {
+    "mtime": 1775600880.5838022,
+    "ast_hash": "c2b495e3b47b96bcf32f997f8a2fac82",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useForgotPasswordAnimations.ts": {
+    "mtime": 1775600880.5877562,
+    "ast_hash": "a95d5c66743cdf7edbfb95ac948d7f4c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useLoginAnimations.ts": {
+    "mtime": 1775600880.588529,
+    "ast_hash": "ae2741a63f19461887943864b20ab9f7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useOtpAnimations.ts": {
+    "mtime": 1775600880.588529,
+    "ast_hash": "a9efd7a626121fcb198f11909c594dcb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\hooks\\useRegisterAnimations.ts": {
+    "mtime": 1775600880.588529,
+    "ast_hash": "aa5746e597b9dcb641c74c7f865fb859",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\ChangePasswordScreen.styles.ts": {
+    "mtime": 1775777642.6148705,
+    "ast_hash": "0b7ae6deddb99707126973f26316bc47",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\ChangePasswordScreen.tsx": {
+    "mtime": 1777115819.8739047,
+    "ast_hash": "9c7ca250f834141e76621c5a5f1f2c28",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\ForgotPasswordScreen.styles.ts": {
+    "mtime": 1775777642.6165447,
+    "ast_hash": "b911c7285394d1b67fca5017343e128d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\ForgotPasswordScreen.tsx": {
+    "mtime": 1777115819.8749056,
+    "ast_hash": "a3b71b907902984b7bfe101c599f0927",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\LoginScreen.styles.ts": {
+    "mtime": 1775777642.6185527,
+    "ast_hash": "b3f32c3985db4c02a1cfd3e92291fd02",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\LoginScreen.tsx": {
+    "mtime": 1777115819.8774254,
+    "ast_hash": "03f3fe1bd3dea0635b8b404609551f7e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\OtpVerificationScreen.styles.ts": {
+    "mtime": 1775777642.62056,
+    "ast_hash": "7f396cd937715b3bf1f512e38620b5ff",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\OtpVerificationScreen.tsx": {
+    "mtime": 1777115819.8786857,
+    "ast_hash": "67191734efdc6cc9aa1347423e89c7c1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\RegisterScreen.styles.ts": {
+    "mtime": 1775777642.6225617,
+    "ast_hash": "e45d32b6538d4aa367c01cfcceb851b0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\screens\\RegisterScreen.tsx": {
+    "mtime": 1777115819.880694,
+    "ast_hash": "865476075cf30de597f101060e3bef52",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\store\\authStore.ts": {
+    "mtime": 1780993417.7031038,
+    "ast_hash": "8fe9b7515ce0d340a6cea84752c1bbab",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\auth\\types\\auth.ts": {
+    "mtime": 1777115819.8826942,
+    "ast_hash": "68350bf5cf7659e5a2dc79d9dbb48568",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\api\\banners.api.ts": {
+    "mtime": 1778538514.5136104,
+    "ast_hash": "13b67f93c82a14ddd6bbb298fb8dc1b5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\components\\BannerCarousel.styles.ts": {
+    "mtime": 1778538514.514612,
+    "ast_hash": "0a00aff8ad1a94ae3e7efdcb35b2b03b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\components\\BannerCarousel.tsx": {
+    "mtime": 1778538514.5166097,
+    "ast_hash": "ae05d59dbedc0a06a6799a315b224acc",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\components\\BannerCarouselSkeleton.tsx": {
+    "mtime": 1778538514.5176117,
+    "ast_hash": "d0776dedb0848c949dd9bd1a83df8de9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\hooks\\useBanners.ts": {
+    "mtime": 1778538514.518611,
+    "ast_hash": "05966214219adc0f7e0684c25a486b14",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\banner\\types\\banner.ts": {
+    "mtime": 1778538514.5196097,
+    "ast_hash": "a993debb843d4f7c4f2357638289383d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\api\\cart.api.ts": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "0133919ec3e463719a37c94499a1b19c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\components\\CartLineItem.tsx": {
+    "mtime": 1782071259.344525,
+    "ast_hash": "99d311f0596f2528d17f8c2c81a08b16",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\components\\CartTrustBadges.tsx": {
+    "mtime": 1782071298.5920162,
+    "ast_hash": "111a77789a33413b883ae13024ade1fa",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\components\\CartUpsells.tsx": {
+    "mtime": 1782071283.8411222,
+    "ast_hash": "952d1606e3d2e3599d58d3bc3af4f527",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\components\\FreeShippingBar.tsx": {
+    "mtime": 1782071232.057088,
+    "ast_hash": "992f0cf80f57814f5545baec6f074a04",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\context\\CartContext.tsx": {
+    "mtime": 1779622389.9783394,
+    "ast_hash": "f660b0609e5cf223197ea403ae5fddef",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\lib\\colorSwatch.ts": {
+    "mtime": 1782071211.1337173,
+    "ast_hash": "b0783adcce3d2b2e19486d364909c7e0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\screens\\CartScreen.styles.ts": {
+    "mtime": 1782071356.4195228,
+    "ast_hash": "d91584fde1636ba3a4edbb670d5b0b93",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\screens\\CartScreen.tsx": {
+    "mtime": 1782071407.541994,
+    "ast_hash": "eb41b3578c966a05b987693be53db74c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\cart\\types\\index.ts": {
+    "mtime": 1781110022.3218257,
+    "ast_hash": "73550b25298c3b9bff060a9a3521cefd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\api\\categories.api.ts": {
+    "mtime": 1778538514.52361,
+    "ast_hash": "3494660dbf5a2b8135a3764805f419e8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\components\\CategoryProductCard.styles.ts": {
+    "mtime": 1778538514.5256095,
+    "ast_hash": "6d2486140a3007a4a1a50ad10105eccc",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\components\\CategoryProductCard.tsx": {
+    "mtime": 1782073762.429555,
+    "ast_hash": "b01cf88c5545fcfe9c93df0b4d02b4db",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\components\\CategoryProductCardSkeleton.tsx": {
+    "mtime": 1778538514.5276196,
+    "ast_hash": "cee135dd1ef82dd05bae7f36daaeb25c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\hooks\\useCategoryTree.ts": {
+    "mtime": 1778538514.5286193,
+    "ast_hash": "446d4160b0691a427c9ef3c7ac74ddff",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\lib\\tree.ts": {
+    "mtime": 1778538514.5296237,
+    "ast_hash": "df9fd82b5858b7adb257543e091c247d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\screens\\CategoryNav.styles.ts": {
+    "mtime": 1778538514.5306094,
+    "ast_hash": "28c79cd98edb380f76b0b49abbd21697",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\screens\\CategoryScreen.styles.ts": {
+    "mtime": 1778538514.531619,
+    "ast_hash": "83cb333d3ad31433508ac3c2b9cd71e4",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\screens\\CategoryScreen.tsx": {
+    "mtime": 1782072726.8552408,
+    "ast_hash": "91f5dd2e93ee78146a4e3b9be48fb411",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\category\\types.ts": {
+    "mtime": 1778538514.5336096,
+    "ast_hash": "6188a483e09be212dfcec1fb8da2d10e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\checkout.types.ts": {
+    "mtime": 1782071484.3310387,
+    "ast_hash": "4743dced184dc65c903b6e3d84cd9c1b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\components\\CheckoutStepIndicator.tsx": {
+    "mtime": 1782071499.5108085,
+    "ast_hash": "d8bc885afbdc796bf2f1acf88db8b699",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\components\\PaymentStep.tsx": {
+    "mtime": 1782071555.3636427,
+    "ast_hash": "bc7367c8929bb6329d5ab5f7f2f506b7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\components\\ReviewStep.tsx": {
+    "mtime": 1782071593.3081284,
+    "ast_hash": "9f67ebcc3fbb6edd2aab80c7e82efd5b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\components\\ShippingStep.tsx": {
+    "mtime": 1782071534.0579767,
+    "ast_hash": "90654248531b76f06ae9a4477f79d658",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\screen\\checkoutScreen.styles.ts": {
+    "mtime": 1781108658.0861602,
+    "ast_hash": "2b7b4b09d49c512dfa5d9ddba097ae08",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\screen\\checkoutScreen.tsx": {
+    "mtime": 1782071654.4696865,
+    "ast_hash": "9d61d5d44fe87579f77014c0bcb84019",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\screen\\customCheckoutScreen.styles.ts": {
+    "mtime": 1776279263.745547,
+    "ast_hash": "119242762c86f8361038f8bd312ba283",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\checkout\\screen\\customCheckoutScreen.tsx": {
+    "mtime": 1778071109.4605148,
+    "ast_hash": "2935cf6d4b7a16b3cdb2511c37447c98",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\api\\collections.api.ts": {
+    "mtime": 1778922097.6705813,
+    "ast_hash": "22805ce7f0b6cfa41ec377bf78fccbc7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\components\\CollectionChips.tsx": {
+    "mtime": 1778922097.6715827,
+    "ast_hash": "17f25fa9dd0baa876455f3620d2df9ca",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\components\\CollectionEmptyState.tsx": {
+    "mtime": 1778922097.6715827,
+    "ast_hash": "b5b7d1264badb9586f24c4e3acf1716f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\components\\CollectionFilterModal.tsx": {
+    "mtime": 1778922097.6725812,
+    "ast_hash": "2a3f650d90414a743edf94c4a477fbaa",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\components\\CollectionHeader.tsx": {
+    "mtime": 1778922097.6740856,
+    "ast_hash": "74f138f2aabec5b1e08e7dfe0ba2aff3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\components\\CollectionHero.tsx": {
+    "mtime": 1778922097.6740856,
+    "ast_hash": "e6d296a3b5d9500c13f63f969ef71f56",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\hooks\\useCollections.ts": {
+    "mtime": 1778922097.6750925,
+    "ast_hash": "9408862da8aa9ca3bbbffac9493a12fb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\screens\\CollectionScreen.styles.ts": {
+    "mtime": 1776421646.830764,
+    "ast_hash": "82fddb5da47835926e8c1bea5a9a4377",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\screens\\CollectionScreen.tsx": {
+    "mtime": 1782073016.110782,
+    "ast_hash": "98aa42ad8e113ca679c527547ca6722a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\collection\\types.ts": {
+    "mtime": 1778922097.676098,
+    "ast_hash": "b64f1eee3e6d75f7510c77793a069eb2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\api\\events.api.ts": {
+    "mtime": 1780497705.019028,
+    "ast_hash": "683338088de712798f73198d62c6126f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\components\\EventBanner.styles.ts": {
+    "mtime": 1780497705.019028,
+    "ast_hash": "e9549f992017bf2a1c59bb4417beae79",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\components\\EventBanner.tsx": {
+    "mtime": 1780497705.0200326,
+    "ast_hash": "73fc97641e4f52a9dc19285b9824996d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\data\\mockEvents.ts": {
+    "mtime": 1780497705.0210364,
+    "ast_hash": "4594a21af0e43dd657617484baa11584",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\hooks\\useEvents.ts": {
+    "mtime": 1780497705.0220342,
+    "ast_hash": "46e3c268e3746fa92829936ec5762d62",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\lib\\phase.ts": {
+    "mtime": 1780497705.0220342,
+    "ast_hash": "f270816a73f5e49131b923921d46dfbd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\screens\\EventDetailScreen.styles.ts": {
+    "mtime": 1780497705.0230336,
+    "ast_hash": "510cbd8fa90c0f82b848870dc1cd4227",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\screens\\EventDetailScreen.tsx": {
+    "mtime": 1780497705.024034,
+    "ast_hash": "975ed8cc2d7b24c9e69900d27629f037",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\event\\types.ts": {
+    "mtime": 1780497705.0250368,
+    "ast_hash": "b7ae6df25c97d58efb164273d2e2d0b3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\api\\favorites.api.ts": {
+    "mtime": 1778071109.4625165,
+    "ast_hash": "210597980c5837adda8d444e64c5b0ff",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\components\\FavoriteCard.styles.ts": {
+    "mtime": 1776770144.38459,
+    "ast_hash": "185f812c80b254428ace12e48293e66d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\components\\FavoriteCard.tsx": {
+    "mtime": 1782073839.8175092,
+    "ast_hash": "26227eb93efa9b8766ad9725d41d7c31",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\context\\FavoritesContext.tsx": {
+    "mtime": 1778071109.4650385,
+    "ast_hash": "70800528182a3a0e4a65503759861463",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\screens\\FavoritesScreen.styles.ts": {
+    "mtime": 1775777642.634628,
+    "ast_hash": "a09504ec087db18706ae8c3f46482411",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\favorites\\screens\\FavoritesScreen.tsx": {
+    "mtime": 1782073083.8030205,
+    "ast_hash": "ae08284ef77bc8b480a9f2f486a9fbac",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\BestSellers.styles.ts": {
+    "mtime": 1775777642.636618,
+    "ast_hash": "41edf08e64dbfbf336b96d2db0f70d7d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\BestSellers.tsx": {
+    "mtime": 1780572165.1253655,
+    "ast_hash": "162ea317f7d08c48538041b4c859a5c0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\CategoriesSection.tsx": {
+    "mtime": 1778538514.5366094,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\CategoryRail.styles.ts": {
+    "mtime": 1778538514.5376146,
+    "ast_hash": "5387743380fef9fa26e2e6bee616f960",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\CategoryRail.tsx": {
+    "mtime": 1778538514.5386097,
+    "ast_hash": "a4bb7bea01ac89d2a7b70d6975759208",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\CategoryRailSkeleton.tsx": {
+    "mtime": 1778538514.539611,
+    "ast_hash": "9fb73e678534d30823a92a71ae11b313",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\Collections.styles.ts": {
+    "mtime": 1776421646.830764,
+    "ast_hash": "b1b2cebe3bf46f1be819af5012f0b23a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\Collections.tsx": {
+    "mtime": 1778922097.677097,
+    "ast_hash": "19ceea8dfe544a9162718ebde8723e41",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\CollectionsSkeleton.tsx": {
+    "mtime": 1778922097.677097,
+    "ast_hash": "ea64a482f074516abb68d36a1d211399",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\ForKids.styles.ts": {
+    "mtime": 1775925981.9188397,
+    "ast_hash": "479d0c647eb02dab4c240ff3df2e503f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\ForKids.tsx": {
+    "mtime": 1780572165.1263654,
+    "ast_hash": "37ee30be9d9ce3c6bd490ccd01cac5ad",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\HomeProductCard.styles.ts": {
+    "mtime": 1776770144.391442,
+    "ast_hash": "87ef449b1242f46fe51ba2cda5516ad0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\HomeProductCard.tsx": {
+    "mtime": 1782073801.2722256,
+    "ast_hash": "ecc8b9b421e7a2a99386cf9ee826ad52",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\HomeShortcuts.styles.ts": {
+    "mtime": 1778538514.5416093,
+    "ast_hash": "7deb26a638e313672157f85c4616f328",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\HomeShortcuts.tsx": {
+    "mtime": 1778538514.5426097,
+    "ast_hash": "0ae82182aa336a3548246a5a90c3bcf9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\NewArrival.styles.ts": {
+    "mtime": 1776279263.7524316,
+    "ast_hash": "d7a491d4f906eefdf487dab6345242ad",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\NewArrival.tsx": {
+    "mtime": 1778538514.5436225,
+    "ast_hash": "4fca3af1566d604644e6e3c84b473454",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\PromoStrip.styles.ts": {
+    "mtime": 1781341243.1947887,
+    "ast_hash": "9ac10f8bfe92013dabce2c0cc6b9558d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\components\\PromoStrip.tsx": {
+    "mtime": 1781341683.0854678,
+    "ast_hash": "ca8865d486480b3756d81a54cfaba261",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\BestSellersFullScreen.tsx": {
+    "mtime": 1782072886.2781765,
+    "ast_hash": "cbba722f112373ccb890a2e30f135b51",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\DiscountFullScreen.tsx": {
+    "mtime": 1782072932.7248824,
+    "ast_hash": "59a79b3f2d26a5f92aee5de90a61c421",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\ForKidsFullScreen.tsx": {
+    "mtime": 1782072897.780832,
+    "ast_hash": "f70050bb6406174c1aa0c8067c7b13f5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\HomeScreen.styles.ts": {
+    "mtime": 1775925981.9248588,
+    "ast_hash": "51894bdbaa623635dc1c963dc8edc52e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\HomeScreen.tsx": {
+    "mtime": 1782070203.4120345,
+    "ast_hash": "648d8308ed0ad533f6d252cc7c493295",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\LimitedEditionFullScreen.tsx": {
+    "mtime": 1782072920.0472813,
+    "ast_hash": "c3b86c8f95716cb773920b198663695f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\NewArrivalFullScreen.tsx": {
+    "mtime": 1782072874.5844486,
+    "ast_hash": "7e6b10b6f99373125c8e487c236026f4",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\ProductRailScreen.tsx": {
+    "mtime": 1782072855.7278752,
+    "ast_hash": "43665c7a4da2a69097051203a201bee8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\RecommendedFullScreen.tsx": {
+    "mtime": 1782072908.9789865,
+    "ast_hash": "45ea3fbfc05d4708085069a56422f7a7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\home\\screens\\SectionFullScreen.styles.ts": {
+    "mtime": 1776279263.7594557,
+    "ast_hash": "a4d04e87038787fa8f0b0999af9e1e1e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\api\\index.ts": {
+    "mtime": 1778071109.4740438,
+    "ast_hash": "6703e14b0a2a61703001629b3625f079",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\api\\loyalty.api.ts": {
+    "mtime": 1780746856.7874165,
+    "ast_hash": "2f396e37dc0d7c689b95dc3305c10b7f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\DistanceToNext.styles.ts": {
+    "mtime": 1778071109.4754877,
+    "ast_hash": "cd9db1046307c6eb09cb3854b876bc81",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\DistanceToNext.tsx": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "f3908918f4a6676b237bf95c1f7edd41",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\HowToEarn.styles.ts": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "4a17bcdef82906f1894058439c83bee3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\HowToEarn.tsx": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "95e3111fa0c55220f6a6cf46ec4f999a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\MyRankRow.styles.ts": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "7d36ed1c79ec8b76e70008d448c27e9d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\MyRankRow.tsx": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "0077b0005383ace92a33e80244ccd285",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PeriodSelector.styles.ts": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "e88d1e4361fd5a6a0665e566b82a41b0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PeriodSelector.tsx": {
+    "mtime": 1778071109.4764915,
+    "ast_hash": "1dca24c47edb210ceda9a93ef35fade0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PointsHeader.styles.ts": {
+    "mtime": 1780746856.7884173,
+    "ast_hash": "350c146b6ea85a7cd0b13b1b900c8774",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PointsHeader.tsx": {
+    "mtime": 1780746856.7894156,
+    "ast_hash": "f2cff466e7ffd7c1b51103058257595b",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PointsHistory.styles.ts": {
+    "mtime": 1780746856.7904146,
+    "ast_hash": "0722a395e65eb7358516f8278b900276",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\components\\PointsHistory.tsx": {
+    "mtime": 1780746856.7916527,
+    "ast_hash": "be59d571d676172f1e3da382c822ad9d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\data\\seasonConstants.ts": {
+    "mtime": 1778071109.484972,
+    "ast_hash": "2e780366154e1286d978b16a53af6cd5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\hooks\\useLoyalty.ts": {
+    "mtime": 1780746856.7936516,
+    "ast_hash": "4e1d2331f154344246f61ebe2306c5cf",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\screens\\MyCouponsScreen.styles.ts": {
+    "mtime": 1780746856.7946515,
+    "ast_hash": "213c2b70fcdd3ce8d8b64092980b9048",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\screens\\MyCouponsScreen.tsx": {
+    "mtime": 1780746856.7946515,
+    "ast_hash": "18bf9dbb386fc1d10967c5c24a00d06a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\screens\\RewardsStoreScreen.styles.ts": {
+    "mtime": 1780746856.7956524,
+    "ast_hash": "55abef3b261866584b9436fd5f741f5a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\screens\\RewardsStoreScreen.tsx": {
+    "mtime": 1780746856.796652,
+    "ast_hash": "2863a3ecf9428a789e5db5078cd33463",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\store\\redeemedCoupons.ts": {
+    "mtime": 1780746856.7986534,
+    "ast_hash": "a13c2542884f10c329c579e22125f449",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\loyalty\\types\\loyalty.ts": {
+    "mtime": 1780746856.8001645,
+    "ast_hash": "f2fe49e0d7560208e365a86a3694f048",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\notifications\\api\\pushTokens.api.ts": {
+    "mtime": 1779622389.9880447,
+    "ast_hash": "c3f3038af37f45905a6ce9c742069d69",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\notifications\\screens\\NotificationsScreen.styles.ts": {
+    "mtime": 1781949867.038622,
+    "ast_hash": "639b09b6251f78a9056e402929daebbe",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\notifications\\screens\\NotificationsScreen.tsx": {
+    "mtime": 1781949855.692363,
+    "ast_hash": "ba0a25694a02685c282c086c176768b9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\notifications\\store\\notificationsInbox.ts": {
+    "mtime": 1781216545.1547492,
+    "ast_hash": "c90bf5af4683b6c854fbd3de66c92d66",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\notifications\\usePushNotifications.ts": {
+    "mtime": 1781949818.432351,
+    "ast_hash": "4629672e599a08f0a055fb3c66dbcdec",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\api\\orders.api.ts": {
+    "mtime": 1780997491.2748854,
+    "ast_hash": "87f7a600815c4d645ae86726a68cc6e1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\Leaderboard.styles.ts": {
+    "mtime": 1776078859.6524475,
+    "ast_hash": "e96c0a393ab478159003430affa8b2ce",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\Leaderboard.tsx": {
+    "mtime": 1780746856.801171,
+    "ast_hash": "9c6884155bbb787a9382b93acaca1485",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\OrderHeader.styles.ts": {
+    "mtime": 1775777642.644693,
+    "ast_hash": "2acf8c6bf1c9b5db83c99c0fe91d128e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\OrderHeader.tsx": {
+    "mtime": 1778071109.4889743,
+    "ast_hash": "0e693469627ca0703914e3d1b6d3883f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\OrderTabs.styles.ts": {
+    "mtime": 1780999796.957562,
+    "ast_hash": "e3475740dd1110e696821b8ff1abfebd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\OrderTabs.tsx": {
+    "mtime": 1780746856.8031855,
+    "ast_hash": "40b1e30a9610ae4cc6d37f624ddbe7cd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\RecentOrders.styles.ts": {
+    "mtime": 1780999728.4529247,
+    "ast_hash": "b6bbc7c2e279ff9bbbc9eb8450ecf13e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\components\\RecentOrders.tsx": {
+    "mtime": 1780999767.6819239,
+    "ast_hash": "3a6d0527cb7203bd0fb04a99c20a8763",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\data\\OrderConstants.ts": {
+    "mtime": 1782070025.3481252,
+    "ast_hash": "6db4c9bcd81be60a83d00299281db135",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\hooks\\useOrders.ts": {
+    "mtime": 1780997547.0252602,
+    "ast_hash": "de5e791dac08c9a58578bfc566528ed9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\lib\\status.ts": {
+    "mtime": 1779622389.9957106,
+    "ast_hash": "9f35053ea6c02aae6793f11996779771",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\MyOrdersScreen.styles.ts": {
+    "mtime": 1779622389.9957106,
+    "ast_hash": "935a65cbaa510c25b4c06c20260b191f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\MyOrdersScreen.tsx": {
+    "mtime": 1779622389.9957106,
+    "ast_hash": "ed93282ce6d23fd29771f72af1e05b15",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\OrderDetailScreen.styles.ts": {
+    "mtime": 1779622389.9957106,
+    "ast_hash": "a03e01d05f1a6d0b4000683ae5544339",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\OrderDetailScreen.tsx": {
+    "mtime": 1780997721.2832084,
+    "ast_hash": "fa59d37b4663e1b617ca962d3a8b62e9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\OrderScreen.styles.ts": {
+    "mtime": 1780746856.8081875,
+    "ast_hash": "8038369ba5f878bed12263fcb35b172e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\screens\\OrderScreen.tsx": {
+    "mtime": 1780746856.809184,
+    "ast_hash": "2b2fbbea59de60e14ac33f69b40d0397",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\order\\types.ts": {
+    "mtime": 1780996459.8544786,
+    "ast_hash": "7728c986e2e3e4197cf1eb9e04951b34",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\api\\products.api.ts": {
+    "mtime": 1781345213.8734262,
+    "ast_hash": "639262268eb1a504b75af44e3b9697a1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ColorPicker.styles.ts": {
+    "mtime": 1780572165.1283655,
+    "ast_hash": "b61d020ff72681c147238eb8819c6a08",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ColorPicker.tsx": {
+    "mtime": 1780572165.1293657,
+    "ast_hash": "5ec3d384f07cba8f7def4326bd1fa50f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\HeroCarousel.styles.ts": {
+    "mtime": 1775777642.6512158,
+    "ast_hash": "6218ecf0c9a6541e8efbca90725ee5d2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\HeroCarousel.tsx": {
+    "mtime": 1775777642.6522155,
+    "ast_hash": "a09301d1e8a50824fd1092a56e043189",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ImageFilmstrip.styles.ts": {
+    "mtime": 1775777642.6532183,
+    "ast_hash": "0f4776c06e23f0441baf56fc750f3230",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ImageFilmstrip.tsx": {
+    "mtime": 1775777642.6542156,
+    "ast_hash": "eb155a6fe2c7b8d7c72fbc39ea8d1205",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ProductCard.styles.ts": {
+    "mtime": 1776770144.400032,
+    "ast_hash": "600c9080849e551a0bfcf102786e229c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ProductCard.tsx": {
+    "mtime": 1776770144.4015412,
+    "ast_hash": "4c8b327c53cd387895a144b081720856",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ProductCardSkeleton.tsx": {
+    "mtime": 1778538514.5476172,
+    "ast_hash": "e0313cc3911fc083b703ff368fd7a8f2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\ProductGrid.tsx": {
+    "mtime": 1782072646.4275782,
+    "ast_hash": "24fa085b262d059a05e1fdfce839e7ba",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\QuantitySelector.styles.ts": {
+    "mtime": 1775777642.6567214,
+    "ast_hash": "6f0c6bdceb150ad28fd64969d869d541",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\QuantitySelector.tsx": {
+    "mtime": 1775777642.657731,
+    "ast_hash": "0386601046742ecf96741f7fd164a515",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\SizeSelector.styles.ts": {
+    "mtime": 1780572165.1293657,
+    "ast_hash": "22bd5ca10c27b1dbf0e17f7779a2869e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\components\\SizeSelector.tsx": {
+    "mtime": 1780572165.1303694,
+    "ast_hash": "35bad9ec4dedad5e047ba2d1cc623a28",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\data\\products.ts": {
+    "mtime": 1778071109.4919708,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\hooks\\useProducts.ts": {
+    "mtime": 1782072625.732058,
+    "ast_hash": "83860bad38bbe1272d6d794d8d230b19",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\lib\\stock.ts": {
+    "mtime": 1781109001.3143187,
+    "ast_hash": "7bb551b312a372d3b65b3e4583ea0078",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\screens\\CustomizeJerseyScreen.styles.ts": {
+    "mtime": 1777115736.546837,
+    "ast_hash": "a2559a7d01f07ad44a2b0432b7acfced",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\screens\\CustomizeJerseyScreen.tsx": {
+    "mtime": 1779622390.0030043,
+    "ast_hash": "39d460c37ea9866d24760770be59b7e1",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\screens\\ProductDetailScreen.styles.ts": {
+    "mtime": 1780572165.1323657,
+    "ast_hash": "8269d70d43ef3728164d6eac47a380d5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\screens\\ProductDetailScreen.tsx": {
+    "mtime": 1780572165.1323657,
+    "ast_hash": "e22b905091ce6dba9ea68f74139a87c3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\product\\types\\index.ts": {
+    "mtime": 1781345225.5654454,
+    "ast_hash": "f1d56a6aed8c536cb42fe3961deb7173",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\api\\addresses.api.ts": {
+    "mtime": 1779622390.0043373,
+    "ast_hash": "456ee07675859cb4e018dafc90fd9af4",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileHeader.styles.ts": {
+    "mtime": 1775777642.6648712,
+    "ast_hash": "ac7dd63e17dc604cf6ed919bc779c884",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileHeader.tsx": {
+    "mtime": 1781017007.2406325,
+    "ast_hash": "07ec76c1185e49c7c05584083127d6fa",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileMenu.styles.ts": {
+    "mtime": 1775777642.6668239,
+    "ast_hash": "a9c06bc293ce9cd218ff0b4f6fe2c12f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileMenu.tsx": {
+    "mtime": 1775777642.667832,
+    "ast_hash": "75006fe68f54e5b066b31a1bf6a7e4e5",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileStats.styles.ts": {
+    "mtime": 1775777642.6693375,
+    "ast_hash": "fe1cf1c4329ad53aee7929fd53750a36",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\components\\ProfileStats.tsx": {
+    "mtime": 1775777642.6693375,
+    "ast_hash": "d65427b3031a970fd5ae6f68faf39ce3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\hooks\\useAddresses.ts": {
+    "mtime": 1779622390.0059087,
+    "ast_hash": "6a7923be71655bbb191f27ab060f8f01",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\AddressesScreen.styles.ts": {
+    "mtime": 1779622390.0059087,
+    "ast_hash": "ff6d85788df9ff7998ec5fdcf5d0a07e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\AddressesScreen.tsx": {
+    "mtime": 1779622390.0059087,
+    "ast_hash": "a5af1b42754241885bf3ee142ba24824",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\EditProfileScreen.styles.ts": {
+    "mtime": 1777115819.8880267,
+    "ast_hash": "1ea06a20b978c6eb5218613b25f4f93c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\EditProfileScreen.tsx": {
+    "mtime": 1781017066.8057942,
+    "ast_hash": "7a65646f6557f10ba34ada5cfa02808d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\ProfileScreen.styles.ts": {
+    "mtime": 1776421646.8464787,
+    "ast_hash": "e9c96fb296b8372a269f654285429b69",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\screens\\ProfileScreen.tsx": {
+    "mtime": 1782070787.1228244,
+    "ast_hash": "88016b43f45db816ec3f2f66630795aa",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\profile\\types.ts": {
+    "mtime": 1779622390.007915,
+    "ast_hash": "b66489ffc9af978d723467dee9af1270",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\promo\\api\\promos.api.ts": {
+    "mtime": 1781341115.02412,
+    "ast_hash": "11f1a4f31508e28d24b6369f39f429f2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\promo\\hooks\\usePromos.ts": {
+    "mtime": 1781341123.9296756,
+    "ast_hash": "6d8d09617830bc897e396a3726aac5ab",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\promo\\types\\promo.ts": {
+    "mtime": 1781341671.0098267,
+    "ast_hash": "49b94ade89afb313f00f7ebc86a8002e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\store\\components\\StoresModal.tsx": {
+    "mtime": 1776188724.4063585,
+    "ast_hash": "bcec27f0567b6624b0fd7e3261027f2c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\features\\store\\types\\index.ts": {
+    "mtime": 1775600880.658206,
+    "ast_hash": "cfcf8f7582883c0d1cd8e8c6fe1212a0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\google-services.json": {
+    "mtime": 1779257961.6790707,
+    "ast_hash": "ec695007ebb8b84bcfe62198ea755134",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\index.ts": {
+    "mtime": 1773004260.5165586,
+    "ast_hash": "5ec62b11af7be38d179888810e9e2877",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\package.json": {
+    "mtime": 1782073670.004407,
+    "ast_hash": "12c57032b6122bf0a71f614f8c23b95e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\components\\ConfirmDialog.tsx": {
+    "mtime": 1777297877.7599573,
+    "ast_hash": "ca8fe83644d09e169a4c0f21bd951ab3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\components\\OfflineBanner.tsx": {
+    "mtime": 1779622390.0121841,
+    "ast_hash": "bed4e0f94f2a56fa4665df895a865263",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\components\\ShimmerBlock.tsx": {
+    "mtime": 1778538514.558609,
+    "ast_hash": "dff833709343cf6f633d2f06589dcf3c",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\components\\SoccerBall.tsx": {
+    "mtime": 1777115736.5593362,
+    "ast_hash": "d5ba3545db5bd5220ef709e920141963",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\components\\Toast.tsx": {
+    "mtime": 1777115819.9000673,
+    "ast_hash": "447a647a3f36f85921c93a2158f6e620",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\constants\\Colors.ts": {
+    "mtime": 1778071109.5018375,
+    "ast_hash": "20fe267b0ccf1b7dba0c66d228d1854e",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\constants\\Dimensions.ts": {
+    "mtime": 1775777642.6743448,
+    "ast_hash": "9cef71b612fa1b046768814543c9cf39",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\constants\\OrderConstants.ts": {
+    "mtime": 1778922097.6836095,
+    "ast_hash": "13fc5b376085a82b262ad8472d91c366",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\shared\\utils\\responsive.ts": {
+    "mtime": 1775600880.658206,
+    "ast_hash": "4c6d17c7df7c1869cdf305fd835e6b7a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\tsconfig.json": {
+    "mtime": 1775600880.658206,
+    "ast_hash": "fdfdfa0b12c547bdd0275fb88e8c0363",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\README.md": {
+    "mtime": 1782071713.386555,
+    "ast_hash": "fcfea2b3bf7055156b23994e81e17dae",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\Logogoogle.png": {
+    "mtime": 1773004260.5085218,
+    "ast_hash": "489031ad304a43fa25466238b58c5fd7",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\adaptive-icon.png": {
+    "mtime": 1773004260.5095217,
+    "ast_hash": "97dae5a0e62ad8551d8a31897b425e63",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\caf-logo.png": {
+    "mtime": 1775777642.5981483,
+    "ast_hash": "b6e9080f4c3fac396f5a0bd82e287567",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\categories-shop.png": {
+    "mtime": 1778538514.4976182,
+    "ast_hash": "58292c1d3b4733b9795491ec723fe324",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\caf-jersey\\home-wd-back+CAF.png": {
+    "mtime": 1777115736.5243578,
+    "ast_hash": "eb8e0e34f233592a280f07ff7bcbfea6",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\caf-jersey\\home-wd-front+CAF.png": {
+    "mtime": 1777115736.531732,
+    "ast_hash": "584b4dff29ef58d7385a32bed426d0ea",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\customization-image.png": {
+    "mtime": 1778538514.5096078,
+    "ast_hash": "209fa50ca2a148cec270d8da72203489",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\jerseys\\home-wd-back (1).png": {
+    "mtime": 1776279263.7341905,
+    "ast_hash": "f0f9ab281ac4d48e5643428b62b9f1b0",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\jerseys\\home-wd-front (1).png": {
+    "mtime": 1776279263.7376835,
+    "ast_hash": "9991a9638ea8ec2912129ebfc70ae755",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\0.png": {
+    "mtime": 1776279263.7385247,
+    "ast_hash": "322a1baa59feb8ae554aaa5859a14ff8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\1.png": {
+    "mtime": 1776279263.7385247,
+    "ast_hash": "53b88395cf373d16c2b01987428fc029",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\2.png": {
+    "mtime": 1776279263.7385247,
+    "ast_hash": "c7e61f64563f2f5b73006ad1ec5e83e3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\3.png": {
+    "mtime": 1776279263.7385247,
+    "ast_hash": "4eb592c54d689836dca9f1231fea0b5d",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\4.png": {
+    "mtime": 1776279263.7419887,
+    "ast_hash": "3246af6a794f59106433eab66e688b34",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\5.png": {
+    "mtime": 1776279263.7419887,
+    "ast_hash": "fdd5f85869271af0aa5dbb61edf3a8f9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\6.png": {
+    "mtime": 1776279263.7446673,
+    "ast_hash": "112c2a90bba38ac1907c58bd4d64dff9",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\7.png": {
+    "mtime": 1776279263.745547,
+    "ast_hash": "a27e4fc15d575b493a9e8139d9fac370",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\8.png": {
+    "mtime": 1776279263.745547,
+    "ast_hash": "e2b6ba8ee7c8cb2e95eb6d98b9de67d3",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\customization\\numbers\\9.png": {
+    "mtime": 1776279263.745547,
+    "ast_hash": "8db2ab0f7cdc21eabecce541084e9bdd",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\favicon.png": {
+    "mtime": 1773004260.5095217,
+    "ast_hash": "4f1cb2cac2370cd5050681232e8575a8",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\headerLogo.png": {
+    "mtime": 1775600880.5838022,
+    "ast_hash": "25f2c9b09d58aeaa42ba01a77b98ef5f",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\icon-foreground.png": {
+    "mtime": 1781982280.9281218,
+    "ast_hash": "e6bd3715ef034fd30cab9f1896710a54",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\icon.png": {
+    "mtime": 1773004260.5110385,
+    "ast_hash": "4e3f888fc8475f69fd5fa32f1ad5216a",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\images\\bg.png": {
+    "mtime": 1775925981.9043598,
+    "ast_hash": "9309daab3bc01fe16026e1241c4d28a2",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\notification-icon.png": {
+    "mtime": 1781289913.7099226,
+    "ast_hash": "eb807f309da8ee99d3ff52070b866052",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\splash-icon.png": {
+    "mtime": 1773004260.5130417,
+    "ast_hash": "97dae5a0e62ad8551d8a31897b425e63",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\tarajiLogo.png": {
+    "mtime": 1775509683.42138,
+    "ast_hash": "c814480b6b1e111781a058316e8575de",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\tarajinotif.png": {
+    "mtime": 1781283576.8536367,
+    "ast_hash": "c4097bc03e5c8eacc9774f693818bd62",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\tarajisplashscreen.png": {
+    "mtime": 1782068338.523466,
+    "ast_hash": "42eedf43cd096216fcd48af6b0be4efb",
+    "semantic_hash": ""
+  },
+  "C:\\Users\\barka\\Desktop\\PFE\\Stage-pfe\\assets\\tarajistore.png": {
+    "mtime": 1773004260.5160532,
+    "ast_hash": "2a19c5ed2a7d646eefcce0f6dd810b27",
+    "semantic_hash": ""
+  }
+}

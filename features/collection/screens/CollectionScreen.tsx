@@ -3,7 +3,8 @@ import { Animated, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 
 import { collectionScreenStyles as s } from "./CollectionScreen.styles";
-import { useProducts } from "@/features/product/hooks/useProducts";
+import { useInfiniteProducts } from "@/features/product/hooks/useProducts";
+import { ProductGrid } from "@/features/product/components/ProductGrid";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
@@ -118,7 +119,13 @@ export default function CollectionScreen() {
   // ── Data ──────────────────────────────────────────────────────
   // Backend now resolves `?collection=NAME` server-side against the
   // curated Collection's productIds. No client-side filtering needed.
-  const { data, isError } = useProducts({
+  const {
+    data,
+    isError,
+    fetchNextPage,
+    hasNextPage,
+    isFetchingNextPage,
+  } = useInfiniteProducts({
     q: searchQuery.trim() || undefined,
     collection:
       selectedCollection !== ALL_LABEL ? selectedCollection : undefined,
@@ -130,9 +137,9 @@ export default function CollectionScreen() {
         : sortBy === "priceHigh"
           ? "price_desc"
           : undefined,
-    limit: 200,
   });
-  const finalProducts = data?.items ?? [];
+  const finalProducts = data?.pages.flatMap((p) => p.items) ?? [];
+  const totalCount = data?.pages[0]?.total ?? finalProducts.length;
   const showOfflineBanner = isError && finalProducts.length > 0;
 
   const resetFilters = () => {
@@ -145,7 +152,7 @@ export default function CollectionScreen() {
     <View style={s.screen}>
       <CollectionHeader
         selectedCollection={selectedCollection}
-        count={finalProducts.length}
+        count={totalCount}
         searchQuery={searchQuery}
         onChangeSearch={setSearchQuery}
         onClearSearch={() => setSearchQuery("")}
@@ -155,67 +162,67 @@ export default function CollectionScreen() {
 
       {showOfflineBanner && <OfflineBanner />}
 
-      <Animated.ScrollView
-        showsVerticalScrollIndicator={false}
-        contentContainerStyle={s.scrollContent}
+      <Animated.View
         style={{
+          flex: 1,
           opacity: fadeAnim,
           transform: [{ translateY: slideAnim }, { scale: scaleAnim }],
         }}
       >
-        {/* Hero — only when a specific collection is selected and we have its doc */}
-        {activeCollection ? (
-          <CollectionHero
-            imageUrl={activeCollection.imageUrl}
-            name={activeCollection.name}
-            description={activeCollection.description}
-            productCount={activeCollection.productCount}
-          />
-        ) : null}
-
-        <CollectionChips
-          names={chipNames}
-          selected={selectedCollection}
-          onSelect={setSelectedCollection}
-        />
-
-        {finalProducts.length === 0 ? (
-          <CollectionEmptyState />
-        ) : (
-          <View style={s.productsGrid}>
-            {finalProducts.map((product) => (
-              <View key={product.id} style={s.gridItem}>
-                <CategoryProductCard
-                  title={product.title}
-                  price={product.price}
-                  oldPrice={product.originalPrice}
-                  currency={product.currency}
-                  imageUri={product.thumbnail}
-                  colors={
-                    product.colorVariants
-                      ? Object.keys(product.colorVariants)
-                      : undefined
-                  }
-                  isFavorite={isFavorite(product.id)}
-                  onPressFavorite={() => {
-                    if (isFavorite(product.id)) {
-                      removeFavorite(product.id);
-                    } else {
-                      addFavorite(product.id);
-                    }
-                  }}
-                  onPress={() =>
-                    router.push({
-                      pathname: "/product/[id]",
-                      params: { id: product.id },
-                    })
-                  }
+        <ProductGrid
+          products={finalProducts}
+          contentContainerStyle={s.scrollContent}
+          onEndReached={() => {
+            if (hasNextPage) fetchNextPage();
+          }}
+          loadingMore={isFetchingNextPage}
+          ListHeaderComponent={
+            <>
+              {activeCollection ? (
+                <CollectionHero
+                  imageUrl={activeCollection.imageUrl}
+                  name={activeCollection.name}
+                  description={activeCollection.description}
+                  productCount={activeCollection.productCount}
                 />
-              </View>
-            ))}
-          </View>
-        )}
-      </Animated.ScrollView>
+              ) : null}
+              <CollectionChips
+                names={chipNames}
+                selected={selectedCollection}
+                onSelect={setSelectedCollection}
+              />
+            </>
+          }
+          ListEmptyComponent={<CollectionEmptyState />}
+          renderCard={(product) => (
+            <View style={s.gridItem}>
+              <CategoryProductCard
+                title={product.title}
+                price={product.price}
+                oldPrice={product.originalPrice}
+                currency={product.currency}
+                imageUri={product.thumbnail}
+                colors={
+                  product.colorVariants
+                    ? Object.keys(product.colorVariants)
+                    : undefined
+                }
+                isFavorite={isFavorite(product.id)}
+                onPressFavorite={() => {
+                  if (isFavorite(product.id)) removeFavorite(product.id);
+                  else addFavorite(product.id);
+                }}
+                onPress={() =>
+                  router.push({
+                    pathname: "/product/[id]",
+                    params: { id: product.id },
+                  })
+                }
+              />
+            </View>
+          )}
+        />
+      </Animated.View>
 
       <CollectionFilterModal
         visible={filterModalVisible}
