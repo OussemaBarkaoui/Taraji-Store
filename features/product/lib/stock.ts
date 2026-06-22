@@ -3,6 +3,17 @@ import type { Product } from "@/features/product/types";
 /** Sentinel color used for products that have no colorVariants. */
 export const DEFAULT_COLOR = "Default";
 
+/**
+ * Color names for a product card, working with both payload shapes: the slim
+ * list payload (`colors: string[]`) and the full detail payload
+ * (`colorVariants` keys). Returns undefined when the product has no colors.
+ */
+export const productColors = (
+  product: Pick<Product, "colors" | "colorVariants">,
+): string[] | undefined =>
+  product.colors ??
+  (product.colorVariants ? Object.keys(product.colorVariants) : undefined);
+
 /** True when the product ships per-combo stock data we can act on. */
 export const hasStockData = (product?: Product): boolean =>
   Array.isArray(product?.stock) && product!.stock.length > 0;

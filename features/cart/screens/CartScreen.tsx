@@ -11,6 +11,7 @@ import {
   availableSizesFor,
   DEFAULT_COLOR,
   hasStockData,
+  productColors,
 } from '@/features/product/lib/stock';
 import type { RecommendedProduct } from '@/features/product/types';
 import { showConfirm } from '@/shared/components/ConfirmDialog';
@@ -61,9 +62,9 @@ export default function CartScreen() {
       color = availableColors(p)[0] ?? DEFAULT_COLOR;
       size = availableSizesFor(p, color)[0] ?? '';
     } else {
-      color = p.colorVariants
-        ? Object.keys(p.colorVariants)[0] ?? DEFAULT_COLOR
-        : DEFAULT_COLOR;
+      // Slim list payload has no per-combo stock — fall back to the first
+      // known color/size (backend excludes sold-out from recommendations).
+      color = productColors(p)?.[0] ?? DEFAULT_COLOR;
       size = p.sizes?.[0] ?? '';
     }
     // No resolvable size → let the user pick on the product screen.

@@ -1,5 +1,6 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useProducts } from "@/features/product/hooks/useProducts";
+import { productColors } from "@/features/product/lib/stock";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import ProductCard from "@/features/product/components/ProductCard";
 import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
@@ -59,7 +60,7 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
             imageUri={item.thumbnail}
             badge={item.badge === "New" ? "new" : undefined}
             stockLabel={item.stockLabel}
-            colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
+            colors={productColors(item)}
             isFavorite={isFavorite(item.id)}
             onPressFavorite={() => handleFavorite(item.id)}
             onPress={() => onPress(item.id)}

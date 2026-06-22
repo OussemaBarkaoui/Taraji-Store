@@ -16,6 +16,7 @@ import { scale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
 import { useInfiniteProducts } from "@/features/product/hooks/useProducts";
 import { ProductGrid } from "@/features/product/components/ProductGrid";
+import { productColors } from "@/features/product/lib/stock";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
 import {
@@ -322,11 +323,7 @@ export default function CategoryScreen() {
                 oldPrice={product.originalPrice}
                 currency={product.currency}
                 imageUri={product.thumbnail}
-                colors={
-                  product.colorVariants
-                    ? Object.keys(product.colorVariants)
-                    : undefined
-                }
+                colors={productColors(product)}
                 isFavorite={isFavorite(product.id)}
                 onPressFavorite={() => {
                   if (isFavorite(product.id)) removeFavorite(product.id);

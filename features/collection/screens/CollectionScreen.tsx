@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { collectionScreenStyles as s } from "./CollectionScreen.styles";
 import { useInfiniteProducts } from "@/features/product/hooks/useProducts";
 import { ProductGrid } from "@/features/product/components/ProductGrid";
+import { productColors } from "@/features/product/lib/stock";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import CategoryProductCard from "@/features/category/components/CategoryProductCard";
 
@@ -202,11 +203,7 @@ export default function CollectionScreen() {
                 oldPrice={product.originalPrice}
                 currency={product.currency}
                 imageUri={product.thumbnail}
-                colors={
-                  product.colorVariants
-                    ? Object.keys(product.colorVariants)
-                    : undefined
-                }
+                colors={productColors(product)}
                 isFavorite={isFavorite(product.id)}
                 onPressFavorite={() => {
                   if (isFavorite(product.id)) removeFavorite(product.id);

@@ -26,6 +26,7 @@ import { useCart } from "@/features/cart/context/CartContext";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
 import { useNotificationsInbox } from "@/features/notifications/store/notificationsInbox";
+import { productColors } from "@/features/product/lib/stock";
 import { BANNER_WIDTH } from "@/shared/constants/Dimensions";
 import { homeScreenStyles } from "./HomeScreen.styles";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
@@ -365,7 +366,7 @@ export default function HomeScreen() {
                   imageUri={item.thumbnail}
                   badge={item.badge === "New" ? "new" : undefined}
                   stockLabel={item.stockLabel}
-                  colors={item.colorVariants ? Object.keys(item.colorVariants) : undefined}
+                  colors={productColors(item)}
                   isFavorite={isFavorite(item.id)}
                   onPressFavorite={() => {
                     if (isFavorite(item.id)) {

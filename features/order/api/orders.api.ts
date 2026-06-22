@@ -20,9 +20,12 @@ export const ordersApi = {
     return data;
   },
 
-  /** Customer's own order history. */
+  /** Customer's own order history. Backend paginates (default 20); request the
+   *  max so the history view isn't silently capped. */
   list: async (): Promise<Order[]> => {
-    const { data } = await apiClient.get<OrdersListResponse>("/orders");
+    const { data } = await apiClient.get<OrdersListResponse>("/orders", {
+      params: { limit: 100 },
+    });
     return data.items;
   },
 

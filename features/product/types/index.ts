@@ -39,6 +39,12 @@ export type Product = {
   heroImage: string;
   gallery: string[];
   colorVariants?: Record<string, ColorVariant>;
+  /**
+   * Lightweight colour names for list cards. Present in the slim list payload
+   * (the heavy `colorVariants` with galleries is detail-only). Use
+   * `productColors()` to read either shape.
+   */
+  colors?: string[];
   sizes: string[];
   categories: string[];
   collections: string[];
