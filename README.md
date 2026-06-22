@@ -4,7 +4,6 @@ The official cross-platform e-commerce mobile app for **Espérance Sportive de T
 
 Built with **React Native (Expo)** + **TypeScript**, backed by a REST API (NestJS / MongoDB).
 
-> Brand identity: **red · gold · black**. The red+white combination is deliberately avoided (rival club colors).
 
 ---
 
