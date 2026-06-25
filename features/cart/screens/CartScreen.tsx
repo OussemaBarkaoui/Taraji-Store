@@ -51,7 +51,9 @@ export default function CartScreen() {
         typeof p.coPurchasePct === 'number' &&
         p.coPurchasePct > 0,
     )
-    .slice(0, 6);
+    // Strongest co-purchase signal first, capped at 3.
+    .sort((a, b) => (b.coPurchasePct ?? 0) - (a.coPurchasePct ?? 0))
+    .slice(0, 1);
 
   const handleQuickAdd = async (p: RecommendedProduct) => {
     if (addingId) return;
