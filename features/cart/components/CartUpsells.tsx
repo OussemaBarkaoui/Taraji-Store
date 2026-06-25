@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Image,
@@ -20,12 +21,13 @@ type Props = {
 
 /** "Frequently bought together" upsell rail with one-tap quick-add. */
 export function CartUpsells({ items, addingId, onAdd, onOpen }: Props) {
+  const { t } = useTranslation();
   if (items.length === 0) return null;
   const anyAdding = addingId !== null;
 
   return (
     <View style={styles.section}>
-      <Text style={styles.heading}>Frequently bought together</Text>
+      <Text style={styles.heading}>{t("cart.frequentlyBought")}</Text>
       {items.map((p) => {
         const busy = addingId === p.id;
         const hasOld = !!p.originalPrice && p.originalPrice > p.price;
@@ -43,7 +45,7 @@ export function CartUpsells({ items, addingId, onAdd, onOpen }: Props) {
                 {p.title}
               </Text>
               <Text style={styles.copurchase}>
-                {Math.round(p.coPurchasePct ?? 0)}% also bought this
+                {t("cart.alsoBought", { pct: Math.round(p.coPurchasePct ?? 0) })}
               </Text>
               <View style={styles.priceRow}>
                 {hasOld && (

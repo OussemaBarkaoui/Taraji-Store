@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import type { CartLine } from "@/features/cart/context/CartContext";
@@ -29,6 +30,7 @@ export function CartLineItem({
   onIncrease,
   onDecrease,
 }: Props) {
+  const { t } = useTranslation();
   const unitPrice = item.product.price + item.customizationFee;
   const customLabel =
     item.customization &&
@@ -57,7 +59,7 @@ export function CartLineItem({
             {item.isCustom && (
               <View style={s.customBadge}>
                 <Ionicons name="color-wand" size={scale(11)} color="#9b1917" />
-                <Text style={s.customBadgeText}>CUSTOMIZED</Text>
+                <Text style={s.customBadgeText}>{t("cart.customized")}</Text>
               </View>
             )}
           </View>
@@ -71,7 +73,7 @@ export function CartLineItem({
 
         <View style={s.itemMeta}>
           <View style={s.metaBadge}>
-            <Text style={s.metaBadgeText}>Size: {item.size}</Text>
+            <Text style={s.metaBadgeText}>{t("cart.size", { size: item.size })}</Text>
           </View>
           {item.isCustom && customLabel ? (
             <View style={[s.metaBadge, s.customMetaBadge]}>
@@ -86,7 +88,7 @@ export function CartLineItem({
             </View>
           ) : null}
           {item.isCustom ? (
-            <Text style={s.nonRefundableLabel}>Non-refundable</Text>
+            <Text style={s.nonRefundableLabel}>{t("cart.nonRefundable")}</Text>
           ) : (
             item.product.stockLabel && (
               <Text style={s.stockLabel}>{item.product.stockLabel}</Text>
@@ -102,7 +104,7 @@ export function CartLineItem({
           {item.isCustom ? (
             <View style={s.qtyLockedWrap}>
               <Ionicons name="lock-closed" size={scale(11)} color="#999" />
-              <Text style={s.qtyLockedText}>Qty {item.quantity}</Text>
+              <Text style={s.qtyLockedText}>{t("cart.qty", { n: item.quantity })}</Text>
             </View>
           ) : (
             <View style={s.quantityControls}>

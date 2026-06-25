@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { FlatList, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { useQuery } from "@tanstack/react-query";
@@ -15,6 +16,7 @@ import FavoriteCard from "../components/FavoriteCard";
 
 export default function FavoritesScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { favorites, removeFavorite } = useFavorites();
   const { cartItems } = useCart();
   const cartItemCount = cartItems.reduce((sum, item) => sum + item.quantity, 0);
@@ -42,11 +44,11 @@ export default function FavoritesScreen() {
     <View style={FavoritesScreenStyles.screen}>
       <View style={FavoritesScreenStyles.header}>
         <View style={FavoritesScreenStyles.headerTop}>
-          <Text style={FavoritesScreenStyles.headerTitle}>My Favorites</Text>
+          <Text style={FavoritesScreenStyles.headerTitle}>{t("favorites.title")}</Text>
           <View style={FavoritesScreenStyles.headerActions}>
             <View style={FavoritesScreenStyles.headerBadge}>
               <Text style={FavoritesScreenStyles.headerBadgeText}>
-                {favorites.length} {favorites.length === 1 ? "item" : "items"}
+                {t("cart.item", { count: favorites.length })}
               </Text>
             </View>
             <TouchableOpacity
@@ -72,10 +74,10 @@ export default function FavoritesScreen() {
             <Ionicons name="heart-outline" size={scale(64)} color="#ddd" />
           </View>
           <Text style={FavoritesScreenStyles.emptyTitle}>
-            Your Favorites is Empty
+            {t("favorites.emptyTitle")}
           </Text>
           <Text style={FavoritesScreenStyles.emptySubtitle}>
-            Add your favorite Taraji gear to your wishlist
+            {t("favorites.emptySubtitle")}
           </Text>
         </View>
       ) : (

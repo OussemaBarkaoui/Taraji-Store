@@ -13,6 +13,8 @@ import { useAuthStore } from "@/features/auth/store/authStore";
 import { queryClient } from "@/features/auth/api";
 import { setOnUnauthorized, setToastHandler } from "@/features/auth/api/client";
 import { usePushNotifications } from "@/features/notifications/usePushNotifications";
+import "@/shared/i18n";
+import { useLanguage } from "@/shared/i18n/languageStore";
 import ToastHost, { showToast } from "@/shared/components/Toast";
 import ConfirmHost from "@/shared/components/ConfirmDialog";
 
@@ -63,6 +65,10 @@ export default function RootLayout() {
   // Push notifications — registers the device token with the backend when
   // the user is logged in, and routes notification taps to the right screen.
   usePushNotifications();
+
+  // Instantiate the language store early so the persisted choice is applied
+  // to i18next before the app renders, and the tree re-renders on switch.
+  useLanguage((s) => s.lang);
 
   useEffect(() => {
     setToastHandler(showToast);

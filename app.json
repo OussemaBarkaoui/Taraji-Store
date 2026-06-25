@@ -54,7 +54,8 @@
           "icon": "./assets/notification-icon.png",
           "color": "#9b1917"
         }
-      ]
+      ],
+      "expo-localization"
     ],
     "scheme": "tarajimobile",
     "extra": {

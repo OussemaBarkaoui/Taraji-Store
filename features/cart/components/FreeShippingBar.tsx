@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 
@@ -13,6 +14,7 @@ type Props = { subtotal: number };
  * and flips to a "unlocked" state once reached.
  */
 export function FreeShippingBar({ subtotal }: Props) {
+  const { t } = useTranslation();
   const remaining = Math.max(0, FREE_SHIPPING_THRESHOLD - subtotal);
   const qualifies = remaining <= 0;
   const pct = Math.min(1, subtotal / FREE_SHIPPING_THRESHOLD);
@@ -27,12 +29,12 @@ export function FreeShippingBar({ subtotal }: Props) {
         />
         <Text style={styles.text}>
           {qualifies ? (
-            <Text style={styles.textBold}>You've unlocked free shipping!</Text>
+            <Text style={styles.textBold}>{t("cart.freeShippingUnlocked")}</Text>
           ) : (
             <>
-              Add{" "}
-              <Text style={styles.textBold}>{remaining.toFixed(2)} TND</Text>{" "}
-              more for free shipping
+              {t("cart.freeShippingPre")}
+              <Text style={styles.textBold}>{remaining.toFixed(2)} TND</Text>
+              {t("cart.freeShippingPost")}
             </>
           )}
         </Text>

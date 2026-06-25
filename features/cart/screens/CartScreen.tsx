@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, View } from 'react-native';
 import { scale } from '@/shared/utils/responsive';
 import { useCart } from '@/features/cart/context/CartContext';
@@ -24,6 +25,7 @@ import { CartScreensStyles as s } from './CartScreen.styles';
 
 export default function CartScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const {
     cartItems,
     isLoading,
@@ -77,12 +79,12 @@ export default function CartScreen() {
     setAddingId(p.id);
     try {
       await addToCart({ productId: p.id, size, color: color || DEFAULT_COLOR, quantity: 1 });
-      showToast({ kind: 'success', title: 'Added to cart' });
+      showToast({ kind: 'success', title: t('cart.addedToCart') });
     } catch {
       showToast({
         kind: 'warning',
-        title: "Couldn't add",
-        message: 'Open the product to choose options.',
+        title: t('cart.couldntAdd'),
+        message: t('cart.couldntAddMsg'),
       });
     } finally {
       setAddingId(null);
@@ -92,11 +94,9 @@ export default function CartScreen() {
   const handleRemove = async (item: CartLine) => {
     if (!item.lineId) return;
     const ok = await showConfirm({
-      title: 'Remove Item',
-      message: item.isCustom
-        ? 'This customized item will be lost. Remove it from your cart?'
-        : 'Remove this item from your cart?',
-      confirmText: 'Remove',
+      title: t('cart.removeTitle'),
+      message: item.isCustom ? t('cart.removeMsgCustom') : t('cart.removeMsg'),
+      confirmText: t('common.remove'),
       tone: 'danger',
     });
     if (ok) removeItem(item.lineId);
@@ -107,11 +107,11 @@ export default function CartScreen() {
     if (item.quantity >= item.availableQty) {
       showToast({
         kind: 'warning',
-        title: 'Stock limit',
+        title: t('cart.stockLimit'),
         message:
           item.availableQty <= 0
-            ? 'This item is out of stock'
-            : `Only ${item.availableQty} in stock`,
+            ? t('cart.itemOutOfStock')
+            : t('cart.onlyInStock', { n: item.availableQty }),
       });
       return;
     }
@@ -128,9 +128,9 @@ export default function CartScreen() {
   // `availableQty` is live per-line stock from the server (custom lines = 1).
   const stockIssueMessage = (item: CartLine): string | null => {
     if (item.isCustom) return null;
-    if (item.availableQty <= 0) return 'Out of stock — remove to checkout';
+    if (item.availableQty <= 0) return t('cart.outOfStock');
     if (item.quantity > item.availableQty)
-      return `Only ${item.availableQty} left — reduce quantity`;
+      return t('cart.onlyLeft', { n: item.availableQty });
     return null;
   };
 
@@ -141,7 +141,7 @@ export default function CartScreen() {
     return (
       <View style={s.screen}>
         <View style={s.header}>
-          <Text style={s.headerTitle}>My Cart</Text>
+          <Text style={s.headerTitle}>{t('cart.title')}</Text>
         </View>
         <View style={s.emptyScreen}>
           <ActivityIndicator size="large" color="#9b1917" />
@@ -154,26 +154,24 @@ export default function CartScreen() {
     return (
       <View style={s.screen}>
         <View style={s.header}>
-          <Text style={s.headerTitle}>My Cart</Text>
+          <Text style={s.headerTitle}>{t('cart.title')}</Text>
           <View style={s.headerBadge}>
-            <Text style={s.headerBadgeText}>0 items</Text>
+            <Text style={s.headerBadgeText}>{t('cart.item', { count: 0 })}</Text>
           </View>
         </View>
         <View style={s.emptyScreen}>
           <View style={s.emptyIconWrap}>
             <Ionicons name="cart-outline" size={scale(64)} color="#ddd" />
           </View>
-          <Text style={s.emptyTitle}>Your Cart is Empty</Text>
-          <Text style={s.emptySubtitle}>
-            Explore our collection and add your favorite Taraji gear
-          </Text>
+          <Text style={s.emptyTitle}>{t('cart.emptyTitle')}</Text>
+          <Text style={s.emptySubtitle}>{t('cart.emptySubtitle')}</Text>
           <TouchableOpacity
             style={s.shopBtn}
             activeOpacity={0.85}
             onPress={() => router.push('/home')}
           >
             <Ionicons name="storefront-outline" size={scale(18)} color="#9b1917" />
-            <Text style={s.shopBtnText}>Start Shopping</Text>
+            <Text style={s.shopBtnText}>{t('cart.startShopping')}</Text>
           </TouchableOpacity>
         </View>
       </View>
@@ -186,7 +184,7 @@ export default function CartScreen() {
         <Text style={s.headerTitle}>My Cart</Text>
         <View style={s.headerBadge}>
           <Text style={s.headerBadgeText}>
-            {itemCount} {itemCount === 1 ? 'item' : 'items'}
+            {t('cart.item', { count: itemCount })}
           </Text>
         </View>
       </View>
@@ -221,27 +219,29 @@ export default function CartScreen() {
         />
 
         <View style={s.summaryCard}>
-          <Text style={s.summaryTitle}>Order Summary</Text>
+          <Text style={s.summaryTitle}>{t('cart.orderSummary')}</Text>
 
           <View style={s.summaryRow}>
             <Text style={s.summaryLabel}>
-              Subtotal ({itemCount} {itemCount === 1 ? 'item' : 'items'})
+              {t('cart.subtotal', { count: itemCount })}
             </Text>
             <Text style={s.summaryValue}>{subtotal.toFixed(2)} TND</Text>
           </View>
 
           <View style={s.summaryRow}>
-            <Text style={s.summaryLabel}>Shipping</Text>
+            <Text style={s.summaryLabel}>{t('cart.shipping')}</Text>
             {shippingFee > 0 ? (
               <Text style={s.summaryValue}>{shippingFee.toFixed(2)} TND</Text>
             ) : (
-              <Text style={[s.summaryValue, s.freeLabel]}>Free</Text>
+              <Text style={[s.summaryValue, s.freeLabel]}>{t('cart.free')}</Text>
             )}
           </View>
 
           {discount > 0 && (
             <View style={s.summaryRow}>
-              <Text style={[s.summaryLabel, s.discountLabel]}>Promo Discount</Text>
+              <Text style={[s.summaryLabel, s.discountLabel]}>
+                {t('cart.promoDiscount')}
+              </Text>
               <Text style={[s.summaryValue, s.discountValue]}>
                 -{discount.toFixed(2)} TND
               </Text>
@@ -251,7 +251,7 @@ export default function CartScreen() {
           <View style={s.summaryDivider} />
 
           <View style={s.summaryRow}>
-            <Text style={s.totalLabel}>Total</Text>
+            <Text style={s.totalLabel}>{t('cart.total')}</Text>
             <Text style={s.totalValue}>{total.toFixed(2)} TND</Text>
           </View>
         </View>
@@ -262,9 +262,7 @@ export default function CartScreen() {
       {hasStockIssue && (
         <View style={s.stockBanner}>
           <Ionicons name="alert-circle" size={scale(15)} color="#c0392b" />
-          <Text style={s.stockBannerText}>
-            Remove or reduce out-of-stock items to continue
-          </Text>
+          <Text style={s.stockBannerText}>{t('cart.stockBanner')}</Text>
         </View>
       )}
 
@@ -278,7 +276,7 @@ export default function CartScreen() {
           onPress={() => router.push('/checkout')}
         >
           <Ionicons name="lock-closed" size={scale(16)} color="#9b1917" />
-          <Text style={s.checkoutBtnText}>Secure Checkout</Text>
+          <Text style={s.checkoutBtnText}>{t('cart.secureCheckout')}</Text>
         </TouchableOpacity>
       </View>
     </View>

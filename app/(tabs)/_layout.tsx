@@ -12,6 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
+import { useTranslation } from "react-i18next";
 
 const { width } = Dimensions.get("window");
 
@@ -19,14 +20,15 @@ const GOLD = "#f9b418";
 const DARK_RED = "#9b1917";
 
 const TABS = [
-  { name: "home", title: "Home", icon: "home", iconOut: "home-outline" },
-  { name: "order", title: "Orders", icon: "receipt", iconOut: "receipt-outline" },
-  { name: "favorites", title: "Favorites", icon: "heart", iconOut: "heart-outline" },
-  { name: "profile", title: "Profile", icon: "person", iconOut: "person-outline" },
+  { name: "home", labelKey: "tabs.home", icon: "home", iconOut: "home-outline" },
+  { name: "order", labelKey: "tabs.orders", icon: "receipt", iconOut: "receipt-outline" },
+  { name: "favorites", labelKey: "tabs.favorites", icon: "heart", iconOut: "heart-outline" },
+  { name: "profile", labelKey: "tabs.profile", icon: "person", iconOut: "person-outline" },
 ];
 
 // ── Tab Button ─────────────────────────────
 function TabButton({ tab, isFocused, onPress }: any) {
+  const { t } = useTranslation();
   const scale = useRef(new Animated.Value(1)).current;
   const labelOp = useRef(new Animated.Value(isFocused ? 1 : 0.7)).current;
 
@@ -82,7 +84,7 @@ function TabButton({ tab, isFocused, onPress }: any) {
             },
           ]}
         >
-          {tab.title}
+          {t(tab.labelKey)}
         </Animated.Text>
       </Animated.View>
     </TouchableOpacity>
