@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Animated,
@@ -25,6 +26,7 @@ import { editProfileStyles as s } from "./EditProfileScreen.styles";
 
 export default function EditProfileScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const currentUser = useCurrentUser();
   const { mutate: editProfile, isPending } = useEditProfile();
 
@@ -68,8 +70,8 @@ export default function EditProfileScreen() {
   const handleSave = () => {
     if (!firstName.trim() || !lastName.trim() || !email.trim()) {
       showAlert({
-        title: "Missing fields",
-        message: "First name, last name and email are required.",
+        title: t("editProfile.missingFields"),
+        message: t("editProfile.missingFieldsMsg"),
         tone: "warning",
       });
       return;
@@ -83,24 +85,24 @@ export default function EditProfileScreen() {
     if (wantsPasswordChange) {
       if (!currentPassword || !newPassword || !confirmPassword) {
         showAlert({
-          title: "Incomplete password",
-          message: "Fill all three password fields or leave them all empty.",
+          title: t("editProfile.incompletePassword"),
+          message: t("editProfile.incompletePasswordMsg"),
           tone: "warning",
         });
         return;
       }
       if (newPassword !== confirmPassword) {
         showAlert({
-          title: "Mismatch",
-          message: "New password and confirmation do not match.",
+          title: t("editProfile.mismatch"),
+          message: t("editProfile.mismatchMsg"),
           tone: "warning",
         });
         return;
       }
       if (newPassword.length < 8) {
         showAlert({
-          title: "Weak password",
-          message: "New password must be at least 8 characters.",
+          title: t("editProfile.weakPassword"),
+          message: t("editProfile.weakPasswordMsg"),
           tone: "warning",
         });
         return;
@@ -110,8 +112,8 @@ export default function EditProfileScreen() {
     const payload = buildDiffPayload();
     if (Object.keys(payload).length === 0) {
       showAlert({
-        title: "Nothing to update",
-        message: "You haven't changed anything yet.",
+        title: t("editProfile.nothingToUpdate"),
+        message: t("editProfile.nothingToUpdateMsg"),
         tone: "warning",
       });
       return;
@@ -136,8 +138,8 @@ export default function EditProfileScreen() {
         setNewPassword("");
         setConfirmPassword("");
         await showAlert({
-          title: "Saved",
-          message: "Your profile has been updated.",
+          title: t("editProfile.saved"),
+          message: t("editProfile.savedMsg"),
           tone: "success",
         });
         router.back();
@@ -146,9 +148,9 @@ export default function EditProfileScreen() {
         const message =
           err?.response?.data?.message ||
           err?.message ||
-          "Could not update your profile. Please try again.";
+          t("editProfile.updateFailedMsg");
         showAlert({
-          title: "Update failed",
+          title: t("editProfile.updateFailed"),
           message: String(message),
           tone: "danger",
         });
@@ -164,7 +166,7 @@ export default function EditProfileScreen() {
           <TouchableOpacity style={s.backButton} onPress={() => router.back()}>
             <Ionicons name="chevron-back" size={scale(22)} color="#fff" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>Edit Profile</Text>
+          <Text style={s.headerTitle}>{t("editProfile.title")}</Text>
         </View>
 
         <View style={s.avatarSection}>
@@ -194,12 +196,12 @@ export default function EditProfileScreen() {
           <View style={s.card}>
             <View style={s.cardHeader}>
               <Ionicons name="person-circle-outline" size={scale(20)} color={GOLD} />
-              <Text style={s.cardTitle}>Personal Information</Text>
+              <Text style={s.cardTitle}>{t("editProfile.personalInfo")}</Text>
             </View>
 
             <View style={s.nameRow}>
               <View style={[s.field, { flex: 1 }]}>
-                <Text style={s.label}>First Name</Text>
+                <Text style={s.label}>{t("editProfile.firstName")}</Text>
                 <View
                   style={[
                     s.inputWrap,
@@ -210,7 +212,7 @@ export default function EditProfileScreen() {
                     style={s.input}
                     value={firstName}
                     onChangeText={setFirstName}
-                    placeholder="First name"
+                    placeholder={t("editProfile.firstNamePh")}
                     placeholderTextColor="#ccc"
                     onFocus={() => setFocusedField("firstName")}
                     onBlur={() => setFocusedField(null)}
@@ -219,7 +221,7 @@ export default function EditProfileScreen() {
               </View>
 
               <View style={[s.field, { flex: 1 }]}>
-                <Text style={s.label}>Last Name</Text>
+                <Text style={s.label}>{t("editProfile.lastName")}</Text>
                 <View
                   style={[
                     s.inputWrap,
@@ -230,7 +232,7 @@ export default function EditProfileScreen() {
                     style={s.input}
                     value={lastName}
                     onChangeText={setLastName}
-                    placeholder="Last name"
+                    placeholder={t("editProfile.lastNamePh")}
                     placeholderTextColor="#ccc"
                     onFocus={() => setFocusedField("lastName")}
                     onBlur={() => setFocusedField(null)}
@@ -244,11 +246,11 @@ export default function EditProfileScreen() {
           <View style={s.card}>
             <View style={s.cardHeader}>
               <Ionicons name="mail-outline" size={scale(20)} color={GOLD} />
-              <Text style={s.cardTitle}>Contact Information</Text>
+              <Text style={s.cardTitle}>{t("editProfile.contactInfo")}</Text>
             </View>
 
             <View style={s.field}>
-              <Text style={s.label}>Email Address</Text>
+              <Text style={s.label}>{t("editProfile.emailAddress")}</Text>
               <View style={[s.inputWrap, { backgroundColor: "#f3f3f3" }]}>
                 <Ionicons name="mail-outline" size={scale(16)} color="#bbb" />
                 <TextInput
@@ -266,12 +268,12 @@ export default function EditProfileScreen() {
                   marginTop: scale(6),
                 }}
               >
-                Your email can't be changed here.
+                {t("editProfile.emailReadonly")}
               </Text>
             </View>
 
             <View style={s.field}>
-              <Text style={s.label}>Phone Number</Text>
+              <Text style={s.label}>{t("editProfile.phoneNumber")}</Text>
               <View
                 style={[
                   s.inputWrap,
@@ -283,7 +285,7 @@ export default function EditProfileScreen() {
                   style={s.input}
                   value={phone}
                   onChangeText={setPhone}
-                  placeholder="Phone number"
+                  placeholder={t("editProfile.phonePh")}
                   placeholderTextColor="#ccc"
                   keyboardType="phone-pad"
                   onFocus={() => setFocusedField("phone")}
@@ -297,11 +299,11 @@ export default function EditProfileScreen() {
           <View style={s.card}>
             <View style={s.cardHeader}>
               <Ionicons name="lock-closed-outline" size={scale(20)} color={GOLD} />
-              <Text style={s.cardTitle}>Change Password</Text>
+              <Text style={s.cardTitle}>{t("editProfile.changePassword")}</Text>
             </View>
 
             <View style={s.field}>
-              <Text style={s.label}>Current Password</Text>
+              <Text style={s.label}>{t("editProfile.currentPassword")}</Text>
               <View
                 style={[
                   s.inputWrap,
@@ -313,7 +315,7 @@ export default function EditProfileScreen() {
                   style={s.input}
                   value={currentPassword}
                   onChangeText={setCurrentPassword}
-                  placeholder="Enter current password"
+                  placeholder={t("editProfile.currentPasswordPh")}
                   placeholderTextColor="#ccc"
                   secureTextEntry={!showCurrentPassword}
                   onFocus={() => setFocusedField("currentPassword")}
@@ -333,7 +335,7 @@ export default function EditProfileScreen() {
             </View>
 
             <View style={s.field}>
-              <Text style={s.label}>New Password</Text>
+              <Text style={s.label}>{t("editProfile.newPassword")}</Text>
               <View
                 style={[
                   s.inputWrap,
@@ -345,7 +347,7 @@ export default function EditProfileScreen() {
                   style={s.input}
                   value={newPassword}
                   onChangeText={setNewPassword}
-                  placeholder="Enter new password"
+                  placeholder={t("editProfile.newPasswordPh")}
                   placeholderTextColor="#ccc"
                   secureTextEntry={!showNewPassword}
                   onFocus={() => setFocusedField("newPassword")}
@@ -366,7 +368,7 @@ export default function EditProfileScreen() {
             </View>
 
             <View style={s.field}>
-              <Text style={s.label}>Confirm New Password</Text>
+              <Text style={s.label}>{t("editProfile.confirmNewPassword")}</Text>
               <View
                 style={[
                   s.inputWrap,
@@ -378,7 +380,7 @@ export default function EditProfileScreen() {
                   style={s.input}
                   value={confirmPassword}
                   onChangeText={setConfirmPassword}
-                  placeholder="Confirm new password"
+                  placeholder={t("editProfile.confirmNewPasswordPh")}
                   placeholderTextColor="#ccc"
                   secureTextEntry={!showConfirmPassword}
                   onFocus={() => setFocusedField("confirmPassword")}
@@ -415,7 +417,9 @@ export default function EditProfileScreen() {
                     size={scale(20)}
                     color={GOLD}
                   />
-                  <Text style={s.saveButtonText}>Save Changes</Text>
+                  <Text style={s.saveButtonText}>
+                    {t("editProfile.saveChanges")}
+                  </Text>
                 </>
               )}
             </TouchableOpacity>

@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   AppState,
   Linking,
@@ -37,31 +38,31 @@ const TYPE_VISUALS: Record<
     icon: "cube",
     color: "#9b1917",
     bg: "rgba(155,25,23,0.08)",
-    label: "Order",
+    label: "notifications.typeOrder",
   },
   promo: {
     icon: "pricetag",
     color: "#b07c00",
     bg: "rgba(249,180,24,0.16)",
-    label: "Offer",
+    label: "notifications.typeOffer",
   },
   "abandoned-cart": {
     icon: "cart",
     color: "#2e7d32",
     bg: "rgba(46,125,50,0.10)",
-    label: "Cart",
+    label: "notifications.typeCart",
   },
   loyalty: {
     icon: "trophy",
     color: "#7b1fa2",
     bg: "rgba(123,31,162,0.08)",
-    label: "Rewards",
+    label: "notifications.typeRewards",
   },
   event: {
     icon: "football",
     color: "#1e57c2",
     bg: "rgba(30,87,194,0.08)",
-    label: "Match day",
+    label: "notifications.typeMatchDay",
   },
 };
 
@@ -69,7 +70,7 @@ const DEFAULT_VISUAL = {
   icon: "notifications" as keyof typeof Ionicons.glyphMap,
   color: "#555",
   bg: "#f0f0f0",
-  label: "News",
+  label: "notifications.typeNews",
 };
 
 /**
@@ -94,22 +95,26 @@ function resolveVisual(n: InboxNotification) {
   return DEFAULT_VISUAL;
 }
 
-function relativeTime(iso: string): string {
-  const t = new Date(iso).getTime();
-  if (Number.isNaN(t)) return "";
-  const diffMin = Math.floor((Date.now() - t) / 60000);
-  if (diffMin < 1) return "Just now";
-  if (diffMin < 60) return `${diffMin}m ago`;
+function relativeTime(
+  iso: string,
+  tr: (k: string, o?: Record<string, unknown>) => string,
+): string {
+  const ms = new Date(iso).getTime();
+  if (Number.isNaN(ms)) return "";
+  const diffMin = Math.floor((Date.now() - ms) / 60000);
+  if (diffMin < 1) return tr("notifications.justNow");
+  if (diffMin < 60) return tr("notifications.minAgo", { n: diffMin });
   const diffH = Math.floor(diffMin / 60);
-  if (diffH < 24) return `${diffH}h ago`;
+  if (diffH < 24) return tr("notifications.hourAgo", { n: diffH });
   const diffD = Math.floor(diffH / 24);
-  if (diffD === 1) return "Yesterday";
-  if (diffD < 7) return `${diffD}d ago`;
+  if (diffD === 1) return tr("notifications.yesterday");
+  if (diffD < 7) return tr("notifications.dayAgo", { n: diffD });
   return new Date(iso).toLocaleDateString();
 }
 
 export default function NotificationsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const userId =
     useAuthStore(
       (st) => (st.user as { _id?: string; id?: string } | null)?._id,
@@ -263,9 +268,9 @@ export default function NotificationsScreen() {
 
   const handleClearAll = async () => {
     const ok = await showConfirm({
-      title: "Clear notifications",
-      message: "Remove all notifications? This cannot be undone.",
-      confirmText: "Clear",
+      title: t("notifications.clearTitle"),
+      message: t("notifications.clearMsg"),
+      confirmText: t("notifications.clear"),
       tone: "danger",
     });
     if (ok) clearAll(userId);
@@ -279,7 +284,7 @@ export default function NotificationsScreen() {
           <TouchableOpacity style={s.backButton} onPress={handleBack}>
             <Ionicons name="arrow-back" size={scale(20)} color="#fff" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>Notifications</Text>
+          <Text style={s.headerTitle}>{t("notifications.title")}</Text>
           {unreadCount > 0 && (
             <View style={s.unreadBadge}>
               <Text style={s.unreadBadgeText}>{unreadCount}</Text>
@@ -288,7 +293,7 @@ export default function NotificationsScreen() {
           <View style={{ flex: 1 }} />
           {unreadCount > 0 && (
             <TouchableOpacity onPress={() => markAllRead(userId)}>
-              <Text style={s.headerAction}>Mark all read</Text>
+              <Text style={s.headerAction}>{t("notifications.markAllRead")}</Text>
             </TouchableOpacity>
           )}
         </View>
@@ -302,12 +307,10 @@ export default function NotificationsScreen() {
         >
           <Ionicons name="notifications-off" size={scale(18)} color="#9b1917" />
           <View style={{ flex: 1 }}>
-            <Text style={s.permWarnTitle}>Notifications are off</Text>
-            <Text style={s.permWarnSub}>
-              Turn them on to get order updates, offers and match alerts.
-            </Text>
+            <Text style={s.permWarnTitle}>{t("notifications.permTitle")}</Text>
+            <Text style={s.permWarnSub}>{t("notifications.permSub")}</Text>
           </View>
-          <Text style={s.permWarnAction}>Enable</Text>
+          <Text style={s.permWarnAction}>{t("notifications.enable")}</Text>
         </TouchableOpacity>
       )}
 
@@ -320,10 +323,8 @@ export default function NotificationsScreen() {
               color="#ddd"
             />
           </View>
-          <Text style={s.emptyTitle}>No notifications yet</Text>
-          <Text style={s.emptySub}>
-            Order updates, offers and reminders will show up here.
-          </Text>
+          <Text style={s.emptyTitle}>{t("notifications.emptyTitle")}</Text>
+          <Text style={s.emptySub}>{t("notifications.emptySub")}</Text>
         </View>
       ) : (
         <ScrollView
@@ -339,7 +340,11 @@ export default function NotificationsScreen() {
             if (items.length === 0) return null;
             return (
               <View key={section}>
-                <Text style={s.sectionLabel}>{section}</Text>
+                <Text style={s.sectionLabel}>
+                  {section === "Today"
+                    ? t("notifications.today")
+                    : t("notifications.earlier")}
+                </Text>
                 {items.map((n) => {
                   const visual = resolveVisual(n);
                   return (
@@ -350,9 +355,9 @@ export default function NotificationsScreen() {
                       onPress={() => handleOpen(n)}
                       onLongPress={async () => {
                         const ok = await showConfirm({
-                          title: "Remove notification",
-                          message: "Remove this notification?",
-                          confirmText: "Remove",
+                          title: t("notifications.removeTitle"),
+                          message: t("notifications.removeMsg"),
+                          confirmText: t("common.remove"),
                           tone: "danger",
                         });
                         if (ok) remove(n.id);
@@ -375,11 +380,11 @@ export default function NotificationsScreen() {
                             <Text
                               style={[s.typeChipText, { color: visual.color }]}
                             >
-                              {visual.label}
+                              {t(visual.label)}
                             </Text>
                           </View>
                           <Text style={s.time}>
-                            {relativeTime(n.receivedAt)}
+                            {relativeTime(n.receivedAt, t)}
                           </Text>
                           {!n.read && <View style={s.dot} />}
                         </View>
@@ -410,7 +415,7 @@ export default function NotificationsScreen() {
 
           <TouchableOpacity style={s.clearBtn} onPress={handleClearAll}>
             <Ionicons name="trash-outline" size={scale(14)} color="#888" />
-            <Text style={s.clearBtnText}>Clear all</Text>
+            <Text style={s.clearBtnText}>{t("notifications.clearAll")}</Text>
           </TouchableOpacity>
         </ScrollView>
       )}

@@ -1,12 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import { GOLD, DARK_RED, RED, BLACK } from "@/shared/constants/Colors";
 import { PROMO_CARD_GAP, PROMO_CARD_WIDTH } from "@/shared/constants/Dimensions";
-import { usePromos } from "@/features/promo/hooks/usePromos";
-import type { Promo } from "@/features/promo/types/promo";
 import { scale } from "@/shared/utils/responsive";
 import { promoStripStyles as styles } from "./PromoStrip.styles";
 
@@ -14,41 +13,55 @@ const ITEM_SIZE = PROMO_CARD_WIDTH + PROMO_CARD_GAP;
 // Cards keep the brand solid-gold gradient; only the accent is data-driven.
 const GOLD_GRADIENT: [string, string, string] = [GOLD, GOLD, GOLD];
 
+// Static, hand-curated promo cards. Text is rendered through i18n (FR/EN) at
+// render time — intentionally NOT sourced from the DB so the copy can be
+// translated. Edit this list to add / reorder cards.
+type StaticPromo = {
+  id: "limited" | "gifts" | "discount";
+  icon: keyof typeof Ionicons.glyphMap;
+  accent: string;
+  route: Href;
+};
+
+const PROMOS: StaticPromo[] = [
+  {
+    id: "limited",
+    icon: "diamond-outline",
+    accent: RED,
+    route: "/limited-edition",
+  },
+  { id: "gifts", icon: "gift-outline", accent: GOLD, route: "/accessories" },
+  { id: "discount", icon: "pricetag-outline", accent: RED, route: "/discounts" },
+];
+
+// A promo with its copy already resolved through the translator.
+type PromoCard = StaticPromo & {
+  eyebrow: string;
+  title: string;
+  description: string;
+  cta: string;
+};
+
 export default function PromoStrip() {
   const router = useRouter();
-  const { data: promos = [], isLoading } = usePromos();
+  const { t } = useTranslation();
+
+  const promos: PromoCard[] = PROMOS.map((p) => ({
+    ...p,
+    eyebrow: t(`promoCards.${p.id}Eyebrow`),
+    title: t(`promoCards.${p.id}Title`),
+    description: t(`promoCards.${p.id}Desc`),
+    cta: t(`promoCards.${p.id}Cta`),
+  }));
+
   const scrollRef = useRef<ScrollView>(null);
   const currentIndex = useRef(0);
   const isUserInteracting = useRef(false);
   const scrollX = useRef(new Animated.Value(0)).current;
   const [activeIndex, setActiveIndex] = useState(0);
 
-  const handlePress = (promo: Promo) => {
-    if (promo.destinationType === "screen") {
-      router.push(promo.destinationValue as never);
-      return;
-    }
-
-    if (promo.destinationType === "collection") {
-      router.push({
-        pathname: "/collection/[name]",
-        params: { name: promo.destinationValue },
-      });
-      return;
-    }
-
-    if (promo.destinationType === "product") {
-      router.push({
-        pathname: "/product/[id]",
-        params: { id: promo.destinationValue },
-      });
-      return;
-    }
-
-    router.push({
-      pathname: "/category/[label]",
-      params: { label: promo.destinationValue },
-    });
+  const handlePress = (promo: PromoCard) => {
+    router.push(promo.route);
   };
 
   const updateIndex = (offsetX: number) => {
@@ -78,53 +91,36 @@ export default function PromoStrip() {
     return () => clearInterval(interval);
   }, [promos.length]);
 
-  // No promos configured → hide the whole section (matches Best Sellers).
-  if (!isLoading && promos.length === 0) return null;
-
   return (
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Our Best Promos</Text>
-          <Text style={styles.sectionSubtitle}>
-            Don't miss out on our exclusive offers
-          </Text>
+          <Text style={styles.sectionTitle}>{t("home.promos")}</Text>
+          <Text style={styles.sectionSubtitle}>{t("home.promosSub")}</Text>
         </View>
       </View>
 
-      {isLoading && promos.length === 0 ? (
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          contentContainerStyle={styles.scroll}
-        >
-          {Array.from({ length: 2 }).map((_, i) => (
-            <View key={`promo-sk-${i}`} style={styles.cardSkeleton} />
-          ))}
-        </ScrollView>
-      ) : (
-        <PromoCarousel
-          promos={promos}
-          scrollRef={scrollRef}
-          scrollX={scrollX}
-          activeIndex={activeIndex}
-          isUserInteracting={isUserInteracting}
-          updateIndex={updateIndex}
-          handlePress={handlePress}
-        />
-      )}
+      <PromoCarousel
+        promos={promos}
+        scrollRef={scrollRef}
+        scrollX={scrollX}
+        activeIndex={activeIndex}
+        isUserInteracting={isUserInteracting}
+        updateIndex={updateIndex}
+        handlePress={handlePress}
+      />
     </View>
   );
 }
 
 type CarouselProps = {
-  promos: Promo[];
+  promos: PromoCard[];
   scrollRef: React.RefObject<ScrollView | null>;
   scrollX: Animated.Value;
   activeIndex: number;
   isUserInteracting: React.MutableRefObject<boolean>;
   updateIndex: (offsetX: number) => void;
-  handlePress: (promo: Promo) => void;
+  handlePress: (promo: PromoCard) => void;
 };
 
 function PromoCarousel({
@@ -188,7 +184,7 @@ function PromoCarousel({
 
           return (
             <Animated.View
-              key={promo._id}
+              key={promo.id}
               style={[
                 styles.cardShell,
                 {
@@ -302,7 +298,7 @@ function PromoCarousel({
             const isActive = index === activeIndex;
             return (
               <View
-                key={promo._id}
+                key={promo.id}
                 style={[
                   styles.dot,
                   {

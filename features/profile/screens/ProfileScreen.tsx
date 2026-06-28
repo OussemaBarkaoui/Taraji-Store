@@ -68,6 +68,7 @@ export default function ProfileScreen() {
   const navigateToCart = () => router.push("/(tabs)/cart");
   const navigateToMyOrders = () => router.push("/orders");
   const navigateToAddresses = () => router.push("/addresses");
+  const navigateToSupport = () => router.push("/support");
 
   const { mutate: logoutMutate } = useLogout();
   const { mutateAsync: deleteAccount, isPending: deleting } = useDeleteAccount();
@@ -160,6 +161,12 @@ export default function ProfileScreen() {
     {
       title: t("profile.sectionAbout"),
       items: [
+        {
+          icon: "chatbubbles-outline",
+          label: t("support.menuLabel"),
+          subtitle: t("support.menuSub"),
+          onPress: navigateToSupport,
+        },
         {
           icon: "information-circle-outline",
           label: t("profile.about"),

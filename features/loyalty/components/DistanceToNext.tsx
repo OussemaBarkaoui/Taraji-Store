@@ -1,15 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Text, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import type { MyRank } from "../types/loyalty";
 import { distanceToNextStyles as styles } from "./DistanceToNext.styles";
 
 type Props = {
-  
+
   myRank: MyRank | undefined;
 };
 
 export function DistanceToNext({ myRank }: Props) {
+  const { t } = useTranslation();
   if (!myRank) return null;
   if (myRank.rank == null || myRank.rank === 1) return null;
   if (myRank.pointsToNextRank == null || myRank.pointsToNextRank <= 0) {
@@ -20,7 +22,7 @@ export function DistanceToNext({ myRank }: Props) {
   const lastInitial = myRank.nextRankLastNameInitial ?? "";
   const aboveName = firstName
     ? `${firstName} ${lastInitial}${lastInitial.endsWith(".") ? "" : "."}`
-    : `Rank #${myRank.rank - 1}`;
+    : t("loyalty.rankNum", { rank: myRank.rank - 1 });
 
   return (
     <View style={styles.wrap}>
@@ -29,9 +31,12 @@ export function DistanceToNext({ myRank }: Props) {
       </View>
       <Text style={styles.text} numberOfLines={2}>
         <Text style={styles.points}>
-          {myRank.pointsToNextRank.toLocaleString()} PTS
+          {t("loyalty.ptsValue", {
+            points: myRank.pointsToNextRank.toLocaleString(),
+          })}
         </Text>{" "}
-        to overtake <Text style={styles.name}>{aboveName}</Text> (#
+        {t("loyalty.toOvertake")}{" "}
+        <Text style={styles.name}>{aboveName}</Text> (#
         {myRank.rank - 1})
       </Text>
     </View>

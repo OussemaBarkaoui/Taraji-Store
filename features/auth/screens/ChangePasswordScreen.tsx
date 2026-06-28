@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
@@ -28,6 +29,7 @@ import { ChangePasswordScreenStyles as styles } from "./ChangePasswordScreen.sty
 
 export default function ChangePasswordScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { email, otp } = useLocalSearchParams<{ email?: string; otp?: string }>();
   const { mutate: resetPassword, isPending } = useResetPassword();
   const [newPassword, setNewPassword]         = useState("");
@@ -48,24 +50,24 @@ export default function ChangePasswordScreen() {
   const handleUpdate = () => {
     if (!newPassword || !confirmPassword) {
       showAlert({
-        title: "Hold on",
-        message: "Please fill in both password fields.",
+        title: t("auth.holdOn"),
+        message: t("auth.fillBothPasswords"),
         tone: "warning",
       });
       return;
     }
     if (newPassword !== confirmPassword) {
       showAlert({
-        title: "Mismatch",
-        message: "Passwords do not match.",
+        title: t("auth.mismatch"),
+        message: t("auth.passwordsNoMatch"),
         tone: "warning",
       });
       return;
     }
     if (!email || !otp) {
       showAlert({
-        title: "Missing info",
-        message: "Please restart the reset flow.",
+        title: t("auth.missingInfo"),
+        message: t("auth.restartReset"),
         tone: "warning",
       });
       return;
@@ -75,8 +77,8 @@ export default function ChangePasswordScreen() {
       {
         onSuccess: async () => {
           await showAlert({
-            title: "Success",
-            message: "Your password has been updated.",
+            title: t("auth.success"),
+            message: t("auth.passwordUpdated"),
             tone: "success",
           });
           router.replace("/auth/login");
@@ -85,9 +87,9 @@ export default function ChangePasswordScreen() {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Could not update password. Try again.";
+            t("auth.couldNotUpdatePassword");
           showAlert({
-            title: "Update failed",
+            title: t("auth.updateFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -112,10 +114,8 @@ export default function ChangePasswordScreen() {
 
           {/* Heading */}
           <Animated.View style={headingAnimStyle}>
-            <Text style={styles.title}>New{"\n"}Password</Text>
-            <Text style={styles.helper}>
-              Make it strong and different from previous ones.
-            </Text>
+            <Text style={styles.title}>{t("auth.changeTitle")}</Text>
+            <Text style={styles.helper}>{t("auth.changeHelper")}</Text>
           </Animated.View>
 
           {/* Form */}
@@ -123,7 +123,7 @@ export default function ChangePasswordScreen() {
 
             {/* New password */}
             <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>NEW PASSWORD</Text>
+              <Text style={styles.fieldLabel}>{t("auth.newPassword")}</Text>
               <View style={[styles.inputContainer, newFocused && styles.inputFocused]}>
                 <Ionicons
                   name="lock-closed-outline"
@@ -133,7 +133,7 @@ export default function ChangePasswordScreen() {
                 />
                 <TextInput
                   style={[styles.textInput, { flex: 1 }]}
-                  placeholder="••••••••"
+                  placeholder={t("auth.passwordPlaceholder")}
                   placeholderTextColor="#444"
                   secureTextEntry={!newVisible}
                   value={newPassword}
@@ -159,14 +159,14 @@ export default function ChangePasswordScreen() {
             {/* Confirm password */}
             <AuthInputField
               styles={styles}
-              label="CONFIRM PASSWORD"
+              label={t("auth.confirmPassword")}
               iconName="shield-checkmark-outline"
               focused={confirmFocused}
               onFocus={() => setConfirmFocused(true)}
               onBlur={() => setConfirmFocused(false)}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              placeholder="••••••••"
+              placeholder={t("auth.passwordPlaceholder")}
               secureTextEntry={!confirmVisible}
               flexInput
               wrapperStyle={{ marginBottom: 0 }}
@@ -201,7 +201,7 @@ export default function ChangePasswordScreen() {
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
             <AuthSubmitButton
-              label="UPDATE PASSWORD"
+              label={t("auth.updatePassword")}
               onPress={handleUpdate}
               loading={isPending}
               containerStyle={styles.updateBtn}
@@ -222,7 +222,7 @@ export default function ChangePasswordScreen() {
                 color="rgba(255,255,255,0.5)"
                 style={{ marginRight: scale(8) }}
               />
-              <Text style={styles.backBtnText}>Back</Text>
+              <Text style={styles.backBtnText}>{t("auth.back")}</Text>
             </TouchableOpacity>
 
           </Animated.View>

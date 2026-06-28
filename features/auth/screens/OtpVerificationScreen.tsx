@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
@@ -27,6 +28,7 @@ const OTP_LENGTH = 6;
 
 export default function OtpVerificationScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { email } = useLocalSearchParams<{ email?: string }>();
   const [digits, setDigits] = useState(Array(OTP_LENGTH).fill(""));
   const inputsRef = useRef<Array<TextInput | null>>([]);
@@ -52,16 +54,16 @@ export default function OtpVerificationScreen() {
   const handleVerify = (candidate = code) => {
     if (candidate.length < OTP_LENGTH) {
       showAlert({
-        title: "Invalid code",
-        message: "Enter the 6-digit code we sent to your email.",
+        title: t("auth.invalidCode"),
+        message: t("auth.enter6digit"),
         tone: "warning",
       });
       return;
     }
     if (!email) {
       showAlert({
-        title: "Missing email",
-        message: "Please restart the reset flow.",
+        title: t("auth.missingEmail"),
+        message: t("auth.restartReset"),
         tone: "warning",
       });
       return;
@@ -78,9 +80,9 @@ export default function OtpVerificationScreen() {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Invalid or expired code. Try again.";
+            t("auth.invalidCodeMsg");
           showAlert({
-            title: "Verification failed",
+            title: t("auth.verificationFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -112,8 +114,8 @@ export default function OtpVerificationScreen() {
   const handleResend = () => {
     if (!email) {
       showAlert({
-        title: "Missing email",
-        message: "Please restart the reset flow.",
+        title: t("auth.missingEmail"),
+        message: t("auth.restartReset"),
         tone: "warning",
       });
       return;
@@ -123,17 +125,17 @@ export default function OtpVerificationScreen() {
       {
         onSuccess: () =>
           showAlert({
-            title: "Code sent",
-            message: "We just sent you another verification code.",
+            title: t("auth.codeSent"),
+            message: t("auth.codeSentMsg"),
             tone: "success",
           }),
         onError: (err: any) => {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Could not resend. Try again.";
+            t("auth.resendFailedMsg");
           showAlert({
-            title: "Resend failed",
+            title: t("auth.resendFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -155,15 +157,13 @@ export default function OtpVerificationScreen() {
 
           {/* Heading */}
           <Animated.View style={headingAnimStyle}>
-            <Text style={styles.title}>Check Your{"\n"}Inbox</Text>
-            <Text style={styles.helper}>
-              Enter the 6-digit code we sent to your email address.
-            </Text>
+            <Text style={styles.title}>{t("auth.otpTitle")}</Text>
+            <Text style={styles.helper}>{t("auth.otpHelper")}</Text>
           </Animated.View>
 
           {/* OTP inputs */}
           <Animated.View style={[styles.otpCard, otpAnimStyle]}>
-            <Text style={styles.fieldLabel}>VERIFICATION CODE</Text>
+            <Text style={styles.fieldLabel}>{t("auth.verificationCode")}</Text>
             <View style={styles.otpRow}>
               {digits.map((digit, index) => (
                 <View
@@ -204,9 +204,9 @@ export default function OtpVerificationScreen() {
               style={styles.resendRow}
               disabled={isResending}
             >
-              <Text style={styles.resendText}>Didn't receive it? </Text>
+              <Text style={styles.resendText}>{t("auth.didntReceive")}</Text>
               <Text style={styles.resendLink}>
-                {isResending ? "Sending..." : "Resend code"}
+                {isResending ? t("auth.sending") : t("auth.resendCode")}
               </Text>
             </TouchableOpacity>
           </Animated.View>
@@ -214,7 +214,7 @@ export default function OtpVerificationScreen() {
           {/* CTA */}
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
             <AuthSubmitButton
-              label="VERIFY CODE"
+              label={t("auth.verifyCode")}
               onPress={() => handleVerify()}
               loading={isPending}
               containerStyle={styles.verifyBtn}
@@ -235,7 +235,7 @@ export default function OtpVerificationScreen() {
                 color="rgba(255,255,255,0.5)"
                 style={{ marginRight: scale(8) }}
               />
-              <Text style={styles.backBtnText}>Back</Text>
+              <Text style={styles.backBtnText}>{t("auth.back")}</Text>
             </TouchableOpacity>
           </Animated.View>
         </Animated.View>

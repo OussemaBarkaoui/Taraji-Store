@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { showAlert } from "@/shared/components/ConfirmDialog";
 import { showToast } from "@/shared/components/Toast";
+import { useTranslation } from "react-i18next";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
@@ -45,6 +46,7 @@ const OVERSCROLL_DISMISS = 55;
 const MAX_GALLERY = 6;
 
 export default function ProductDetailScreen() {
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const { data: product, isLoading } = useProduct(id);
@@ -270,12 +272,15 @@ export default function ProductDetailScreen() {
     if (fullySoldOut) return;
 
     const missing: string[] = [];
-    if (colorOptions.length > 0 && !selectedColor) missing.push("color");
-    if (!selectedSize) missing.push("size");
+    if (colorOptions.length > 0 && !selectedColor)
+      missing.push(t("product.colorWord"));
+    if (!selectedSize) missing.push(t("product.sizeWord"));
     if (missing.length > 0) {
       showAlert({
-        title: "Selection required",
-        message: `Please select a ${missing.join(" and ")} before adding to cart.`,
+        title: t("product.selectionRequired"),
+        message: t("product.selectBefore", {
+          fields: missing.join(` ${t("product.and")} `),
+        }),
         tone: "warning",
       });
       return;
@@ -285,7 +290,7 @@ export default function ProductDetailScreen() {
     if (hasStock && !isCombinationInStock(product, effectiveColor, selectedSize)) {
       showToast({
         kind: "warning",
-        title: "That size just sold out — try another.",
+        title: t("product.justSoldOut"),
       });
       return;
     }
@@ -305,7 +310,7 @@ export default function ProductDetailScreen() {
       if (err instanceof ApiError && err.status === 422) {
         showToast({
           kind: "warning",
-          title: "That size just sold out — try another.",
+          title: t("product.justSoldOut"),
         });
         return;
       }
@@ -322,6 +327,7 @@ export default function ProductDetailScreen() {
     fullySoldOut,
     hasStock,
     effectiveColor,
+    t,
   ]);
 
   return (
@@ -342,9 +348,9 @@ export default function ProductDetailScreen() {
           </View>
         ) : !product ? (
           <View style={styles.center}>
-            <Text style={styles.errorText}>Product not found.</Text>
+            <Text style={styles.errorText}>{t("product.notFound")}</Text>
             <TouchableOpacity onPress={dismiss}>
-              <Text style={styles.backLink}>Go back</Text>
+              <Text style={styles.backLink}>{t("product.goBack")}</Text>
             </TouchableOpacity>
           </View>
         ) : (
@@ -436,7 +442,7 @@ export default function ProductDetailScreen() {
                 />
               </View>
 
-              <Text style={styles.sectionLabel}>Description</Text>
+              <Text style={styles.sectionLabel}>{t("product.description")}</Text>
               <Text style={styles.description}>{product.description}</Text>
 
               {/* ── ACTION BUTTONS ROW ── */}
@@ -449,7 +455,7 @@ export default function ProductDetailScreen() {
                     color="#c62828"
                   />
                   <Text style={styles.soldOutEmptyText}>
-                    This product is sold out.
+                    {t("product.soldOutProduct")}
                   </Text>
                 </View>
               ) : (
@@ -471,8 +477,8 @@ export default function ProductDetailScreen() {
                       ]}
                     >
                       {!selectedComboInStock && selectedSize
-                        ? "Sold Out"
-                        : "Add to Cart"}
+                        ? t("product.soldOut")
+                        : t("product.addToCart")}
                     </Text>
                   </TouchableOpacity>
                 </View>

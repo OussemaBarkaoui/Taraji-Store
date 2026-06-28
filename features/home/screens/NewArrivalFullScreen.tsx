@@ -1,5 +1,7 @@
+import { useTranslation } from "react-i18next";
 import ProductRailScreen from "./ProductRailScreen";
 
 export default function NewArrivalFullScreen() {
-  return <ProductRailScreen title="New Arrival" defaultSort="newest" />;
+  const { t } = useTranslation();
+  return <ProductRailScreen title={t("home.newArrival")} defaultSort="newest" />;
 }

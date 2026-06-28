@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Dispatch, SetStateAction } from "react";
+import { useTranslation } from "react-i18next";
 import { Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import type { AppliedCoupon, CartLine } from "@/features/cart/context/CartContext";
@@ -52,19 +53,21 @@ export function ReviewStep({
   onEditShipping,
   onEditPayment,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Order Review</Text>
-      <Text style={s.sectionSubtitle}>Please confirm your order details</Text>
+      <Text style={s.sectionTitle}>{t("checkout.orderReview")}</Text>
+      <Text style={s.sectionSubtitle}>{t("checkout.orderReviewSub")}</Text>
 
       {hasCustomItems && (
         <View style={s.customWarning}>
           <Ionicons name="warning" size={scale(20)} color="#e65100" />
           <View style={{ flex: 1 }}>
-            <Text style={s.customWarningTitle}>Non-refundable custom items</Text>
+            <Text style={s.customWarningTitle}>
+              {t("checkout.customWarningTitle")}
+            </Text>
             <Text style={s.customWarningText}>
-              Your order contains customized products. These are made-to-order and
-              cannot be returned, cancelled, or refunded.
+              {t("checkout.customWarningText")}
             </Text>
           </View>
         </View>
@@ -73,9 +76,9 @@ export function ReviewStep({
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
           <Ionicons name="location" size={scale(16)} color="#f9b418" />
-          <Text style={s.reviewCardTitle}>Shipping</Text>
+          <Text style={s.reviewCardTitle}>{t("checkout.shipping")}</Text>
           <TouchableOpacity onPress={onEditShipping}>
-            <Text style={s.editLink}>Edit</Text>
+            <Text style={s.editLink}>{t("checkout.edit")}</Text>
           </TouchableOpacity>
         </View>
         <Text style={s.reviewText}>{shipping.fullName}</Text>
@@ -91,9 +94,9 @@ export function ReviewStep({
         <View style={s.reviewCard}>
           <View style={s.reviewCardHeader}>
             <Ionicons name="receipt" size={scale(16)} color="#f9b418" />
-            <Text style={s.reviewCardTitle}>Billing Address</Text>
+            <Text style={s.reviewCardTitle}>{t("checkout.billingAddress")}</Text>
             <TouchableOpacity onPress={onEditShipping}>
-              <Text style={s.editLink}>Edit</Text>
+              <Text style={s.editLink}>{t("checkout.edit")}</Text>
             </TouchableOpacity>
           </View>
           <Text style={s.reviewText}>{billing.fullName}</Text>
@@ -109,22 +112,24 @@ export function ReviewStep({
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
           <Ionicons name="card" size={scale(16)} color="#f9b418" />
-          <Text style={s.reviewCardTitle}>Payment</Text>
+          <Text style={s.reviewCardTitle}>{t("checkout.payment")}</Text>
           <TouchableOpacity onPress={onEditPayment}>
-            <Text style={s.editLink}>Edit</Text>
+            <Text style={s.editLink}>{t("checkout.edit")}</Text>
           </TouchableOpacity>
         </View>
         <Text style={s.reviewText}>
           {paymentMethod === "cod"
-            ? "Cash on Delivery"
-            : "Card (payment to be arranged)"}
+            ? t("checkout.cod")
+            : t("checkout.cardArranged")}
         </Text>
       </View>
 
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
           <Ionicons name="bag" size={scale(16)} color="#f9b418" />
-          <Text style={s.reviewCardTitle}>Items ({itemCount})</Text>
+          <Text style={s.reviewCardTitle}>
+            {t("checkout.items", { count: itemCount })}
+          </Text>
         </View>
         {cartItems.map((item) => {
           const unitPrice = item.product.price + item.customizationFee;
@@ -155,7 +160,7 @@ export function ReviewStep({
                 </Text>
                 {item.isCustom && (
                   <Text style={s.reviewItemNonRefundable}>
-                    Customized · Non-refundable
+                    {t("checkout.customizedNonRefundable")}
                   </Text>
                 )}
               </View>
@@ -178,10 +183,7 @@ export function ReviewStep({
               <Ionicons name="checkmark" size={scale(14)} color="#fff" />
             )}
           </View>
-          <Text style={s.consentText}>
-            I understand that customized items are made-to-order and cannot be
-            returned or refunded.
-          </Text>
+          <Text style={s.consentText}>{t("checkout.consent")}</Text>
         </TouchableOpacity>
       )}
 
@@ -189,9 +191,13 @@ export function ReviewStep({
         <View style={s.couponChip}>
           <Ionicons name="pricetag" size={scale(18)} color="#2e7d32" />
           <View style={s.couponChipTextWrap}>
-            <Text style={s.couponChipTitle}>{appliedCoupon.code} applied</Text>
+            <Text style={s.couponChipTitle}>
+              {t("checkout.applied", { code: appliedCoupon.code })}
+            </Text>
             <Text style={s.couponChipSub}>
-              You save {appliedCoupon.discountAmount.toFixed(2)} TND
+              {t("checkout.youSave", {
+                amount: appliedCoupon.discountAmount.toFixed(2),
+              })}
             </Text>
           </View>
           <TouchableOpacity onPress={onRemoveCoupon}>
@@ -202,7 +208,7 @@ export function ReviewStep({
         <View style={s.couponInputRow}>
           <TextInput
             style={s.couponInput}
-            placeholder="Enter coupon code"
+            placeholder={t("checkout.enterCoupon")}
             placeholderTextColor="#999"
             value={couponInput}
             onChangeText={setCouponInput}
@@ -214,24 +220,24 @@ export function ReviewStep({
             onPress={onApplyCoupon}
             activeOpacity={0.85}
           >
-            <Text style={s.couponApplyBtnText}>Apply</Text>
+            <Text style={s.couponApplyBtnText}>{t("checkout.apply")}</Text>
           </TouchableOpacity>
         </View>
       )}
 
       <View style={s.priceSummary}>
         <View style={s.priceRow}>
-          <Text style={s.priceLabel}>Subtotal</Text>
+          <Text style={s.priceLabel}>{t("checkout.subtotal")}</Text>
           <Text style={s.priceValue}>{subtotal.toFixed(2)} TND</Text>
         </View>
         <View style={s.priceRow}>
-          <Text style={s.priceLabel}>Shipping</Text>
+          <Text style={s.priceLabel}>{t("checkout.shipping")}</Text>
           <Text style={s.priceValue}>{shippingFee.toFixed(2)} TND</Text>
         </View>
         {discount > 0 && (
           <View style={s.priceRow}>
             <Text style={[s.priceLabel, s.discountLabel]}>
-              Discount ({appliedCoupon?.code})
+              {t("checkout.discount", { code: appliedCoupon?.code })}
             </Text>
             <Text style={[s.priceValue, s.discountValue]}>
               -{discount.toFixed(2)} TND
@@ -240,7 +246,7 @@ export function ReviewStep({
         )}
         <View style={s.priceDivider} />
         <View style={s.priceRow}>
-          <Text style={s.totalLabel}>Total</Text>
+          <Text style={s.totalLabel}>{t("checkout.total")}</Text>
           <Text style={s.totalValue}>{total.toFixed(2)} TND</Text>
         </View>
       </View>

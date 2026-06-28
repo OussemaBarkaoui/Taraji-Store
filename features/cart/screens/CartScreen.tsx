@@ -181,7 +181,7 @@ export default function CartScreen() {
   return (
     <View style={s.screen}>
       <View style={s.header}>
-        <Text style={s.headerTitle}>My Cart</Text>
+        <Text style={s.headerTitle}>{t('cart.title')}</Text>
         <View style={s.headerBadge}>
           <Text style={s.headerBadgeText}>
             {t('cart.item', { count: itemCount })}

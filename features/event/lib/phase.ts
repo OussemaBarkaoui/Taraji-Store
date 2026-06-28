@@ -23,10 +23,15 @@ export function eventPhase(event: MatchEvent, now = Date.now()): EventPhase {
  * "3d 4h", "5h 12m", "47m" — compact human countdown to a future date+time.
  * Returns "Kicked off" once the target is in the past.
  */
-export function formatCountdown(date: string, time: string, now = Date.now()): string {
+export function formatCountdown(
+  date: string,
+  time: string,
+  tr?: (k: string) => string,
+  now = Date.now(),
+): string {
   const target = toTimestamp(date, time);
   const diff = target - now;
-  if (diff <= 0) return "Kicked off";
+  if (diff <= 0) return tr ? tr("events.kickedOff") : "Kicked off";
 
   const totalMinutes = Math.floor(diff / 60_000);
   const days = Math.floor(totalMinutes / (60 * 24));

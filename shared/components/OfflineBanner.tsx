@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 
 /**
@@ -9,10 +10,11 @@ import { scale, verticalScale } from "@/shared/utils/responsive";
  * (the screen's normal empty/error state handles that case).
  */
 export default function OfflineBanner() {
+  const { t } = useTranslation();
   return (
     <View style={styles.wrap}>
       <Ionicons name="cloud-offline-outline" size={scale(13)} color="#8a6d00" />
-      <Text style={styles.text}>Offline — showing saved items</Text>
+      <Text style={styles.text}>{t("common.offline")}</Text>
     </View>
   );
 }

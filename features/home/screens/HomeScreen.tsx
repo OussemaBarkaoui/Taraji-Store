@@ -15,6 +15,7 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 import { useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import ProductCard from "@/features/product/components/ProductCard";
 import ProductCardSkeleton from "@/features/product/components/ProductCardSkeleton";
 import PromoStrip from "@/features/home/components/PromoStrip";
@@ -40,16 +41,13 @@ import Collections from "../components/Collections";
 
 export default function HomeScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { cartItems } = useCart();
   const firstName = useAuthStore((s) => s.user?.firstName);
-  const userId =
-    useAuthStore(
-      (s) => (s.user as { _id?: string; id?: string } | null)?._id,
-    ) ??
-    useAuthStore(
-      (s) => (s.user as { _id?: string; id?: string } | null)?.id,
-    ) ??
-    "";
+  const userId = useAuthStore((s) => {
+    const u = s.user as { _id?: string; id?: string } | null;
+    return u?._id ?? u?.id ?? "";
+  });
   const hasUnreadNotifs = useNotificationsInbox((s) =>
     s.notifications.some((n) => n.userId === userId && !n.read),
   );
@@ -110,7 +108,9 @@ export default function HomeScreen() {
               resizeMode="contain"
             />
             <Text style={homeScreenStyles.greeting}>
-              {firstName ? `Welcome back, ${firstName}` : "Welcome back"}
+              {firstName
+                ? t("home.greetingName", { name: firstName })
+                : t("home.greeting")}
             </Text>
           </View>
 
@@ -157,7 +157,7 @@ export default function HomeScreen() {
           <Ionicons name="search" size={scale(18)} color="#999" />
           <TextInput
             style={homeScreenStyles.searchInput}
-            placeholder="Search products..."
+            placeholder={t("common.search")}
             placeholderTextColor="#999"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -177,8 +177,10 @@ export default function HomeScreen() {
           <View style={homeScreenStyles.searchDropdownHeader}>
             <Ionicons name="search" size={scale(14)} color={GOLD} />
             <Text style={homeScreenStyles.searchDropdownHeaderText}>
-              {searchFiltered.length} result
-              {searchFiltered.length !== 1 ? "s" : ""} for "{searchQuery}"
+              {t("home.resultsFor", {
+                count: searchFiltered.length,
+                q: searchQuery,
+              })}
             </Text>
           </View>
 
@@ -224,7 +226,7 @@ export default function HomeScreen() {
                       style={homeScreenStyles.searchResultCategory}
                       numberOfLines={1}
                     >
-                      {product.categories?.[0] ?? "Product"}
+                      {product.categories?.[0] ?? t("home.productFallback")}
                     </Text>
                     <Text style={homeScreenStyles.searchResultPrice}>
                       {product.price.toFixed(2)} {product.currency}
@@ -249,10 +251,10 @@ export default function HomeScreen() {
                   />
                 </View>
                 <Text style={homeScreenStyles.searchEmptyTitle}>
-                  No products found
+                  {t("home.noProductsFound")}
                 </Text>
                 <Text style={homeScreenStyles.searchEmptySubtitle}>
-                  Try searching with different keywords
+                  {t("home.trySearchDifferent")}
                 </Text>
               </View>
             )}
@@ -261,7 +263,7 @@ export default function HomeScreen() {
           {searchFiltered.length > 8 && (
             <View style={homeScreenStyles.searchFooter}>
               <Text style={homeScreenStyles.searchFooterText}>
-                Showing top 8 — keep typing to narrow your search
+                {t("home.showingTop8")}
               </Text>
             </View>
           )}
@@ -318,15 +320,14 @@ export default function HomeScreen() {
           <View style={homeScreenStyles.sectionHeader}>
             <View>
               <Text style={homeScreenStyles.sectionTitle}>
-                Recommanded for you
+                {t("home.recommended")}
               </Text>
               <Text style={homeScreenStyles.sectionSubtitle}>
-                {recommended.length} product
-                {recommended.length !== 1 ? "s" : ""} available
+                {t("home.available", { count: recommended.length })}
               </Text>
             </View>
             <TouchableOpacity onPress={() => router.push("/recommended")}>
-              <Text style={homeScreenStyles.seeAllText}>See All</Text>
+              <Text style={homeScreenStyles.seeAllText}>{t("common.seeAll")}</Text>
             </TouchableOpacity>
           </View>
 
@@ -344,9 +345,9 @@ export default function HomeScreen() {
             ) : (
               <View style={homeScreenStyles.emptyState}>
                 <Ionicons name="search-outline" size={scale(48)} color="#ddd" />
-                <Text style={homeScreenStyles.emptyTitle}>No products found</Text>
+                <Text style={homeScreenStyles.emptyTitle}>{t("home.noProductsFound")}</Text>
                 <Text style={homeScreenStyles.emptySubtitle}>
-                  Try a different search or category
+                  {t("home.tryDifferentCategory")}
                 </Text>
               </View>
             )

@@ -1,5 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useMemo } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
@@ -18,11 +20,13 @@ type ActiveCoupon = {
   sortAt: number;
 };
 
-function valueLabel(c: ActiveCoupon): string {
-  if (c.kind === "percent" && c.value != null) return `${c.value}% off`;
-  if (c.kind === "shipping" || c.kind === "free_shipping") return "Free shipping";
-  if (c.value != null) return `${c.value} TND off`;
-  return c.title || "Reward";
+function valueLabel(c: ActiveCoupon, t: TFunction): string {
+  if (c.kind === "percent" && c.value != null)
+    return t("loyalty.percentOff", { value: c.value });
+  if (c.kind === "shipping" || c.kind === "free_shipping")
+    return t("loyalty.freeShipping");
+  if (c.value != null) return t("loyalty.tndOff", { value: c.value });
+  return c.title || t("loyalty.reward");
 }
 
 function isExpired(expiresAt?: string): boolean {
@@ -37,6 +41,7 @@ const GRACE_MS = 5 * 60 * 1000;
 
 export default function MyCouponsScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const userId = useAuthStore((st) => st.user?._id) ?? "";
   const serverQuery = useMyCoupons();
   const serverCoupons = (serverQuery.data ?? []) as UserCoupon[];
@@ -75,7 +80,7 @@ export default function MyCouponsScreen() {
       if (sc.status !== "active") continue;
       byCode.set(sc.code, {
         code: sc.code,
-        title: sc.title ?? "Reward",
+        title: sc.title ?? t("loyalty.reward"),
         value: sc.value,
         kind: sc.kind,
         expiresAt: sc.expiresAt,
@@ -103,7 +108,7 @@ export default function MyCouponsScreen() {
     }
 
     return [...byCode.values()].sort((a, b) => b.sortAt - a.sortAt);
-  }, [serverCoupons, serverReady, localCoupons, userId]);
+  }, [serverCoupons, serverReady, localCoupons, userId, t]);
 
   return (
     <View style={s.screen}>
@@ -112,7 +117,7 @@ export default function MyCouponsScreen() {
           <TouchableOpacity style={s.backButton} onPress={handleBack}>
             <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>My Coupons</Text>
+          <Text style={s.headerTitle}>{t("loyalty.myCouponsTitle")}</Text>
         </View>
       </View>
 
@@ -120,27 +125,24 @@ export default function MyCouponsScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scroll}
       >
-        <Text style={s.intro}>
-          Coupons you unlocked with your points. Apply a code at checkout to use
-          it. Each code works once.
-        </Text>
+        <Text style={s.intro}>{t("loyalty.couponsIntro")}</Text>
 
         {coupons.length === 0 ? (
           <View style={s.empty}>
             <Ionicons name="ticket-outline" size={scale(48)} color="#ccc" />
             <Text style={s.emptyTitle}>
-              {isLoading ? "Loading your coupons…" : "No active coupons"}
+              {isLoading
+                ? t("loyalty.loadingCoupons")
+                : t("loyalty.noActiveCoupons")}
             </Text>
             {!isLoading && (
               <>
-                <Text style={s.emptySub}>
-                  Redeem your points in the Rewards Store to unlock coupons.
-                </Text>
+                <Text style={s.emptySub}>{t("loyalty.redeemToUnlock")}</Text>
                 <TouchableOpacity
                   style={s.storeBtn}
                   onPress={() => router.replace("/rewards")}
                 >
-                  <Text style={s.storeBtnText}>Go to Rewards Store</Text>
+                  <Text style={s.storeBtnText}>{t("loyalty.goToStore")}</Text>
                 </TouchableOpacity>
               </>
             )}
@@ -153,14 +155,14 @@ export default function MyCouponsScreen() {
               </View>
               <View style={s.cardBody}>
                 <View style={s.cardTopRow}>
-                  <Text style={s.cardValue}>{valueLabel(c)}</Text>
+                  <Text style={s.cardValue}>{valueLabel(c, t)}</Text>
                   <View style={[s.statusBadge, s.badgeActive]}>
                     <Text style={[s.statusText, s.statusTextActive]}>
-                      Active
+                      {t("loyalty.active")}
                     </Text>
                   </View>
                 </View>
-                {c.title && c.title !== valueLabel(c) ? (
+                {c.title && c.title !== valueLabel(c, t) ? (
                   <Text style={s.cardTitle} numberOfLines={1}>
                     {c.title}
                   </Text>
@@ -172,11 +174,12 @@ export default function MyCouponsScreen() {
                 </View>
                 {c.expiresAt ? (
                   <Text style={s.expiry}>
-                    Expires{" "}
-                    {new Date(c.expiresAt).toLocaleDateString(undefined, {
-                      day: "numeric",
-                      month: "short",
-                      year: "numeric",
+                    {t("loyalty.expires", {
+                      date: new Date(c.expiresAt).toLocaleDateString(undefined, {
+                        day: "numeric",
+                        month: "short",
+                        year: "numeric",
+                      }),
                     })}
                   </Text>
                 ) : null}

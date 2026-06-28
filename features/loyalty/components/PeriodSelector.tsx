@@ -1,11 +1,12 @@
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import type { LoyaltyPeriod } from "../types/loyalty";
 import { periodSelectorStyles as styles } from "./PeriodSelector.styles";
 
-const OPTIONS: { value: LoyaltyPeriod; label: string }[] = [
-  { value: "all-time", label: "All time" },
-  { value: "monthly", label: "Monthly" },
-  { value: "weekly", label: "Weekly" },
+const OPTIONS: { value: LoyaltyPeriod; labelKey: string }[] = [
+  { value: "all-time", labelKey: "loyalty.allTime" },
+  { value: "monthly", labelKey: "loyalty.monthly" },
+  { value: "weekly", labelKey: "loyalty.weekly" },
 ];
 
 interface Props {
@@ -14,6 +15,7 @@ interface Props {
 }
 
 export function PeriodSelector({ value, onChange }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={styles.wrap}>
       {OPTIONS.map((opt) => {
@@ -31,7 +33,7 @@ export function PeriodSelector({ value, onChange }: Props) {
                 active && styles.pillTextActive,
               ]}
             >
-              {opt.label}
+              {t(opt.labelKey)}
             </Text>
           </TouchableOpacity>
         );

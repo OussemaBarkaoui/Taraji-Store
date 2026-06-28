@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { profileHeaderStyles as styles } from "./ProfileHeader.styles";
@@ -24,12 +25,13 @@ export function ProfileHeader({
   onCartPress,
   onEditPress,
 }: ProfileHeaderProps) {
+  const { t } = useTranslation();
   const initials = `${user.firstName[0]}${user.lastName[0]}`;
 
   return (
     <View style={styles.header}>
       <View style={styles.headerTop}>
-        <Text style={styles.headerTitle}>Profile</Text>
+        <Text style={styles.headerTitle}>{t("profile.title")}</Text>
         <View style={styles.headerActions}>
           <TouchableOpacity
             style={[styles.settingsBtn, { marginRight: scale(10) }]}
@@ -59,7 +61,7 @@ export function ProfileHeader({
       </Text>
       <Text style={styles.userEmail}>{user.email}</Text>
       <Text style={styles.memberBadge}>
-        Member since {user.memberSince}
+        {t("profile.memberSince", { date: user.memberSince })}
       </Text>
     </View>
   );

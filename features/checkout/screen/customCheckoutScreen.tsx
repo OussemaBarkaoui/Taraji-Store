@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useRef, useState } from "react";
 import {
@@ -20,7 +21,11 @@ import { customCheckoutStyles as s } from "./customCheckoutScreen.styles";
 
 const SHIPPING_FEE = 7.0;
 const CUSTOMIZATION_FEE = 25;
-const STEPS = ["Shipping", "Payment", "Review"];
+const STEP_KEYS = [
+  "customCheckout.stepShipping",
+  "customCheckout.stepPayment",
+  "customCheckout.stepReview",
+];
 
 type ShippingInfo = {
   fullName: string;
@@ -38,6 +43,7 @@ type CardInfo = {
 };
 
 export default function CustomCheckoutScreen() {
+  const { t: tr } = useTranslation();
   const router = useRouter();
   const params = useLocalSearchParams<{
     productId: string;
@@ -94,12 +100,13 @@ export default function CustomCheckoutScreen() {
     if (step === 1 && !validatePayment()) return;
     if (step === 2) {
       const confirmed = await showConfirm({
-        title: "Confirm Custom Order",
-        message: `Once you place this order, it cannot be cancelled, returned, or refunded. Payment of ${total.toFixed(
-          2,
-        )} ${product?.currency} will be charged to your card immediately.`,
-        confirmText: "Confirm & Pay",
-        cancelText: "Cancel",
+        title: tr("customCheckout.confirmTitle"),
+        message: tr("customCheckout.confirmMsg", {
+          amount: total.toFixed(2),
+          currency: product?.currency,
+        }),
+        confirmText: tr("customCheckout.confirmPay"),
+        cancelText: tr("common.cancel"),
         tone: "warning",
       });
       if (confirmed) handlePlaceOrder();
@@ -124,16 +131,16 @@ export default function CustomCheckoutScreen() {
     const { fullName, phone, address, city } = shipping;
     if (!fullName.trim() || !phone.trim() || !address.trim() || !city.trim()) {
       showAlert({
-        title: "Missing Info",
-        message: "Please fill in all required shipping fields.",
+        title: tr("customCheckout.missingInfo"),
+        message: tr("customCheckout.missingShipping"),
         tone: "warning",
       });
       return false;
     }
     if (phone.trim().length < 8) {
       showAlert({
-        title: "Invalid Phone",
-        message: "Please enter a valid phone number.",
+        title: tr("customCheckout.invalidPhone"),
+        message: tr("customCheckout.invalidPhoneMsg"),
         tone: "warning",
       });
       return false;
@@ -145,8 +152,8 @@ export default function CustomCheckoutScreen() {
     const { number, holder, expiry, cvv } = cardInfo;
     if (!number.trim() || !holder.trim() || !expiry.trim() || !cvv.trim()) {
       showAlert({
-        title: "Missing Info",
-        message: "Please fill in all card details.",
+        title: tr("customCheckout.missingInfo"),
+        message: tr("customCheckout.missingCard"),
         tone: "warning",
       });
       return false;
@@ -156,9 +163,8 @@ export default function CustomCheckoutScreen() {
 
   const handlePlaceOrder = async () => {
     await showAlert({
-      title: "Order Placed!",
-      message:
-        "Your customized jersey order has been placed successfully. You will receive a confirmation shortly.",
+      title: tr("customCheckout.orderPlaced"),
+      message: tr("customCheckout.orderPlacedMsg"),
       tone: "success",
     });
     router.replace("/(tabs)/home");
@@ -172,11 +178,11 @@ export default function CustomCheckoutScreen() {
   // ── Step indicator ──
   const renderStepIndicator = () => (
     <View style={s.stepIndicator}>
-      {STEPS.map((label, i) => {
+      {STEP_KEYS.map((labelKey, i) => {
         const done = i < step;
         const active = i === step;
         return (
-          <View key={label} style={s.stepItem}>
+          <View key={labelKey} style={s.stepItem}>
             <View
               style={[
                 s.stepCircle,
@@ -199,7 +205,7 @@ export default function CustomCheckoutScreen() {
                 done && s.stepLabelDone,
               ]}
             >
-              {label}
+              {tr(labelKey)}
             </Text>
           </View>
         );
@@ -213,10 +219,8 @@ export default function CustomCheckoutScreen() {
   // ── Step 1: Shipping ──
   const renderShipping = () => (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Shipping Address</Text>
-      <Text style={s.sectionSubtitle}>
-        Where should we deliver your custom jersey?
-      </Text>
+      <Text style={s.sectionTitle}>{tr("customCheckout.shippingAddress")}</Text>
+      <Text style={s.sectionSubtitle}>{tr("customCheckout.shippingSub")}</Text>
 
       {/* Product summary */}
       {product && (
@@ -227,7 +231,7 @@ export default function CustomCheckoutScreen() {
               {product.title}
             </Text>
             <Text style={s.productMeta}>
-              Size: {selectedSize}
+              {tr("customCheckout.sizeLabel", { size: selectedSize })}
               {customLabel ? ` · ${customLabel}` : ""}
             </Text>
             <Text style={s.productPrice}>
@@ -243,7 +247,7 @@ export default function CustomCheckoutScreen() {
         </View>
         <TextInput
           style={s.input}
-          placeholder="Full Name *"
+          placeholder={tr("customCheckout.fullName")}
           placeholderTextColor="#aaa"
           value={shipping.fullName}
           onChangeText={(t) => setShipping((p) => ({ ...p, fullName: t }))}
@@ -256,7 +260,7 @@ export default function CustomCheckoutScreen() {
         </View>
         <TextInput
           style={s.input}
-          placeholder="Phone Number *"
+          placeholder={tr("customCheckout.phone")}
           placeholderTextColor="#aaa"
           keyboardType="phone-pad"
           value={shipping.phone}
@@ -270,7 +274,7 @@ export default function CustomCheckoutScreen() {
         </View>
         <TextInput
           style={s.input}
-          placeholder="Street Address *"
+          placeholder={tr("customCheckout.street")}
           placeholderTextColor="#aaa"
           value={shipping.address}
           onChangeText={(t) => setShipping((p) => ({ ...p, address: t }))}
@@ -284,7 +288,7 @@ export default function CustomCheckoutScreen() {
           </View>
           <TextInput
             style={s.input}
-            placeholder="City *"
+            placeholder={tr("customCheckout.city")}
             placeholderTextColor="#aaa"
             value={shipping.city}
             onChangeText={(t) => setShipping((p) => ({ ...p, city: t }))}
@@ -297,7 +301,7 @@ export default function CustomCheckoutScreen() {
           </View>
           <TextInput
             style={s.input}
-            placeholder="Postal Code"
+            placeholder={tr("customCheckout.postalCode")}
             placeholderTextColor="#aaa"
             keyboardType="number-pad"
             value={shipping.postalCode}
@@ -309,7 +313,7 @@ export default function CustomCheckoutScreen() {
       <View style={s.deliveryNote}>
         <Ionicons name="time-outline" size={scale(16)} color="#f9b418" />
         <Text style={s.deliveryNoteText}>
-          Estimated delivery: 5-7 business days (custom orders)
+          {tr("customCheckout.estDelivery")}
         </Text>
       </View>
     </View>
@@ -318,9 +322,9 @@ export default function CustomCheckoutScreen() {
   // ── Step 2: Payment (card only) ──
   const renderPayment = () => (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Card Payment</Text>
+      <Text style={s.sectionTitle}>{tr("customCheckout.cardPayment")}</Text>
       <Text style={s.sectionSubtitle}>
-        Custom orders require online card payment
+        {tr("customCheckout.cardPaymentSub")}
       </Text>
 
       <View style={s.cardForm}>
@@ -330,7 +334,7 @@ export default function CustomCheckoutScreen() {
           </View>
           <TextInput
             style={s.input}
-            placeholder="Card Number"
+            placeholder={tr("customCheckout.cardNumber")}
             placeholderTextColor="#aaa"
             keyboardType="number-pad"
             maxLength={19}
@@ -345,7 +349,7 @@ export default function CustomCheckoutScreen() {
           </View>
           <TextInput
             style={s.input}
-            placeholder="Card Holder Name"
+            placeholder={tr("customCheckout.cardHolder")}
             placeholderTextColor="#aaa"
             value={cardInfo.holder}
             onChangeText={(t) => setCardInfo((p) => ({ ...p, holder: t }))}
@@ -382,7 +386,7 @@ export default function CustomCheckoutScreen() {
       <View style={s.secureNote}>
         <Ionicons name="lock-closed-outline" size={scale(14)} color="#2e7d32" />
         <Text style={s.secureNoteText}>
-          Your payment information is secure and encrypted
+          {tr("customCheckout.secureNote")}
         </Text>
       </View>
     </View>
@@ -391,21 +395,21 @@ export default function CustomCheckoutScreen() {
   // ── Step 3: Review ──
   const renderReview = () => (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Order Review</Text>
-      <Text style={s.sectionSubtitle}>Please confirm your order details</Text>
+      <Text style={s.sectionTitle}>{tr("customCheckout.orderReview")}</Text>
+      <Text style={s.sectionSubtitle}>{tr("customCheckout.orderReviewSub")}</Text>
 
       {/* Shipping summary */}
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
           <Ionicons name="location" size={scale(16)} color="#f9b418" />
-          <Text style={s.reviewCardTitle}>Shipping</Text>
+          <Text style={s.reviewCardTitle}>{tr("customCheckout.shipping")}</Text>
           <TouchableOpacity
             onPress={() => {
               setStep(0);
               animateProgress(0);
             }}
           >
-            <Text style={s.editLink}>Edit</Text>
+            <Text style={s.editLink}>{tr("customCheckout.edit")}</Text>
           </TouchableOpacity>
         </View>
         <Text style={s.reviewText}>{shipping.fullName}</Text>
@@ -421,18 +425,20 @@ export default function CustomCheckoutScreen() {
       <View style={s.reviewCard}>
         <View style={s.reviewCardHeader}>
           <Ionicons name="card" size={scale(16)} color="#f9b418" />
-          <Text style={s.reviewCardTitle}>Payment</Text>
+          <Text style={s.reviewCardTitle}>{tr("customCheckout.payment")}</Text>
           <TouchableOpacity
             onPress={() => {
               setStep(1);
               animateProgress(1);
             }}
           >
-            <Text style={s.editLink}>Edit</Text>
+            <Text style={s.editLink}>{tr("customCheckout.edit")}</Text>
           </TouchableOpacity>
         </View>
         <Text style={s.reviewText}>
-          Card ending in {cardInfo.number.slice(-4)}
+          {tr("customCheckout.cardEnding", {
+            last4: cardInfo.number.slice(-4),
+          })}
         </Text>
       </View>
 
@@ -441,7 +447,7 @@ export default function CustomCheckoutScreen() {
         <View style={s.reviewCard}>
           <View style={s.reviewCardHeader}>
             <Ionicons name="shirt" size={scale(16)} color="#f9b418" />
-            <Text style={s.reviewCardTitle}>Custom Jersey</Text>
+            <Text style={s.reviewCardTitle}>{tr("customCheckout.customJersey")}</Text>
           </View>
           <View style={s.productCard}>
             <Image
@@ -452,9 +458,13 @@ export default function CustomCheckoutScreen() {
               <Text style={s.productTitle} numberOfLines={1}>
                 {product.title}
               </Text>
-              <Text style={s.productMeta}>Size: {selectedSize}</Text>
+              <Text style={s.productMeta}>
+                {tr("customCheckout.sizeLabel", { size: selectedSize })}
+              </Text>
               {customLabel ? (
-                <Text style={s.productMeta}>Custom: {customLabel}</Text>
+                <Text style={s.productMeta}>
+                  {tr("customCheckout.custom", { label: customLabel })}
+                </Text>
               ) : null}
             </View>
           </View>
@@ -464,28 +474,28 @@ export default function CustomCheckoutScreen() {
       {/* Price summary */}
       <View style={s.priceSummary}>
         <View style={s.priceRow}>
-          <Text style={s.priceLabel}>Jersey</Text>
+          <Text style={s.priceLabel}>{tr("customCheckout.jersey")}</Text>
           <Text style={s.priceValue}>
             {basePrice.toFixed(2)} {product?.currency}
           </Text>
         </View>
         {customFee > 0 && (
           <View style={s.priceRow}>
-            <Text style={s.priceLabel}>Customization</Text>
+            <Text style={s.priceLabel}>{tr("customCheckout.customization")}</Text>
             <Text style={s.priceValue}>
               {customFee.toFixed(2)} {product?.currency}
             </Text>
           </View>
         )}
         <View style={s.priceRow}>
-          <Text style={s.priceLabel}>Shipping</Text>
+          <Text style={s.priceLabel}>{tr("customCheckout.shipping")}</Text>
           <Text style={s.priceValue}>
             {SHIPPING_FEE.toFixed(2)} {product?.currency}
           </Text>
         </View>
         <View style={s.priceDivider} />
         <View style={s.priceRow}>
-          <Text style={s.totalLabel}>Total</Text>
+          <Text style={s.totalLabel}>{tr("customCheckout.total")}</Text>
           <Text style={s.totalValue}>
             {total.toFixed(2)} {product?.currency}
           </Text>
@@ -495,7 +505,11 @@ export default function CustomCheckoutScreen() {
   );
 
   const stepContent = [renderShipping, renderPayment, renderReview];
-  const nextLabels = ["Continue to Payment", "Review Order", "Place Order"];
+  const nextLabels = [
+    tr("customCheckout.continueToPayment"),
+    tr("customCheckout.reviewOrder"),
+    tr("customCheckout.placeOrder"),
+  ];
 
   if (isLoading) {
     return (
@@ -513,7 +527,7 @@ export default function CustomCheckoutScreen() {
         style={[s.screen, { alignItems: "center", justifyContent: "center" }]}
       >
         <Text style={{ color: "#333", fontSize: scale(16) }}>
-          Product not found
+          {tr("customCheckout.notFound")}
         </Text>
       </View>
     );
@@ -533,7 +547,7 @@ export default function CustomCheckoutScreen() {
         >
           <Ionicons name="arrow-back" size={scale(22)} color="#fff" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Custom Checkout</Text>
+        <Text style={s.headerTitle}>{tr("customCheckout.customCheckout")}</Text>
         <View style={{ width: scale(22) }} />
       </View>
 

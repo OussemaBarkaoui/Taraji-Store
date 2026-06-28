@@ -1,5 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
@@ -7,42 +9,44 @@ import { useLoyaltyHistory } from "../hooks/useLoyalty";
 import type { LoyaltyTransaction } from "../types/loyalty";
 import { pointsHistoryStyles as styles } from "./PointsHistory.styles";
 
-const formatRelative = (iso: string): string => {
+const formatRelative = (iso: string, t: TFunction): string => {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
   const diff = Date.now() - then;
   const sec = Math.floor(diff / 1000);
-  if (sec < 60) return "just now";
+  if (sec < 60) return t("loyalty.justNow");
   const min = Math.floor(sec / 60);
-  if (min < 60) return `${min} minute${min === 1 ? "" : "s"} ago`;
+  if (min < 60) return t("loyalty.minutesAgo", { count: min });
   const hr = Math.floor(min / 60);
-  if (hr < 24) return `${hr} hour${hr === 1 ? "" : "s"} ago`;
+  if (hr < 24) return t("loyalty.hoursAgo", { count: hr });
   const days = Math.floor(hr / 24);
-  if (days < 7) return `${days} day${days === 1 ? "" : "s"} ago`;
+  if (days < 7) return t("loyalty.daysAgo", { count: days });
   return new Date(iso).toLocaleDateString();
 };
 
 const describe = (
   tx: LoyaltyTransaction,
+  t: TFunction,
 ): { title: string } => {
   const orderShort = tx.orderId ? tx.orderId.slice(0, 7) : "";
   switch (tx.reason) {
     case "order_delivered":
-      return { title: `Order #${orderShort} delivered` };
+      return { title: t("loyalty.orderDelivered", { id: orderShort }) };
     case "order_refunded":
-      return { title: `Order #${orderShort} refunded` };
+      return { title: t("loyalty.orderRefunded", { id: orderShort }) };
     case "signup_bonus":
-      return { title: "Welcome bonus 🎉" };
+      return { title: t("loyalty.welcomeBonus") };
     case "reward_redemption":
-      return { title: tx.note?.trim() || "Reward redeemed 🎁" };
+      return { title: tx.note?.trim() || t("loyalty.rewardRedeemed") };
     case "admin_adjustment":
-      return { title: tx.note?.trim() || "Adjustment" };
+      return { title: tx.note?.trim() || t("loyalty.adjustment") };
     default:
-      return { title: tx.note?.trim() || "Adjustment" };
+      return { title: tx.note?.trim() || t("loyalty.adjustment") };
   }
 };
 
 export function PointsHistory() {
+  const { t } = useTranslation();
   const { data } = useLoyaltyHistory();
   const [open, setOpen] = useState(false);
 
@@ -56,7 +60,9 @@ export function PointsHistory() {
         onPress={() => setOpen((v) => !v)}
         activeOpacity={0.7}
       >
-        <Text style={styles.headerTitle}>Points history ({count})</Text>
+        <Text style={styles.headerTitle}>
+          {t("loyalty.pointsHistory", { count })}
+        </Text>
         <Ionicons
           name={open ? "chevron-up" : "chevron-down"}
           size={scale(18)}
@@ -68,11 +74,11 @@ export function PointsHistory() {
         <View style={styles.list}>
           {items.length === 0 ? (
             <View style={styles.empty}>
-              <Text style={styles.emptyText}>No points yet.</Text>
+              <Text style={styles.emptyText}>{t("loyalty.noPoints")}</Text>
             </View>
           ) : (
             items.map((tx, i) => {
-              const { title } = describe(tx);
+              const { title } = describe(tx, t);
               const positive = tx.points >= 0;
               return (
                 <View
@@ -87,7 +93,7 @@ export function PointsHistory() {
                       {title}
                     </Text>
                     <Text style={styles.rowDate}>
-                      {formatRelative(tx.createdAt)}
+                      {formatRelative(tx.createdAt, t)}
                     </Text>
                   </View>
                   <Text

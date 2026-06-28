@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { productColors } from "@/features/product/lib/stock";
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export default function BestSellers({ onPress, onSeeAll }: Props) {
+  const { t } = useTranslation();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   // Server-derived from real order data (15-min cached). No newest fallback:
   // if nothing has sold yet, these are genuinely no best sellers and we hide
@@ -34,11 +36,11 @@ export default function BestSellers({ onPress, onSeeAll }: Props) {
     <View style={styles.section}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Best Sellers</Text>
-          <Text style={styles.subtitle}>Discover our most popular items</Text>
+          <Text style={styles.title}>{t("home.bestSellers")}</Text>
+          <Text style={styles.subtitle}>{t("home.bestSellersSub")}</Text>
         </View>
         <TouchableOpacity onPress={onSeeAll}>
-          <Text style={styles.seeAll}>See All</Text>
+          <Text style={styles.seeAll}>{t("common.seeAll")}</Text>
         </TouchableOpacity>
       </View>
       <ScrollView

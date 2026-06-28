@@ -8,6 +8,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { verticalScale } from "@/shared/utils/responsive";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
@@ -61,6 +62,7 @@ const formatDateTime = (iso: string) => {
 
 export default function OrderDetailScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { data: order, isLoading, isError } = useOrder(id);
   const cancelOrder = useCancelOrder();
@@ -95,14 +97,12 @@ export default function OrderDetailScreen() {
             <TouchableOpacity style={s.backButton} onPress={handleBack}>
               <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
             </TouchableOpacity>
-            <Text style={s.headerTitle}>Order</Text>
+            <Text style={s.headerTitle}>{t("orders.order")}</Text>
           </View>
         </View>
         <View style={s.centered}>
           <Ionicons name="alert-circle" size={scale(48)} color="#ccc" />
-          <Text style={s.errorText}>
-            We couldn't load this order. Try again from the orders tab.
-          </Text>
+          <Text style={s.errorText}>{t("orders.loadOrderFailedMsg")}</Text>
         </View>
       </View>
     );
@@ -138,25 +138,22 @@ export default function OrderDetailScreen() {
   const handleCancel = async () => {
     if (cancelOrder.isPending) return;
     const ok = await showConfirm({
-      title: "Cancel order?",
-      message:
-        "Your order is still pending, so you can cancel it now. This can't be undone.",
-      confirmText: "Cancel order",
-      cancelText: "Keep order",
+      title: t("orders.cancelOrderQ"),
+      message: t("orders.cancelConfirm"),
+      confirmText: t("orders.cancelOrder"),
+      cancelText: t("orders.keepOrder"),
       tone: "danger",
     });
     if (!ok) return;
     try {
       await cancelOrder.mutateAsync(order._id);
-      showToast({ kind: "success", title: "Order cancelled" });
+      showToast({ kind: "success", title: t("orders.orderCancelled") });
     } catch (err) {
       showToast({
         kind: "warning",
-        title: "Couldn't cancel order",
+        title: t("orders.cancelFailed"),
         message:
-          err instanceof ApiError
-            ? err.message
-            : "It may have already been confirmed. Please refresh.",
+          err instanceof ApiError ? err.message : t("orders.cancelFailedMsg"),
       });
     }
   };
@@ -169,16 +166,20 @@ export default function OrderDetailScreen() {
             <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
           </TouchableOpacity>
           <View style={{ flex: 1 }}>
-            <Text style={s.headerTitle}>Order #{shortId}</Text>
+            <Text style={s.headerTitle}>
+              {t("orders.orderNum", { id: shortId })}
+            </Text>
             <Text style={s.headerSubtitle}>
-              Placed {formatOrderDate(order.createdAt)} · {itemCount} item
-              {itemCount !== 1 ? "s" : ""}
+              {t("orders.placed", {
+                date: formatOrderDate(order.createdAt, t),
+              })}{" "}
+              · {t("cart.item", { count: itemCount })}
             </Text>
           </View>
         </View>
         <View style={[s.statusPill, { backgroundColor: tone.bg }]}>
           <Text style={[s.statusPillText, { color: tone.fg }]}>
-            {tone.label}
+            {t(tone.label)}
           </Text>
         </View>
       </View>
@@ -192,8 +193,9 @@ export default function OrderDetailScreen() {
           <View style={stepStyles.cancelledCard}>
             <Ionicons name="close-circle" size={scale(18)} color="#c62828" />
             <Text style={stepStyles.cancelledText}>
-              This order was{" "}
-              {order.orderStatus === "refunded" ? "refunded" : "cancelled"}.
+              {order.orderStatus === "refunded"
+                ? t("orders.orderWasRefunded")
+                : t("orders.orderWasCancelled")}
             </Text>
           </View>
         ) : (
@@ -233,14 +235,14 @@ export default function OrderDetailScreen() {
                     style={[stepStyles.label, done && stepStyles.labelDone]}
                     numberOfLines={1}
                   >
-                    {statusPresentation(step).label}
+                    {t(statusPresentation(step).label)}
                   </Text>
                 );
               })}
             </View>
             {latest ? (
               <Text style={stepStyles.updatedText}>
-                {statusPresentation(latest.status).label} ·{" "}
+                {t(statusPresentation(latest.status).label)} ·{" "}
                 {formatDateTime(latest.changedAt)}
               </Text>
             ) : null}
@@ -251,7 +253,7 @@ export default function OrderDetailScreen() {
         <View style={s.card}>
           <View style={s.cardHeaderRow}>
             <Ionicons name="bag" size={scale(16)} color="#9b1917" />
-            <Text style={s.cardTitle}>Items</Text>
+            <Text style={s.cardTitle}>{t("orders.items")}</Text>
           </View>
           {order.items.map((rawItem, i) => {
             // Backend order-line shape may differ from cart lines — read
@@ -262,7 +264,7 @@ export default function OrderDetailScreen() {
             // otherwise fall back to the hydrated catalog product.
             const product =
               item.product ?? productMap.get(item.productId) ?? {};
-            const title = item.title ?? product.title ?? "Product";
+            const title = item.title ?? product.title ?? t("orders.product");
             const thumbnail = item.thumbnail ?? product.thumbnail;
             // Backend snapshots unit price as `priceSnapshot`.
             const unitPrice =
@@ -317,7 +319,7 @@ export default function OrderDetailScreen() {
                       {isCustom ? CUSTOM_JERSEY_TITLE : title}
                     </Text>
                     <Text style={s.itemMeta}>
-                      Size {size}
+                      {t("orders.size", { size })}
                       {color && color !== "Default" ? ` · ${color}` : ""}
                     </Text>
                     {isCustom && customLabel ? (
@@ -328,7 +330,9 @@ export default function OrderDetailScreen() {
                     <Text style={s.itemPrice}>
                       {(unitPrice * quantity).toFixed(2)} TND
                     </Text>
-                    <Text style={s.itemQty}>Qty {quantity}</Text>
+                    <Text style={s.itemQty}>
+                      {t("orders.qty", { count: quantity })}
+                    </Text>
                   </View>
                 </View>
               </View>
@@ -340,20 +344,21 @@ export default function OrderDetailScreen() {
         <View style={s.card}>
           <View style={s.cardHeaderRow}>
             <Ionicons name="receipt-outline" size={scale(16)} color="#9b1917" />
-            <Text style={s.cardTitle}>Summary</Text>
+            <Text style={s.cardTitle}>{t("orders.summary")}</Text>
           </View>
           <View style={s.totalRow}>
-            <Text style={s.totalLabel}>Subtotal</Text>
+            <Text style={s.totalLabel}>{t("orders.subtotal")}</Text>
             <Text style={s.totalValue}>{order.subtotal.toFixed(2)} TND</Text>
           </View>
           <View style={s.totalRow}>
-            <Text style={s.totalLabel}>Shipping</Text>
+            <Text style={s.totalLabel}>{t("orders.shipping")}</Text>
             <Text style={s.totalValue}>{order.shippingFee.toFixed(2)} TND</Text>
           </View>
           {order.couponDiscount > 0 ? (
             <View style={s.totalRow}>
               <Text style={s.totalLabel}>
-                Discount {order.couponCode ? `(${order.couponCode})` : ""}
+                {t("orders.discount")}{" "}
+                {order.couponCode ? `(${order.couponCode})` : ""}
               </Text>
               <Text style={[s.totalValue, s.discountValue]}>
                 -{order.couponDiscount.toFixed(2)} TND
@@ -362,7 +367,7 @@ export default function OrderDetailScreen() {
           ) : null}
           <View style={s.totalDivider} />
           <View style={s.totalRow}>
-            <Text style={s.grandLabel}>Total</Text>
+            <Text style={s.grandLabel}>{t("orders.total")}</Text>
             <Text style={s.grandValue}>{order.total.toFixed(2)} TND</Text>
           </View>
         </View>
@@ -373,22 +378,22 @@ export default function OrderDetailScreen() {
           // Read each field defensively — backend key names may differ from
           // the spec (and aren't all guaranteed to be present).
           const rows: { label: string; value?: string }[] = [
-            { label: "Recipient", value: addr.fullName ?? addr.name },
-            { label: "Phone", value: addr.phone ?? addr.phoneNumber },
-            { label: "Street", value: addr.street ?? addr.address },
-            { label: "City", value: addr.city },
-            { label: "State", value: addr.state },
+            { label: "recipient", value: addr.fullName ?? addr.name },
+            { label: "phone", value: addr.phone ?? addr.phoneNumber },
+            { label: "street", value: addr.street ?? addr.address },
+            { label: "city", value: addr.city },
+            { label: "state", value: addr.state },
             {
-              label: "Postcode",
+              label: "postcode",
               value: addr.postcode ?? addr.postalCode ?? addr.zip,
             },
             {
-              label: "Payment",
+              label: "payment",
               value:
                 order.paymentMethod === "card"
-                  ? "Card"
+                  ? t("orders.card")
                   : order.paymentMethod === "cod"
-                    ? "Cash on delivery"
+                    ? t("orders.cod")
                     : order.paymentMethod,
             },
           ];
@@ -400,19 +405,19 @@ export default function OrderDetailScreen() {
             <View style={s.card}>
               <View style={s.cardHeaderRow}>
                 <Ionicons name="location" size={scale(16)} color="#9b1917" />
-                <Text style={s.cardTitle}>Shipping address</Text>
+                <Text style={s.cardTitle}>{t("orders.shippingAddress")}</Text>
               </View>
               {visible.map((r) => (
                 <View key={r.label} style={s.addressRow}>
-                  <Text style={s.addressLabel}>{r.label}</Text>
+                  <Text style={s.addressLabel}>{t(`orders.${r.label}`)}</Text>
                   <Text style={s.addressValue}>{r.value}</Text>
                 </View>
               ))}
               <View style={s.addressRow}>
-                <Text style={s.addressLabel}>Payment status</Text>
+                <Text style={s.addressLabel}>{t("orders.paymentStatus")}</Text>
                 <View style={[s.statusPill, { backgroundColor: payTone.bg, marginTop: 0 }]}>
                   <Text style={[s.statusPillText, { color: payTone.fg }]}>
-                    {payTone.label}
+                    {t(payTone.label)}
                   </Text>
                 </View>
               </View>
@@ -436,13 +441,13 @@ export default function OrderDetailScreen() {
           if (same) return null; // identical to shipping — don't clutter
 
           const rows: { label: string; value?: string }[] = [
-            { label: "Recipient", value: bill.fullName ?? bill.name },
-            { label: "Phone", value: bill.phone ?? bill.phoneNumber },
-            { label: "Street", value: bill.street ?? bill.address },
-            { label: "City", value: bill.city },
-            { label: "State", value: bill.state },
+            { label: "recipient", value: bill.fullName ?? bill.name },
+            { label: "phone", value: bill.phone ?? bill.phoneNumber },
+            { label: "street", value: bill.street ?? bill.address },
+            { label: "city", value: bill.city },
+            { label: "state", value: bill.state },
             {
-              label: "Postcode",
+              label: "postcode",
               value: bill.postcode ?? bill.postalCode ?? bill.zip,
             },
           ];
@@ -454,11 +459,11 @@ export default function OrderDetailScreen() {
             <View style={s.card}>
               <View style={s.cardHeaderRow}>
                 <Ionicons name="receipt" size={scale(16)} color="#9b1917" />
-                <Text style={s.cardTitle}>Billing address</Text>
+                <Text style={s.cardTitle}>{t("orders.billingAddress")}</Text>
               </View>
               {visible.map((r) => (
                 <View key={r.label} style={s.addressRow}>
-                  <Text style={s.addressLabel}>{r.label}</Text>
+                  <Text style={s.addressLabel}>{t(`orders.${r.label}`)}</Text>
                   <Text style={s.addressValue}>{r.value}</Text>
                 </View>
               ))}
@@ -480,7 +485,9 @@ export default function OrderDetailScreen() {
               color="#c62828"
             />
             <Text style={stepStyles.cancelBtnText}>
-              {cancelOrder.isPending ? "Cancelling…" : "Cancel order"}
+              {cancelOrder.isPending
+                ? t("orders.cancelling")
+                : t("orders.cancelOrder")}
             </Text>
           </TouchableOpacity>
         )}

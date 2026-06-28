@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
@@ -25,6 +26,7 @@ import { LoginScreenStyles as styles } from "./LoginScreen.styles";
 
 export default function LoginScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [email, setEmail]               = useState("");
   const [password, setPassword]         = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
@@ -44,8 +46,8 @@ export default function LoginScreen() {
   const handleLogin = () => {
     if (!email.trim() || !password) {
       showAlert({
-        title: "Missing fields",
-        message: "Please enter your email and password.",
+        title: t("auth.missingFields"),
+        message: t("auth.missingLoginMsg"),
         tone: "warning",
       });
       return;
@@ -58,9 +60,9 @@ export default function LoginScreen() {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Could not sign in. Please try again.";
+            t("auth.loginFailedMsg");
           showAlert({
-            title: "Login failed",
+            title: t("auth.loginFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -85,8 +87,8 @@ export default function LoginScreen() {
 
           {/* Heading */}
           <Animated.View style={headingAnimStyle}>
-            <Text style={styles.welcomeTitle}>Welcome Back</Text>
-            <Text style={styles.subtitle}>Sign in to continue your journey</Text>
+            <Text style={styles.welcomeTitle}>{t("auth.welcomeBack")}</Text>
+            <Text style={styles.subtitle}>{t("auth.signInSubtitle")}</Text>
           </Animated.View>
 
           {/* Form card */}
@@ -95,7 +97,7 @@ export default function LoginScreen() {
             {/* Email */}
             <AuthInputField
               styles={styles}
-              label="EMAIL ADDRESS"
+              label={t("auth.email")}
               iconName="mail-outline"
               focused={emailFocused}
               onFocus={() => setEmailFocused(true)}
@@ -110,7 +112,7 @@ export default function LoginScreen() {
             {/* Password */}
             <AuthInputField
               styles={styles}
-              label="PASSWORD"
+              label={t("auth.password")}
               iconName="lock-closed-outline"
               focused={passwordFocused}
               onFocus={() => setPasswordFocused(true)}
@@ -123,7 +125,7 @@ export default function LoginScreen() {
               wrapperStyle={{ marginBottom: 0 }}
               labelRight={
                 <TouchableOpacity onPress={() => router.push("/auth/forgotPassword")}>
-                  <Text style={styles.forgotText}>Forgot?</Text>
+                  <Text style={styles.forgotText}>{t("auth.forgot")}</Text>
                 </TouchableOpacity>
               }
               rightSlot={
@@ -146,7 +148,7 @@ export default function LoginScreen() {
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
             <AuthSubmitButton
-              label="SIGN IN"
+              label={t("auth.signIn")}
               onPress={handleLogin}
               loading={isPending}
               containerStyle={styles.loginBtn}
@@ -155,14 +157,14 @@ export default function LoginScreen() {
               arrowStyle={styles.loginBtnArrow}
             />
 
-            <AuthDivider styles={styles} label="or continue with" />
+            <AuthDivider styles={styles} label={t("auth.orContinue")} />
 
             <AuthGoogleButton styles={styles} />
 
             <AuthFooterLink
               styles={styles}
-              text="New to Taraji? "
-              linkText="Create account →"
+              text={t("auth.newToTaraji")}
+              linkText={t("auth.createAccountLink")}
               href="/auth/register"
             />
 

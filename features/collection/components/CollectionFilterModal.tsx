@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import {
   Modal,
   ScrollView,
@@ -25,12 +26,6 @@ type Props = {
   onReset: () => void;
 };
 
-const SORT_OPTIONS: { label: string; value: SortOption }[] = [
-  { label: "None", value: "none" },
-  { label: "Price: Low to High", value: "priceLow" },
-  { label: "Price: High to Low", value: "priceHigh" },
-];
-
 /**
  * Bottom-sheet style filter modal — price range + sort.
  *
@@ -48,6 +43,12 @@ export default function CollectionFilterModal({
   onChangeSort,
   onReset,
 }: Props) {
+  const { t } = useTranslation();
+  const SORT_OPTIONS: { label: string; value: SortOption }[] = [
+    { label: t("home.sortNone"), value: "none" },
+    { label: t("home.sortLow"), value: "priceLow" },
+    { label: t("home.sortHigh"), value: "priceHigh" },
+  ];
   return (
     <Modal
       visible={visible}
@@ -58,7 +59,7 @@ export default function CollectionFilterModal({
       <View style={s.modalOverlay}>
         <View style={s.filterModal}>
           <View style={s.filterModalHeader}>
-            <Text style={s.filterModalTitle}>Filters</Text>
+            <Text style={s.filterModalTitle}>{t("home.filters")}</Text>
             <TouchableOpacity onPress={onClose}>
               <Ionicons name="close" size={scale(24)} color="#333" />
             </TouchableOpacity>
@@ -70,10 +71,10 @@ export default function CollectionFilterModal({
           >
             {/* Price Range */}
             <View style={s.filterSection}>
-              <Text style={s.filterSectionTitle}>Price Range</Text>
+              <Text style={s.filterSectionTitle}>{t("home.priceRange")}</Text>
               <View style={s.priceInputsRow}>
                 <View style={s.priceInputWrapper}>
-                  <Text style={s.priceLabel}>Min</Text>
+                  <Text style={s.priceLabel}>{t("home.min")}</Text>
                   <TextInput
                     style={s.priceInput}
                     placeholder="0"
@@ -87,7 +88,7 @@ export default function CollectionFilterModal({
                   <Text style={s.priceDashText}>-</Text>
                 </View>
                 <View style={s.priceInputWrapper}>
-                  <Text style={s.priceLabel}>Max</Text>
+                  <Text style={s.priceLabel}>{t("home.max")}</Text>
                   <TextInput
                     style={s.priceInput}
                     placeholder="999999"
@@ -102,7 +103,7 @@ export default function CollectionFilterModal({
 
             {/* Sort */}
             <View style={s.filterSection}>
-              <Text style={s.filterSectionTitle}>Sort By</Text>
+              <Text style={s.filterSectionTitle}>{t("home.sortBy")}</Text>
               {SORT_OPTIONS.map((option) => (
                 <TouchableOpacity
                   key={option.value}
@@ -127,10 +128,10 @@ export default function CollectionFilterModal({
 
           <View style={s.filterModalFooter}>
             <TouchableOpacity style={s.resetButton} onPress={onReset}>
-              <Text style={s.resetButtonText}>Reset</Text>
+              <Text style={s.resetButtonText}>{t("common.reset")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.applyButton} onPress={onClose}>
-              <Text style={s.applyButtonText}>Apply</Text>
+              <Text style={s.applyButtonText}>{t("common.apply")}</Text>
             </TouchableOpacity>
           </View>
         </View>

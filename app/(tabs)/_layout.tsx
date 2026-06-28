@@ -13,6 +13,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { BlurView } from "expo-blur";
 import * as Haptics from "expo-haptics";
 import { useTranslation } from "react-i18next";
+import SupportFab from "@/features/support/components/SupportFab";
 
 const { width } = Dimensions.get("window");
 
@@ -175,15 +176,20 @@ const barS = StyleSheet.create({
 // ── Layout ────────────────────────────────
 export default function TabsLayout() {
   return (
-    <Tabs
-      screenOptions={{ headerShown: false }}
-      tabBar={(props) => <CustomTabBar {...props} />}
-    >
-      <Tabs.Screen name="home" />
-      <Tabs.Screen name="order" />
-      <Tabs.Screen name="favorites" />
-      <Tabs.Screen name="profile" />
-      <Tabs.Screen name="cart" options={{ href: null }} />
-    </Tabs>
+    <View style={{ flex: 1 }}>
+      <Tabs
+        screenOptions={{ headerShown: false }}
+        tabBar={(props) => <CustomTabBar {...props} />}
+      >
+        <Tabs.Screen name="home" />
+        <Tabs.Screen name="order" />
+        <Tabs.Screen name="favorites" />
+        <Tabs.Screen name="profile" />
+        <Tabs.Screen name="cart" options={{ href: null }} />
+      </Tabs>
+
+      {/* App-wide floating chatbot button + popup, above the tab bar. */}
+      <SupportFab />
+    </View>
   );
 }

@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale } from "@/shared/utils/responsive";
@@ -67,6 +68,7 @@ function JerseyName({ name }: { name: string }) {
 }
 
 export default function CustomizeJerseyScreen() {
+  const { t: tr } = useTranslation();
   const { productId } = useLocalSearchParams<{ productId: string }>();
   const router = useRouter();
   const { addToCart } = useCart();
@@ -207,7 +209,7 @@ export default function CustomizeJerseyScreen() {
         ]}
       >
         <Text style={{ color: "#fff", fontSize: scale(16) }}>
-          Product not found
+          {tr("product.notFound")}
         </Text>
       </View>
     );
@@ -235,12 +237,12 @@ export default function CustomizeJerseyScreen() {
           ]}
         >
           <Ionicons name="checkmark-circle" size={scale(20)} color="#fff" />
-          <Text style={styles.toastText}>Added to cart</Text>
+          <Text style={styles.toastText}>{tr("product.addedToCart")}</Text>
           <TouchableOpacity
             style={styles.toastLink}
             onPress={() => router.push("/(tabs)/cart")}
           >
-            <Text style={styles.toastLinkText}>View</Text>
+            <Text style={styles.toastLinkText}>{tr("product.view")}</Text>
           </TouchableOpacity>
         </Animated.View>
       )}
@@ -250,9 +252,9 @@ export default function CustomizeJerseyScreen() {
         <TouchableOpacity style={styles.backBtn} onPress={goBack}>
           <Ionicons name="arrow-back" size={scale(20)} color="#fff" />
         </TouchableOpacity>
-        <Text style={styles.headerTitle}>Customize Jersey</Text>
+        <Text style={styles.headerTitle}>{tr("product.customizeJersey")}</Text>
         <TouchableOpacity style={styles.resetBtn} onPress={handleReset}>
-          <Text style={styles.resetText}>Reset</Text>
+          <Text style={styles.resetText}>{tr("product.reset")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -314,7 +316,7 @@ export default function CustomizeJerseyScreen() {
         >
           {/* Player Name */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Player Name</Text>
+            <Text style={styles.inputLabel}>{tr("product.playerName")}</Text>
             <View
               style={[
                 styles.inputWrap,
@@ -328,7 +330,7 @@ export default function CustomizeJerseyScreen() {
               />
               <TextInput
                 style={styles.input}
-                placeholder="Enter name"
+                placeholder={tr("product.enterName")}
                 placeholderTextColor="#ccc"
                 value={playerName}
                 onChangeText={(t) => setPlayerName(t.slice(0, 12))}
@@ -348,13 +350,13 @@ export default function CustomizeJerseyScreen() {
               )}
             </View>
             <Text style={styles.inputHint}>
-              Max 12 characters ({12 - playerName.length} left)
+              {tr("product.maxChars", { count: 12 - playerName.length })}
             </Text>
           </View>
 
           {/* Player Number */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Player Number</Text>
+            <Text style={styles.inputLabel}>{tr("product.playerNumber")}</Text>
             <View style={styles.numberRow}>
               <View
                 style={[
@@ -440,7 +442,7 @@ export default function CustomizeJerseyScreen() {
 
           {/* Jersey Size */}
           <View style={styles.inputGroup}>
-            <Text style={styles.inputLabel}>Size</Text>
+            <Text style={styles.inputLabel}>{tr("product.size")}</Text>
             <View style={styles.sizeRow}>
               {product.sizes.map((size) => (
                 <TouchableOpacity
@@ -478,10 +480,10 @@ export default function CustomizeJerseyScreen() {
               />
               <View style={styles.badgeToggleTextCol}>
                 <Text style={styles.badgeToggleTitle}>
-                  Champions League Badge
+                  {tr("product.championsBadge")}
                 </Text>
                 <Text style={styles.badgeToggleSubtitle}>
-                  Add official CAF badge to the jersey
+                  {tr("product.championsBadgeSub")}
                 </Text>
               </View>
               <View
@@ -520,7 +522,7 @@ export default function CustomizeJerseyScreen() {
                 color={GOLD}
               />
               <Text style={styles.previewBadgeText}>
-                Extras:{" "}
+                {tr("product.extras")}{" "}
                 <Text style={styles.previewBadgeHighlight}>
                   +{CUSTOMIZATION_FEE.toFixed(2)} {product.currency}
                 </Text>
@@ -533,7 +535,7 @@ export default function CustomizeJerseyScreen() {
       {/* ── Bottom CTA ── */}
       <View style={styles.bottomBar}>
         <View style={styles.priceCol}>
-          <Text style={styles.priceLabel}>Total</Text>
+          <Text style={styles.priceLabel}>{tr("product.total")}</Text>
           <Text style={styles.priceValue}>
             {totalPrice.toFixed(2)}{" "}
             <Text style={styles.priceCurrency}>{product.currency}</Text>
@@ -557,7 +559,7 @@ export default function CustomizeJerseyScreen() {
                 !hasCustomization && styles.ctaDisabledText,
               ]}
             >
-              Add to Cart
+              {tr("product.addToCart")}
             </Text>
           </TouchableOpacity>
           <TouchableOpacity
@@ -572,7 +574,7 @@ export default function CustomizeJerseyScreen() {
                 !hasCustomization && styles.ctaDisabledText,
               ]}
             >
-              Buy Now
+              {tr("product.buyNow")}
             </Text>
             <Ionicons
               name="arrow-forward"

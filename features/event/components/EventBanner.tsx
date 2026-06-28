@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
@@ -17,6 +18,7 @@ import { eventBannerStyles as styles } from "./EventBanner.styles";
  */
 export default function EventBanner() {
   const router = useRouter();
+  const { t } = useTranslation();
   const event = useActiveEvent();
 
   // Re-render every minute so the countdown updates without spamming RAF.
@@ -29,7 +31,7 @@ export default function EventBanner() {
 
   if (!event) return null;
 
-  const countdown = formatCountdown(event.kickoffDate, event.kickoffTime);
+  const countdown = formatCountdown(event.kickoffDate, event.kickoffTime, t);
 
   return (
     <TouchableOpacity
@@ -59,7 +61,7 @@ export default function EventBanner() {
           <View style={styles.multiplierPill}>
             <Ionicons name="flash" size={scale(12)} color="#9b1917" />
             <Text style={styles.multiplierText}>
-              {event.pointsMultiplier}× POINTS
+              {t("events.pointsBadge", { mult: event.pointsMultiplier })}
             </Text>
           </View>
         </View>
@@ -84,12 +86,12 @@ export default function EventBanner() {
               style={styles.countdownIcon}
             />
             <View>
-              <Text style={styles.countdownLabel}>Kickoff in</Text>
+              <Text style={styles.countdownLabel}>{t("events.kickoffIn")}</Text>
               <Text style={styles.countdownValue}>{countdown}</Text>
             </View>
           </View>
           <View style={styles.cta}>
-            <Text style={styles.ctaText}>View event</Text>
+            <Text style={styles.ctaText}>{t("events.viewEvent")}</Text>
             <Ionicons name="arrow-forward" size={scale(13)} color="#9b1917" />
           </View>
         </View>

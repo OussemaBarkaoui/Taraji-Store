@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
@@ -24,6 +25,7 @@ const ICONS: Record<RewardType, keyof typeof Ionicons.glyphMap> = {
 
 export default function RewardsStoreScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data: me } = useLoyaltyMe();
   const { data: rewards = [], isLoading } = useRewards();
   const redeem = useRedeemReward();
@@ -41,16 +43,21 @@ export default function RewardsStoreScreen() {
     if (balance < reward.pointsCost) {
       showToast({
         kind: "warning",
-        title: "Not enough points yet",
-        message: `You need ${(reward.pointsCost - balance).toLocaleString()} more points.`,
+        title: t("loyalty.notEnoughYet"),
+        message: t("loyalty.needMore", {
+          count: (reward.pointsCost - balance).toLocaleString(),
+        }),
       });
       return;
     }
 
     const ok = await showConfirm({
-      title: `Redeem "${reward.title}"?`,
-      message: `This will use ${reward.pointsCost.toLocaleString()} of your ${balance.toLocaleString()} points. You'll get a coupon code to use at checkout.`,
-      confirmText: "Redeem",
+      title: t("loyalty.redeemQ", { title: reward.title }),
+      message: t("loyalty.redeemMsg", {
+        cost: reward.pointsCost.toLocaleString(),
+        balance: balance.toLocaleString(),
+      }),
+      confirmText: t("loyalty.redeem"),
       tone: "warning",
     });
     if (!ok) return;
@@ -70,23 +77,27 @@ export default function RewardsStoreScreen() {
         expiresAt: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString(),
       });
       const seeCoupons = await showConfirm({
-        title: "Reward unlocked!",
+        title: t("loyalty.rewardUnlocked"),
         tone: "success",
-        confirmText: "View my coupons",
-        cancelText: "Done",
-        message: `Your coupon code:\n\n${res.couponCode}\n\nIt's saved in "My Coupons". Apply it at checkout to use your "${reward.title}". You have ${res.newBalance.toLocaleString()} points left.`,
+        confirmText: t("loyalty.viewMyCoupons"),
+        cancelText: t("loyalty.done"),
+        message: t("loyalty.couponMsg", {
+          code: res.couponCode,
+          title: reward.title,
+          balance: res.newBalance.toLocaleString(),
+        }),
       });
       if (seeCoupons) router.push("/my-coupons");
     } catch (err) {
       if (err instanceof ApiError && err.status === 422) {
-        showToast({ kind: "warning", title: "Not enough points for this reward" });
+        showToast({ kind: "warning", title: t("loyalty.notEnoughForReward") });
       } else if (err instanceof ApiError && err.status === 409) {
-        showToast({ kind: "warning", title: "This reward is no longer available" });
+        showToast({ kind: "warning", title: t("loyalty.noLongerAvailable") });
       } else {
         showToast({
           kind: "error",
-          title: "Couldn't redeem",
-          message: "Please try again in a moment.",
+          title: t("loyalty.couldntRedeem"),
+          message: t("loyalty.tryAgainMoment"),
         });
       }
     }
@@ -100,19 +111,21 @@ export default function RewardsStoreScreen() {
           <TouchableOpacity style={s.backButton} onPress={handleBack}>
             <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>Rewards Store</Text>
+          <Text style={s.headerTitle}>{t("loyalty.rewardsStore")}</Text>
           <TouchableOpacity
             style={s.couponsLink}
             activeOpacity={0.8}
             onPress={() => router.push("/my-coupons")}
           >
             <Ionicons name="ticket" size={scale(14)} color="#f9b418" />
-            <Text style={s.couponsLinkText}>My coupons</Text>
+            <Text style={s.couponsLinkText}>{t("loyalty.myCouponsLink")}</Text>
           </TouchableOpacity>
         </View>
         <View style={s.balancePill}>
           <Ionicons name="star" size={scale(14)} color="#0b0b0b" />
-          <Text style={s.balanceText}>{balance.toLocaleString()} pts to spend</Text>
+          <Text style={s.balanceText}>
+            {t("loyalty.ptsToSpend", { count: balance.toLocaleString() })}
+          </Text>
         </View>
       </View>
 
@@ -120,11 +133,7 @@ export default function RewardsStoreScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scroll}
       >
-        <Text style={s.intro}>
-          Spend the points you've earned. Heads up — redeeming lowers your
-          balance and your leaderboard standing, so it's a trade-off between
-          climbing the ranking and cashing in rewards.
-        </Text>
+        <Text style={s.intro}>{t("loyalty.storeIntro")}</Text>
 
         {isLoading ? (
           <View>
@@ -135,10 +144,8 @@ export default function RewardsStoreScreen() {
         ) : rewards.length === 0 ? (
           <View style={s.empty}>
             <Ionicons name="gift-outline" size={scale(48)} color="#ccc" />
-            <Text style={s.emptyTitle}>No rewards available right now</Text>
-            <Text style={s.emptySub}>
-              Check back soon — new rewards are added regularly.
-            </Text>
+            <Text style={s.emptyTitle}>{t("loyalty.noRewards")}</Text>
+            <Text style={s.emptySub}>{t("loyalty.noRewardsSub")}</Text>
           </View>
         ) : (
           rewards.map((reward) => {
@@ -171,7 +178,9 @@ export default function RewardsStoreScreen() {
                     <View style={s.costPill}>
                       <Ionicons name="star" size={scale(11)} color="#b9770e" />
                       <Text style={s.costText}>
-                        {reward.pointsCost.toLocaleString()} pts
+                        {t("loyalty.ptsCost", {
+                          count: reward.pointsCost.toLocaleString(),
+                        })}
                       </Text>
                     </View>
                     <TouchableOpacity
@@ -187,12 +196,12 @@ export default function RewardsStoreScreen() {
                         ]}
                       >
                         {unavailable
-                          ? "Unavailable"
+                          ? t("loyalty.unavailable")
                           : isThisPending
-                            ? "Redeeming…"
+                            ? t("loyalty.redeeming")
                             : affordable
-                              ? "Redeem"
-                              : "Not enough"}
+                              ? t("loyalty.redeem")
+                              : t("loyalty.notEnough")}
                       </Text>
                     </TouchableOpacity>
                   </View>

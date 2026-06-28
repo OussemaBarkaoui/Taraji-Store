@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
@@ -8,14 +9,14 @@ export type OrderTabKey = "rewards" | "ranking" | "orders";
 
 type TabDef = {
   key: OrderTabKey;
-  label: string;
+  labelKey: string;
   icon: keyof typeof Ionicons.glyphMap;
 };
 
 const TABS: TabDef[] = [
-  { key: "orders", label: "My Orders", icon: "receipt" },
-  { key: "rewards", label: "Rewards", icon: "star" },
-  { key: "ranking", label: "Ranking", icon: "trophy" },
+  { key: "orders", labelKey: "orders.tabOrders", icon: "receipt" },
+  { key: "rewards", labelKey: "orders.tabRewards", icon: "star" },
+  { key: "ranking", labelKey: "orders.tabRanking", icon: "trophy" },
 ];
 
 type Props = {
@@ -28,6 +29,7 @@ type Props = {
  * (Rewards / Ranking / My Orders) so the screen isn't one endless scroll.
  */
 export function OrderTabs({ value, onChange }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={styles.wrap}>
       {TABS.map((tab) => {
@@ -45,7 +47,7 @@ export function OrderTabs({ value, onChange }: Props) {
               color={active ? COLORS.GOLD : "#888"}
             />
             <Text style={[styles.tabText, active && styles.tabTextActive]}>
-              {tab.label}
+              {t(tab.labelKey)}
             </Text>
           </TouchableOpacity>
         );

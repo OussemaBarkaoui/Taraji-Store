@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { sizeSelectorStyles as styles } from "./SizeSelector.styles";
 
@@ -19,11 +20,12 @@ export function SizeSelector({
   onSelectSize,
   availableSizes,
 }: SizeSelectorProps) {
+  const { t } = useTranslation();
   if (sizes.length === 0) return null;
 
   return (
     <>
-      <Text style={styles.sectionLabel}>Sizes</Text>
+      <Text style={styles.sectionLabel}>{t("product.sizes")}</Text>
       <View style={styles.sizeRow}>
         {sizes.map((size) => {
           const isActive = selectedSize === size;

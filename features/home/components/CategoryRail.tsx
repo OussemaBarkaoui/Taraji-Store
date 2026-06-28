@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -16,6 +17,7 @@ import { categoryRailStyles as styles } from "./CategoryRail.styles";
  */
 export default function CategoryRail() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data, isLoading, isError } = useCategoryTree();
   const topLevels = data?.items ?? [];
 
@@ -27,8 +29,8 @@ export default function CategoryRail() {
     <View>
       <View style={styles.headerRow}>
         <View>
-          <Text style={styles.title}>Shop by Category</Text>
-          <Text style={styles.subtitle}>Browse our collections</Text>
+          <Text style={styles.title}>{t("home.shopByCategory")}</Text>
+          <Text style={styles.subtitle}>{t("home.browseCollections")}</Text>
         </View>
       </View>
 
@@ -64,7 +66,7 @@ export default function CategoryRail() {
                 </View>
                 <View style={{ flex: 1 }} />
                 <Text style={styles.cardCount}>
-                  {cat.children.length}+ items
+                  {t("home.itemsCount", { count: cat.children.length })}
                 </Text>
                 <Text style={styles.cardName} numberOfLines={2}>
                   {cat.name}

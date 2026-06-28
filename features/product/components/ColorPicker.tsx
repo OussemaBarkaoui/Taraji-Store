@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import { colorPickerStyles as styles } from "./ColorPicker.styles";
@@ -42,6 +43,7 @@ export function ColorPicker({
   onSelectColor,
   availableColors,
 }: ColorPickerProps) {
+  const { t } = useTranslation();
   const activeOption = options.find((c) => c.label === selectedColor);
   // Any near-white hex (e.g. #fff, #fafafa) would be invisible on the white
   // sheet bg. Compute perceived brightness and fall back to black above a
@@ -54,7 +56,7 @@ export function ColorPicker({
 
   return (
     <View style={styles.colorSection}>
-      <Text style={styles.sectionLabel}>Color</Text>
+      <Text style={styles.sectionLabel}>{t("product.color")}</Text>
       <View style={styles.colorRow}>
         {options.map((c) => {
           const isActive = c.label === selectedColor;

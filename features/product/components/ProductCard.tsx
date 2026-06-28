@@ -2,6 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
 import { Animated, Image, Pressable, Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { scale } from "@/shared/utils/responsive";
 import { resolveColorHex } from "@/shared/constants/Colors";
 import { productCardStyles as s } from "./ProductCard.styles";
@@ -26,10 +27,10 @@ export type ProductCardProps = {
 
 const MAX_COLOR_DOTS = 4;
 
-const badgeConfig: Record<BadgeType, { style: object; label: string; icon: string }> = {
-  new:  { style: s.badgeNew,  label: "NEW",  icon: "flash" },
-  sale: { style: s.badgeSale, label: "SALE", icon: "pricetag" },
-  hot:  { style: s.badgeHot,  label: "HOT",  icon: "flame" },
+const badgeConfig: Record<BadgeType, { style: object; labelKey: string; icon: string }> = {
+  new:  { style: s.badgeNew,  labelKey: "product.badgeNew",  icon: "flash" },
+  sale: { style: s.badgeSale, labelKey: "product.badgeSale", icon: "pricetag" },
+  hot:  { style: s.badgeHot,  labelKey: "product.badgeHot",  icon: "flame" },
 };
 
 const formatPrice = (value: number | string) =>
@@ -49,6 +50,7 @@ export default function ProductCard({
   onPressFavorite,
   onPress,
 }: ProductCardProps) {
+  const { t } = useTranslation();
   const visibleColors = colors?.slice(0, MAX_COLOR_DOTS) ?? [];
   const extraColors =
     colors && colors.length > MAX_COLOR_DOTS
@@ -115,7 +117,7 @@ export default function ProductCard({
                   color="#0d0d0d"
                 />
                 <Text style={s.badgeText}>
-                  {bc.label}
+                  {t(bc.labelKey)}
                 </Text>
               </View>
             ) : (
@@ -168,7 +170,7 @@ export default function ProductCard({
 
           {/* Color swatches — always reserves the row height so cards stay uniform */}
           <View style={s.colorsRow}>
-            {visibleColors.length > 1
+            {visibleColors.length > 0
               ? visibleColors.map((c, i) => (
                   <View
                     key={`${c}-${i}`}
@@ -176,7 +178,7 @@ export default function ProductCard({
                   />
                 ))
               : null}
-            {visibleColors.length > 1 && extraColors > 0 ? (
+            {extraColors > 0 ? (
               <Text style={s.colorMore}>+{extraColors}</Text>
             ) : null}
           </View>

@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Image,
@@ -43,6 +44,7 @@ type Props = {
  */
 export function RecentOrders({ standalone = false }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { addToCart } = useCart();
   const { data: orders = [], isLoading } = useOrders();
   const recent = orders.slice(0, MAX_RECENT);
@@ -78,13 +80,13 @@ export function RecentOrders({ standalone = false }: Props) {
             : undefined,
         });
       }
-      showToast({ kind: "success", title: "Added to your cart" });
+      showToast({ kind: "success", title: t("orders.addedToCart") });
       router.push("/(tabs)/cart");
     } catch {
       showToast({
         kind: "warning",
-        title: "Couldn't add some items",
-        message: "They may be out of stock — check the product page.",
+        title: t("orders.couldntAddSome"),
+        message: t("orders.couldntAddSomeMsg"),
       });
     } finally {
       setReorderingId(null);
@@ -101,7 +103,7 @@ export function RecentOrders({ standalone = false }: Props) {
     return (
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Recent Orders</Text>
+          <Text style={styles.sectionTitle}>{t("orders.recentOrders")}</Text>
         </View>
         <View style={styles.txCard}>
           {Array.from({ length: 4 }).map((_, i) => (
@@ -116,10 +118,8 @@ export function RecentOrders({ standalone = false }: Props) {
     return (
       <View style={styles.emptyState}>
         <Ionicons name="receipt-outline" size={scale(46)} color="#ddd" />
-        <Text style={styles.emptyTitle}>No orders yet</Text>
-        <Text style={styles.emptySubtitle}>
-          Your orders will show up here once you check out.
-        </Text>
+        <Text style={styles.emptyTitle}>{t("orders.noOrders")}</Text>
+        <Text style={styles.emptySubtitle}>{t("orders.recentEmptySub")}</Text>
       </View>
     );
   }
@@ -128,16 +128,16 @@ export function RecentOrders({ standalone = false }: Props) {
     <View style={styles.section}>
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Recent Orders</Text>
+          <Text style={styles.sectionTitle}>{t("orders.recentOrders")}</Text>
           <Text style={styles.sectionSubtitle}>
-            {orders.length} {orders.length === 1 ? "order" : "orders"}
+            {t("orders.orderCount", { count: orders.length })}
           </Text>
         </View>
         <TouchableOpacity
           onPress={() => router.push("/orders")}
           hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
         >
-          <Text style={styles.seeAll}>See All</Text>
+          <Text style={styles.seeAll}>{t("common.seeAll")}</Text>
         </TouchableOpacity>
       </View>
 
@@ -199,12 +199,12 @@ export function RecentOrders({ standalone = false }: Props) {
                 <View style={styles.txInfo}>
                   <Text style={styles.txTitle} numberOfLines={1}>
                     {extraCount > 0
-                      ? `${firstTitle} +${extraCount} more`
+                      ? `${firstTitle} ${t("orders.plusMore", { count: extraCount })}`
                       : firstTitle}
                   </Text>
                   <Text style={styles.txDesc} numberOfLines={1}>
-                    #{order._id.slice(-6).toUpperCase()} · {itemCount} item
-                    {itemCount !== 1 ? "s" : ""}
+                    #{order._id.slice(-6).toUpperCase()} ·{" "}
+                    {t("cart.item", { count: itemCount })}
                   </Text>
                   <View
                     style={[styles.statusBadge, { backgroundColor: tone.bg }]}
@@ -213,7 +213,7 @@ export function RecentOrders({ standalone = false }: Props) {
                       style={[styles.statusDot, { backgroundColor: tone.fg }]}
                     />
                     <Text style={[styles.statusText, { color: tone.fg }]}>
-                      {tone.label}
+                      {t(tone.label)}
                     </Text>
                   </View>
                 </View>
@@ -222,7 +222,7 @@ export function RecentOrders({ standalone = false }: Props) {
                     {order.total.toFixed(2)} TND
                   </Text>
                   <Text style={styles.txDate}>
-                    {formatOrderDate(order.createdAt)}
+                    {formatOrderDate(order.createdAt, t)}
                   </Text>
                 </View>
                 <Ionicons
@@ -251,7 +251,7 @@ export function RecentOrders({ standalone = false }: Props) {
                       size={scale(14)}
                       color={COLORS.GOLD}
                     />
-                    <Text style={styles.buyAgainText}>Buy again</Text>
+                    <Text style={styles.buyAgainText}>{t("orders.buyAgain")}</Text>
                   </>
                 )}
               </TouchableOpacity>

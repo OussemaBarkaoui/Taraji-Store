@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   ActivityIndicator,
   Modal,
@@ -34,6 +35,7 @@ const EMPTY_FORM: AddressInput = {
 
 export default function AddressesScreen() {
   const router = useRouter();
+  const { t: tr } = useTranslation();
   const { data: addresses = [], isLoading, isError } = useAddresses();
   const createMut = useCreateAddress();
   const updateMut = useUpdateAddress();
@@ -84,16 +86,16 @@ export default function AddressesScreen() {
       !form.postcode.trim()
     ) {
       showAlert({
-        title: "Missing info",
-        message: "Please fill in name, phone, street, city and postcode.",
+        title: tr("addresses.missingInfo"),
+        message: tr("addresses.missingInfoMsg"),
         tone: "warning",
       });
       return;
     }
     if (!isPhoneValid) {
       showAlert({
-        title: "Invalid phone number",
-        message: "Phone number must be exactly 8 digits.",
+        title: tr("addresses.invalidPhone"),
+        message: tr("addresses.invalidPhoneMsg"),
         tone: "warning",
       });
       return;
@@ -117,8 +119,8 @@ export default function AddressesScreen() {
       setModalOpen(false);
     } catch {
       showAlert({
-        title: "Couldn't save",
-        message: "Something went wrong. Please try again.",
+        title: tr("addresses.couldntSave"),
+        message: tr("addresses.somethingWrong"),
         tone: "warning",
       });
     }
@@ -126,9 +128,11 @@ export default function AddressesScreen() {
 
   const handleDelete = async (a: Address) => {
     const ok = await showConfirm({
-      title: "Delete address",
-      message: `Remove "${a.label || a.street}" from your saved addresses?`,
-      confirmText: "Delete",
+      title: tr("addresses.deleteAddress"),
+      message: tr("addresses.deleteAddressMsg", {
+        name: a.label || a.street,
+      }),
+      confirmText: tr("addresses.delete"),
       tone: "danger",
     });
     if (!ok) return;
@@ -136,8 +140,8 @@ export default function AddressesScreen() {
       await deleteMut.mutateAsync(a._id);
     } catch {
       showAlert({
-        title: "Couldn't delete",
-        message: "Something went wrong. Please try again.",
+        title: tr("addresses.couldntDelete"),
+        message: tr("addresses.somethingWrong"),
         tone: "warning",
       });
     }
@@ -160,8 +164,8 @@ export default function AddressesScreen() {
       });
     } catch {
       showAlert({
-        title: "Couldn't update",
-        message: "Something went wrong. Please try again.",
+        title: tr("addresses.couldntUpdate"),
+        message: tr("addresses.somethingWrong"),
         tone: "warning",
       });
     }
@@ -175,7 +179,7 @@ export default function AddressesScreen() {
         <TouchableOpacity style={s.backButton} onPress={handleBack}>
           <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Shipping Addresses</Text>
+        <Text style={s.headerTitle}>{tr("addresses.title")}</Text>
       </View>
 
       {isLoading ? (
@@ -185,16 +189,14 @@ export default function AddressesScreen() {
       ) : isError && addresses.length === 0 ? (
         <View style={s.centered}>
           <Ionicons name="cloud-offline-outline" size={scale(48)} color="#ccc" />
-          <Text style={s.emptyTitle}>Couldn't load addresses</Text>
-          <Text style={s.emptySub}>Check your connection and try again.</Text>
+          <Text style={s.emptyTitle}>{tr("addresses.couldntLoad")}</Text>
+          <Text style={s.emptySub}>{tr("addresses.checkConnection")}</Text>
         </View>
       ) : addresses.length === 0 ? (
         <View style={s.centered}>
           <Ionicons name="location-outline" size={scale(48)} color="#ccc" />
-          <Text style={s.emptyTitle}>No saved addresses</Text>
-          <Text style={s.emptySub}>
-            Add an address to check out faster next time.
-          </Text>
+          <Text style={s.emptyTitle}>{tr("addresses.noAddresses")}</Text>
+          <Text style={s.emptySub}>{tr("addresses.noAddressesSub")}</Text>
         </View>
       ) : (
         <ScrollView
@@ -210,11 +212,15 @@ export default function AddressesScreen() {
                     size={scale(15)}
                     color="#9b1917"
                   />
-                  <Text style={s.labelText}>{a.label || "Address"}</Text>
+                  <Text style={s.labelText}>
+                    {a.label || tr("addresses.addressFallback")}
+                  </Text>
                 </View>
                 {a.isDefault && (
                   <View style={s.defaultBadge}>
-                    <Text style={s.defaultBadgeText}>Default</Text>
+                    <Text style={s.defaultBadgeText}>
+                      {tr("addresses.default")}
+                    </Text>
                   </View>
                 )}
               </View>
@@ -233,7 +239,7 @@ export default function AddressesScreen() {
                   onPress={() => openEdit(a)}
                 >
                   <Ionicons name="create-outline" size={scale(14)} color="#1a1a1a" />
-                  <Text style={s.actionBtnText}>Edit</Text>
+                  <Text style={s.actionBtnText}>{tr("addresses.edit")}</Text>
                 </TouchableOpacity>
 
                 {!a.isDefault && (
@@ -243,7 +249,7 @@ export default function AddressesScreen() {
                   >
                     <Ionicons name="star-outline" size={scale(14)} color="#f9b418" />
                     <Text style={[s.actionBtnText, s.setDefaultText]}>
-                      Set default
+                      {tr("addresses.setDefault")}
                     </Text>
                   </TouchableOpacity>
                 )}
@@ -254,7 +260,7 @@ export default function AddressesScreen() {
                 >
                   <Ionicons name="trash-outline" size={scale(14)} color="#9b1917" />
                   <Text style={[s.actionBtnText, s.deleteBtnText]}>
-                    Delete
+                    {tr("addresses.delete")}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -265,7 +271,7 @@ export default function AddressesScreen() {
 
       <TouchableOpacity style={s.addBtn} onPress={openAdd} activeOpacity={0.9}>
         <Ionicons name="add" size={scale(20)} color="#9b1917" />
-        <Text style={s.addBtnText}>Add address</Text>
+        <Text style={s.addBtnText}>{tr("addresses.addAddress")}</Text>
       </TouchableOpacity>
 
       {/* Add / edit modal */}
@@ -279,7 +285,9 @@ export default function AddressesScreen() {
           <View style={s.modalSheet}>
             <View style={s.modalHeader}>
               <Text style={s.modalTitle}>
-                {editingId ? "Edit address" : "New address"}
+                {editingId
+                  ? tr("addresses.editAddress")
+                  : tr("addresses.newAddress")}
               </Text>
               <TouchableOpacity onPress={() => setModalOpen(false)}>
                 <Ionicons name="close" size={scale(24)} color="#333" />
@@ -291,7 +299,7 @@ export default function AddressesScreen() {
               keyboardShouldPersistTaps="handled"
               showsVerticalScrollIndicator={false}
             >
-              <Text style={s.fieldLabel}>Label (e.g. Home, Work)</Text>
+              <Text style={s.fieldLabel}>{tr("addresses.labelField")}</Text>
               <TextInput
                 style={s.input}
                 value={form.label}
@@ -300,7 +308,7 @@ export default function AddressesScreen() {
                 placeholderTextColor="#bbb"
               />
 
-              <Text style={s.fieldLabel}>Full name</Text>
+              <Text style={s.fieldLabel}>{tr("addresses.fullName")}</Text>
               <TextInput
                 style={s.input}
                 value={form.fullName}
@@ -309,7 +317,7 @@ export default function AddressesScreen() {
                 placeholderTextColor="#bbb"
               />
 
-              <Text style={s.fieldLabel}>Phone (8 digits)</Text>
+              <Text style={s.fieldLabel}>{tr("addresses.phoneField")}</Text>
               <TextInput
                 style={[
                   s.input,
@@ -326,11 +334,11 @@ export default function AddressesScreen() {
               />
               {phoneDigits.length > 0 && !isPhoneValid ? (
                 <Text style={s.fieldError}>
-                  Phone must be exactly 8 digits ({phoneDigits.length}/8)
+                  {tr("addresses.phoneError", { count: phoneDigits.length })}
                 </Text>
               ) : null}
 
-              <Text style={s.fieldLabel}>Street</Text>
+              <Text style={s.fieldLabel}>{tr("addresses.street")}</Text>
               <TextInput
                 style={s.input}
                 value={form.street}
@@ -341,7 +349,7 @@ export default function AddressesScreen() {
 
               <View style={s.rowFields}>
                 <View style={s.flex1}>
-                  <Text style={s.fieldLabel}>City</Text>
+                  <Text style={s.fieldLabel}>{tr("addresses.city")}</Text>
                   <TextInput
                     style={s.input}
                     value={form.city}
@@ -351,7 +359,7 @@ export default function AddressesScreen() {
                   />
                 </View>
                 <View style={s.flex1}>
-                  <Text style={s.fieldLabel}>Postcode</Text>
+                  <Text style={s.fieldLabel}>{tr("addresses.postcode")}</Text>
                   <TextInput
                     style={s.input}
                     value={form.postcode}
@@ -363,7 +371,7 @@ export default function AddressesScreen() {
                 </View>
               </View>
 
-              <Text style={s.fieldLabel}>State / Region (optional)</Text>
+              <Text style={s.fieldLabel}>{tr("addresses.stateField")}</Text>
               <TextInput
                 style={s.input}
                 value={form.state}
@@ -377,7 +385,7 @@ export default function AddressesScreen() {
                 activeOpacity={0.7}
                 onPress={() => set("isDefault", !form.isDefault)}
               >
-                <Text style={s.toggleLabel}>Set as default address</Text>
+                <Text style={s.toggleLabel}>{tr("addresses.setAsDefault")}</Text>
                 <View
                   style={[s.switch, form.isDefault && s.switchOn]}
                 >
@@ -399,7 +407,11 @@ export default function AddressesScreen() {
                 disabled={saving}
               >
                 <Text style={s.saveBtnText}>
-                  {saving ? "Saving…" : editingId ? "Update" : "Save address"}
+                  {saving
+                    ? tr("addresses.saving")
+                    : editingId
+                      ? tr("addresses.update")
+                      : tr("addresses.saveAddress")}
                 </Text>
               </TouchableOpacity>
 

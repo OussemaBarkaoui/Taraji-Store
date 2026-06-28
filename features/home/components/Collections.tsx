@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Image, ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { DARK_RED, GOLD } from "@/shared/constants/Colors";
@@ -26,6 +27,7 @@ const resolveImageUrl = (url: string): string => {
 };
 
 export default function Collections({ onPressCollection }: Props) {
+  const { t } = useTranslation();
   const { data: collections = [], isLoading, isError } = useCollections();
 
   if (isLoading) return <CollectionsSkeleton />;
@@ -36,10 +38,8 @@ export default function Collections({ onPressCollection }: Props) {
     <View style={styles.section}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>Collection of the Moment</Text>
-          <Text style={styles.subtitle}>
-            Explore our curated collections
-          </Text>
+          <Text style={styles.title}>{t("home.collectionsTitle")}</Text>
+          <Text style={styles.subtitle}>{t("home.collectionsSub")}</Text>
         </View>
       </View>
 
@@ -74,11 +74,11 @@ export default function Collections({ onPressCollection }: Props) {
               <View style={styles.cardContent}>
                 <View style={styles.cardBadge}>
                   <Ionicons name="sparkles" size={scale(12)} color={GOLD} />
-                  <Text style={styles.cardBadgeText}>Collection</Text>
+                  <Text style={styles.cardBadgeText}>{t("home.collectionBadge")}</Text>
                 </View>
                 <Text style={styles.cardTitle}>{col.name}</Text>
                 <View style={styles.cardCta}>
-                  <Text style={styles.cardCtaText}>Explore</Text>
+                  <Text style={styles.cardCtaText}>{t("home.explore")}</Text>
                   <Ionicons
                     name="arrow-forward"
                     size={scale(14)}

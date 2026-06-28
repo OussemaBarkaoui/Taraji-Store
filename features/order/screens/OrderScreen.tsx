@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, RefreshControl, ScrollView, View } from "react-native";
 import { useQueryClient } from "@tanstack/react-query";
 import { verticalScale } from "@/shared/utils/responsive";
@@ -18,6 +19,7 @@ import {
 import { orderScreenStyles as styles } from "./OrderScreen.styles";
 
 export default function OrderScreen() {
+  const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
   // The bottom tab is called "Orders", so land on My Orders — that's what a
   // user expects to see first. Rewards/Ranking are one tap away.
@@ -44,8 +46,8 @@ export default function OrderScreen() {
       errorToastShownRef.current = true;
       showToast({
         kind: "error",
-        title: "Couldn't load your rewards",
-        message: "Pull down to retry.",
+        title: t("orders.loadRewardsFailed"),
+        message: t("orders.pullToRetry"),
       });
     }
   }, [anyError]);

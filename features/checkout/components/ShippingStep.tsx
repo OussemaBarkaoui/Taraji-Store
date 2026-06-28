@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Dispatch, SetStateAction } from "react";
+import { useTranslation } from "react-i18next";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import type { Address } from "@/features/profile/types";
@@ -32,14 +33,15 @@ export function ShippingStep({
   onSelectAddress,
   onNewAddress,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Shipping Address</Text>
-      <Text style={s.sectionSubtitle}>Where should we deliver your order?</Text>
+      <Text style={s.sectionTitle}>{t("checkout.shippingAddress")}</Text>
+      <Text style={s.sectionSubtitle}>{t("checkout.shippingAddressSub")}</Text>
 
       {savedAddresses.length > 0 && (
         <View style={s.savedWrap}>
-          <Text style={s.savedTitle}>Saved addresses</Text>
+          <Text style={s.savedTitle}>{t("checkout.savedAddresses")}</Text>
           {savedAddresses.map((a) => {
             const active = selectedAddressId === a._id;
             return (
@@ -55,7 +57,7 @@ export function ShippingStep({
                 <View style={{ flex: 1 }}>
                   <Text style={s.savedLabel}>
                     {a.label || "Address"}
-                    {a.isDefault ? "  ·  Default" : ""}
+                    {a.isDefault ? `  ·  ${t("checkout.default")}` : ""}
                   </Text>
                   <Text style={s.savedLine} numberOfLines={1}>
                     {a.fullName} · {a.phone}
@@ -84,7 +86,7 @@ export function ShippingStep({
               color="#999"
               style={{ marginRight: scale(8) }}
             />
-            <Text style={s.savedLabel}>Use a new address</Text>
+            <Text style={s.savedLabel}>{t("checkout.useNewAddress")}</Text>
           </TouchableOpacity>
         </View>
       )}
@@ -95,7 +97,7 @@ export function ShippingStep({
         </View>
         <TextInput
           style={s.input}
-          placeholder="Full Name *"
+          placeholder={t("checkout.fullName")}
           placeholderTextColor="#aaa"
           value={shipping.fullName}
           onChangeText={(t) => setShipping((p) => ({ ...p, fullName: t }))}
@@ -108,7 +110,7 @@ export function ShippingStep({
         </View>
         <TextInput
           style={s.input}
-          placeholder="Phone Number *"
+          placeholder={t("checkout.phone")}
           placeholderTextColor="#aaa"
           keyboardType="phone-pad"
           value={shipping.phone}
@@ -122,7 +124,7 @@ export function ShippingStep({
         </View>
         <TextInput
           style={s.input}
-          placeholder="Street Address *"
+          placeholder={t("checkout.street")}
           placeholderTextColor="#aaa"
           value={shipping.address}
           onChangeText={(t) => setShipping((p) => ({ ...p, address: t }))}
@@ -136,7 +138,7 @@ export function ShippingStep({
           </View>
           <TextInput
             style={s.input}
-            placeholder="City *"
+            placeholder={t("checkout.city")}
             placeholderTextColor="#aaa"
             value={shipping.city}
             onChangeText={(t) => setShipping((p) => ({ ...p, city: t }))}
@@ -149,7 +151,7 @@ export function ShippingStep({
           </View>
           <TextInput
             style={s.input}
-            placeholder="Postal Code"
+            placeholder={t("checkout.postalCode")}
             placeholderTextColor="#aaa"
             keyboardType="number-pad"
             value={shipping.postalCode}
@@ -168,12 +170,12 @@ export function ShippingStep({
             <Ionicons name="checkmark" size={scale(14)} color="#fff" />
           )}
         </View>
-        <Text style={s.billingToggleText}>Use a different billing address</Text>
+        <Text style={s.billingToggleText}>{t("checkout.differentBilling")}</Text>
       </TouchableOpacity>
 
       {differentBilling && (
         <View style={s.billingSection}>
-          <Text style={s.billingSectionLabel}>Billing Address</Text>
+          <Text style={s.billingSectionLabel}>{t("checkout.billingAddress")}</Text>
 
           <View style={s.inputGroup}>
             <View style={s.inputIcon}>
@@ -181,7 +183,7 @@ export function ShippingStep({
             </View>
             <TextInput
               style={s.input}
-              placeholder="Full Name *"
+              placeholder={t("checkout.fullName")}
               placeholderTextColor="#aaa"
               value={billing.fullName}
               onChangeText={(t) => setBilling((p) => ({ ...p, fullName: t }))}
@@ -194,7 +196,7 @@ export function ShippingStep({
             </View>
             <TextInput
               style={s.input}
-              placeholder="Phone Number *"
+              placeholder={t("checkout.phone")}
               placeholderTextColor="#aaa"
               keyboardType="phone-pad"
               value={billing.phone}
@@ -208,7 +210,7 @@ export function ShippingStep({
             </View>
             <TextInput
               style={s.input}
-              placeholder="Street Address *"
+              placeholder={t("checkout.street")}
               placeholderTextColor="#aaa"
               value={billing.address}
               onChangeText={(t) => setBilling((p) => ({ ...p, address: t }))}
@@ -222,7 +224,7 @@ export function ShippingStep({
               </View>
               <TextInput
                 style={s.input}
-                placeholder="City *"
+                placeholder={t("checkout.city")}
                 placeholderTextColor="#aaa"
                 value={billing.city}
                 onChangeText={(t) => setBilling((p) => ({ ...p, city: t }))}
@@ -235,7 +237,7 @@ export function ShippingStep({
               </View>
               <TextInput
                 style={s.input}
-                placeholder="Postal Code *"
+                placeholder={t("checkout.postalCodeReq")}
                 placeholderTextColor="#aaa"
                 keyboardType="number-pad"
                 value={billing.postalCode}
@@ -248,7 +250,7 @@ export function ShippingStep({
 
       <View style={s.deliveryNote}>
         <Ionicons name="time-outline" size={scale(16)} color="#f9b418" />
-        <Text style={s.deliveryNoteText}>Estimated delivery: 3-5 business days</Text>
+        <Text style={s.deliveryNoteText}>{t("checkout.estDelivery")}</Text>
       </View>
     </View>
   );

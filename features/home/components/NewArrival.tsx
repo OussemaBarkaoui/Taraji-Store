@@ -1,4 +1,5 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { productColors } from "@/features/product/lib/stock";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
@@ -12,6 +13,7 @@ type Props = {
 };
 
 export default function NewArrival({ onPress, onSeeAll }: Props) {
+  const { t } = useTranslation();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   // "Newest 4 products by createdAt" — server-side derived, no flags needed.
   const { data, isLoading } = useProducts({ sort: "newest", limit: 4 });
@@ -29,11 +31,11 @@ export default function NewArrival({ onPress, onSeeAll }: Props) {
     <View style={styles.section}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>New Arrival</Text>
-          <Text style={styles.subtitle}>Check out our latest arrivals</Text>
+          <Text style={styles.title}>{t("home.newArrival")}</Text>
+          <Text style={styles.subtitle}>{t("home.newArrivalSub")}</Text>
         </View>
         <TouchableOpacity onPress={onSeeAll}>
-          <Text style={styles.seeAll}>See All</Text>
+          <Text style={styles.seeAll}>{t("common.seeAll")}</Text>
         </TouchableOpacity>
       </View>
       <ScrollView

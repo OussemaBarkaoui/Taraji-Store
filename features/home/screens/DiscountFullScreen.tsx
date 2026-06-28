@@ -1,12 +1,14 @@
+import { useTranslation } from "react-i18next";
 import ProductRailScreen from "./ProductRailScreen";
 
 export default function DiscountFullScreen() {
+  const { t } = useTranslation();
   return (
     <ProductRailScreen
-      title="On Discount"
+      title={t("home.onDiscount")}
       baseFilters={{ discounted: true }}
-      emptyTitle="No discounts right now"
-      emptySubtitle="Deals are coming — check back soon"
+      emptyTitle={t("home.noDiscounts")}
+      emptySubtitle={t("home.dealsComingSoon")}
     />
   );
 }

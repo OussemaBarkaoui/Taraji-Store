@@ -9,6 +9,7 @@ import {
   TextInput,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { categoryScreenStyles } from "./CategoryScreen.styles";
 import { categoryNavStyles } from "./CategoryNav.styles";
@@ -30,6 +31,7 @@ import OfflineBanner from "@/shared/components/OfflineBanner";
 
 export default function CategoryScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { label } = useLocalSearchParams<{ label?: string }>();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
@@ -171,14 +173,14 @@ export default function CategoryScreen() {
             <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
           </TouchableOpacity>
           <Text style={categoryScreenStyles.categoryTitle}>
-            {subLabel ?? top?.name ?? label ?? "Categories"}
+            {subLabel ?? top?.name ?? label ?? t("common.categories")}
           </Text>
         </View>
         <View style={categoryScreenStyles.searchBar}>
           <Ionicons name="search" size={scale(18)} color="#999" />
           <TextInput
             style={categoryScreenStyles.searchInput}
-            placeholder="Search products..."
+            placeholder={t("common.search")}
             placeholderTextColor="#999"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -268,7 +270,7 @@ export default function CategoryScreen() {
                 subLabel === null && { color: tint, fontWeight: "700" },
               ]}
             >
-              All
+              {t("common.all")}
             </Text>
           </TouchableOpacity>
           {subs.map((chip) => {
@@ -356,10 +358,10 @@ export default function CategoryScreen() {
                   style={categoryScreenStyles.emptyIcon}
                 />
                 <Text style={categoryScreenStyles.emptyTitle}>
-                  No products found
+                  {t("home.noProductsFound")}
                 </Text>
                 <Text style={categoryScreenStyles.emptySubtitle}>
-                  Try a different category or search
+                  {t("home.tryDifferentCategory")}
                 </Text>
               </View>
             )
@@ -378,7 +380,7 @@ export default function CategoryScreen() {
           <View style={categoryScreenStyles.filterModal}>
             <View style={categoryScreenStyles.filterModalHeader}>
               <Text style={categoryScreenStyles.filterModalTitle}>
-                Filters
+                {t("home.filters")}
               </Text>
               <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
                 <Ionicons name="close" size={scale(24)} color="#333" />
@@ -391,11 +393,11 @@ export default function CategoryScreen() {
             >
               <View style={categoryScreenStyles.filterSection}>
                 <Text style={categoryScreenStyles.filterSectionTitle}>
-                  Price Range
+                  {t("home.priceRange")}
                 </Text>
                 <View style={categoryScreenStyles.priceInputsRow}>
                   <View style={categoryScreenStyles.priceInputWrapper}>
-                    <Text style={categoryScreenStyles.priceLabel}>Min</Text>
+                    <Text style={categoryScreenStyles.priceLabel}>{t("home.min")}</Text>
                     <TextInput
                       style={categoryScreenStyles.priceInput}
                       placeholder="0"
@@ -409,7 +411,7 @@ export default function CategoryScreen() {
                     <Text style={categoryScreenStyles.priceDashText}>-</Text>
                   </View>
                   <View style={categoryScreenStyles.priceInputWrapper}>
-                    <Text style={categoryScreenStyles.priceLabel}>Max</Text>
+                    <Text style={categoryScreenStyles.priceLabel}>{t("home.max")}</Text>
                     <TextInput
                       style={categoryScreenStyles.priceInput}
                       placeholder="999999"
@@ -424,12 +426,12 @@ export default function CategoryScreen() {
 
               <View style={categoryScreenStyles.filterSection}>
                 <Text style={categoryScreenStyles.filterSectionTitle}>
-                  Sort By
+                  {t("home.sortBy")}
                 </Text>
                 {[
-                  { label: "None", value: "none" as const },
-                  { label: "Price: Low to High", value: "priceLow" as const },
-                  { label: "Price: High to Low", value: "priceHigh" as const },
+                  { label: t("home.sortNone"), value: "none" as const },
+                  { label: t("home.sortLow"), value: "priceLow" as const },
+                  { label: t("home.sortHigh"), value: "priceHigh" as const },
                 ].map((option) => (
                   <TouchableOpacity
                     key={option.value}
@@ -460,13 +462,13 @@ export default function CategoryScreen() {
                 style={categoryScreenStyles.resetButton}
                 onPress={resetFilters}
               >
-                <Text style={categoryScreenStyles.resetButtonText}>Reset</Text>
+                <Text style={categoryScreenStyles.resetButtonText}>{t("common.reset")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={categoryScreenStyles.applyButton}
                 onPress={() => setFilterModalVisible(false)}
               >
-                <Text style={categoryScreenStyles.applyButtonText}>Apply</Text>
+                <Text style={categoryScreenStyles.applyButtonText}>{t("common.apply")}</Text>
               </TouchableOpacity>
             </View>
           </View>

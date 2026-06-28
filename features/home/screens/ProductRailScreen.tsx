@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { GOLD } from "@/shared/constants/Colors";
 import {
@@ -42,10 +43,11 @@ export default function ProductRailScreen({
   title,
   baseFilters,
   defaultSort,
-  emptyTitle = "No products found",
-  emptySubtitle = "Try searching for something else",
+  emptyTitle,
+  emptySubtitle,
 }: Props) {
   const router = useRouter();
+  const { t } = useTranslation();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
   const slideAnim = useRef(new Animated.Value(100)).current;
   const fadeAnim = useRef(new Animated.Value(0)).current;
@@ -114,7 +116,7 @@ export default function ProductRailScreen({
           <Ionicons name="search" size={scale(18)} color="#999" />
           <TextInput
             style={styles.searchInput}
-            placeholder="Search products..."
+            placeholder={t("common.search")}
             placeholderTextColor="#999"
             value={searchQuery}
             onChangeText={setSearchQuery}
@@ -183,8 +185,12 @@ export default function ProductRailScreen({
                   color="#ddd"
                   style={styles.emptyIcon}
                 />
-                <Text style={styles.emptyTitle}>{emptyTitle}</Text>
-                <Text style={styles.emptySubtitle}>{emptySubtitle}</Text>
+                <Text style={styles.emptyTitle}>
+                  {emptyTitle ?? t("home.noProductsFound")}
+                </Text>
+                <Text style={styles.emptySubtitle}>
+                  {emptySubtitle ?? t("home.railEmptySub")}
+                </Text>
               </View>
             )
           }
@@ -200,7 +206,7 @@ export default function ProductRailScreen({
         <View style={styles.modalOverlay}>
           <View style={styles.filterModal}>
             <View style={styles.filterModalHeader}>
-              <Text style={styles.filterModalTitle}>Filters</Text>
+              <Text style={styles.filterModalTitle}>{t("home.filters")}</Text>
               <TouchableOpacity onPress={() => setFilterModalVisible(false)}>
                 <Ionicons name="close" size={scale(24)} color="#333" />
               </TouchableOpacity>
@@ -211,10 +217,10 @@ export default function ProductRailScreen({
               contentContainerStyle={styles.filterModalContent}
             >
               <View style={styles.filterSection}>
-                <Text style={styles.filterSectionTitle}>Price Range</Text>
+                <Text style={styles.filterSectionTitle}>{t("home.priceRange")}</Text>
                 <View style={styles.priceInputsRow}>
                   <View style={styles.priceInputWrapper}>
-                    <Text style={styles.priceLabel}>Min</Text>
+                    <Text style={styles.priceLabel}>{t("home.min")}</Text>
                     <TextInput
                       style={styles.priceInput}
                       placeholder="0"
@@ -228,7 +234,7 @@ export default function ProductRailScreen({
                     <Text style={styles.priceDashText}>-</Text>
                   </View>
                   <View style={styles.priceInputWrapper}>
-                    <Text style={styles.priceLabel}>Max</Text>
+                    <Text style={styles.priceLabel}>{t("home.max")}</Text>
                     <TextInput
                       style={styles.priceInput}
                       placeholder="999999"
@@ -242,11 +248,11 @@ export default function ProductRailScreen({
               </View>
 
               <View style={styles.filterSection}>
-                <Text style={styles.filterSectionTitle}>Sort By</Text>
+                <Text style={styles.filterSectionTitle}>{t("home.sortBy")}</Text>
                 {[
-                  { label: "None", value: "none" as const },
-                  { label: "Price: Low to High", value: "priceLow" as const },
-                  { label: "Price: High to Low", value: "priceHigh" as const },
+                  { label: t("home.sortNone"), value: "none" as const },
+                  { label: t("home.sortLow"), value: "priceLow" as const },
+                  { label: t("home.sortHigh"), value: "priceHigh" as const },
                 ].map((option) => (
                   <TouchableOpacity
                     key={option.value}
@@ -269,13 +275,13 @@ export default function ProductRailScreen({
 
             <View style={styles.filterModalFooter}>
               <TouchableOpacity style={styles.resetButton} onPress={resetFilters}>
-                <Text style={styles.resetButtonText}>Reset</Text>
+                <Text style={styles.resetButtonText}>{t("common.reset")}</Text>
               </TouchableOpacity>
               <TouchableOpacity
                 style={styles.applyButton}
                 onPress={() => setFilterModalVisible(false)}
               >
-                <Text style={styles.applyButtonText}>Apply</Text>
+                <Text style={styles.applyButtonText}>{t("common.apply")}</Text>
               </TouchableOpacity>
             </View>
           </View>

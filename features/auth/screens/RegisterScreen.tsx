@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
@@ -32,6 +33,7 @@ type Field = "firstName" | "lastName" | "phone" | "email" | "password" | "confir
 
 export default function RegisterScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
 
   const [firstName, setFirstName]             = useState("");
   const [lastName, setLastName]               = useState("");
@@ -57,16 +59,16 @@ export default function RegisterScreen() {
   const handleRegister = () => {
     if (!firstName || !lastName || !email || !password || !confirmPassword) {
       showAlert({
-        title: "Almost there",
-        message: "Fill in all fields to continue.",
+        title: t("auth.almostThere"),
+        message: t("auth.fillAllFields"),
         tone: "warning",
       });
       return;
     }
     if (password !== confirmPassword) {
       showAlert({
-        title: "Error",
-        message: "Passwords do not match.",
+        title: t("auth.errorTitle"),
+        message: t("auth.passwordsNoMatch"),
         tone: "warning",
       });
       return;
@@ -85,9 +87,9 @@ export default function RegisterScreen() {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Could not create your account. Please try again.";
+            t("auth.registrationFailedMsg");
           showAlert({
-            title: "Registration failed",
+            title: t("auth.registrationFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -118,8 +120,8 @@ export default function RegisterScreen() {
           {/* Heading — height animates to 0 */}
           <Animated.View style={[styles.collapseContainer, headingCollapseStyle]}>
             <Animated.View style={headingEntranceStyle}>
-              <Text style={styles.welcomeTitle}>Create Account</Text>
-              <Text style={styles.subtitle}>Join and start your journey today</Text>
+              <Text style={styles.welcomeTitle}>{t("auth.createAccount")}</Text>
+              <Text style={styles.subtitle}>{t("auth.registerSubtitle")}</Text>
             </Animated.View>
           </Animated.View>
 
@@ -130,7 +132,7 @@ export default function RegisterScreen() {
             <View style={styles.row}>
               <AuthInputField
                 styles={styles}
-                label="FIRST NAME"
+                label={t("auth.firstName")}
                 iconName="person-outline"
                 iconSize={iconSize}
                 focused={isFocused("firstName")}
@@ -138,12 +140,12 @@ export default function RegisterScreen() {
                 onBlur={() => setFocused(null)}
                 value={firstName}
                 onChangeText={setFirstName}
-                placeholder="Foulen"
+                placeholder={t("auth.firstNamePlaceholder")}
                 wrapperStyle={{ flex: 1, marginRight: scale(8) }}
               />
               <AuthInputField
                 styles={styles}
-                label="LAST NAME"
+                label={t("auth.lastName")}
                 iconName="person-outline"
                 iconSize={iconSize}
                 focused={isFocused("lastName")}
@@ -151,7 +153,7 @@ export default function RegisterScreen() {
                 onBlur={() => setFocused(null)}
                 value={lastName}
                 onChangeText={setLastName}
-                placeholder="Ben Foulen"
+                placeholder={t("auth.lastNamePlaceholder")}
                 wrapperStyle={{ flex: 1 }}
               />
             </View>
@@ -159,7 +161,7 @@ export default function RegisterScreen() {
             {/* Phone */}
             <AuthInputField
               styles={styles}
-              label="PHONE NUMBER"
+              label={t("auth.phone")}
               iconName="call-outline"
               iconSize={iconSize}
               focused={isFocused("phone")}
@@ -167,14 +169,14 @@ export default function RegisterScreen() {
               onBlur={() => setFocused(null)}
               value={phone}
               onChangeText={setPhone}
-              placeholder="+216 00 000 0000"
+              placeholder={t("auth.phonePlaceholder")}
               keyboardType="phone-pad"
             />
 
             {/* Email */}
             <AuthInputField
               styles={styles}
-              label="EMAIL ADDRESS"
+              label={t("auth.email")}
               iconName="mail-outline"
               iconSize={iconSize}
               focused={isFocused("email")}
@@ -182,19 +184,19 @@ export default function RegisterScreen() {
               onBlur={() => setFocused(null)}
               value={email}
               onChangeText={setEmail}
-              placeholder="you@example.com"
+              placeholder={t("auth.emailPlaceholder")}
               keyboardType="email-address"
               autoCapitalize="none"
             />
 
             {/* Password */}
             <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>PASSWORD</Text>
+              <Text style={styles.fieldLabel}>{t("auth.password")}</Text>
               <View style={[styles.inputContainer, isFocused("password") && styles.inputFocused]}>
                 <Ionicons name="lock-closed-outline" size={iconSize} color={isFocused("password") ? "#f9b418" : "#555"} style={styles.inputIcon} />
                 <TextInput
                   style={[styles.textInput, { flex: 1 }]}
-                  placeholder="••••••••"
+                  placeholder={t("auth.passwordPlaceholder")}
                   placeholderTextColor="#444"
                   secureTextEntry={!passwordVisible}
                   value={password}
@@ -212,7 +214,7 @@ export default function RegisterScreen() {
             {/* Confirm Password */}
             <AuthInputField
               styles={styles}
-              label="CONFIRM PASSWORD"
+              label={t("auth.confirmPassword")}
               iconName="shield-checkmark-outline"
               iconSize={iconSize}
               focused={isFocused("confirmPassword")}
@@ -220,7 +222,7 @@ export default function RegisterScreen() {
               onBlur={() => setFocused(null)}
               value={confirmPassword}
               onChangeText={setConfirmPassword}
-              placeholder="••••••••"
+              placeholder={t("auth.passwordPlaceholder")}
               secureTextEntry={!confirmVisible}
               flexInput
               wrapperStyle={{ marginBottom: 0 }}
@@ -249,7 +251,7 @@ export default function RegisterScreen() {
         <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
           <AuthSubmitButton
-            label="CREATE ACCOUNT"
+            label={t("auth.createAccountBtn")}
             onPress={handleRegister}
             loading={isPending}
             containerStyle={styles.signUpBtn}
@@ -258,14 +260,14 @@ export default function RegisterScreen() {
             arrowStyle={styles.signUpBtnArrow}
           />
 
-          <AuthDivider styles={styles} label="or continue with" />
+          <AuthDivider styles={styles} label={t("auth.orContinue")} />
 
           <AuthGoogleButton styles={styles} />
 
           <AuthFooterLink
             styles={styles}
-            text="Already have an account? "
-            linkText="Sign in →"
+            text={t("auth.haveAccount")}
+            linkText={t("auth.signInLink")}
             onPress={() => router.push("/auth/login")}
           />
 

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   StyleSheet,
@@ -31,12 +32,11 @@ type DisplayEntry = {
   isCurrentUser: boolean;
 };
 
-const toDisplay = (e: LeaderboardApiEntry): DisplayEntry => {
+const toDisplay = (e: LeaderboardApiEntry, fallbackName: string): DisplayEntry => {
   const initialChar = e.lastNameInitial.replace(/\./g, "").charAt(0);
   const firstChar = e.firstName.charAt(0);
   // Backend may return empty firstName — fall back gracefully so we never
   // render a leading space, an empty avatar, or an empty podium label.
-  const fallbackName = "Supporter";
   const displayFirst = e.firstName.trim() || fallbackName;
   const lastInitial = e.lastNameInitial.endsWith(".")
     ? e.lastNameInitial
@@ -58,11 +58,14 @@ export function Leaderboard() {
   // Default to "all-time" so the screen is never empty for new users — their
   // signup bonus and any past orders always show. Users can opt into the
   // windowed views via the period selector.
+  const { t } = useTranslation();
   const [period, setPeriod] = useState<LoyaltyPeriod>("all-time");
   const { data, isLoading } = useLeaderboard(period);
   const { data: myRank } = useMyRank(period);
 
-  const entries = (data ?? []).map(toDisplay);
+  const entries = (data ?? []).map((e) =>
+    toDisplay(e, t("leaderboard.supporter")),
+  );
   const top3 = entries.slice(0, 3);
   const rest = entries.filter((e) => e.rank > 3 && !e.isCurrentUser);
   const me = entries.find((e) => e.isCurrentUser);
@@ -88,8 +91,10 @@ export function Leaderboard() {
     <View style={styles.wrap}>
       <View style={styles.sectionHeader}>
         <View>
-          <Text style={styles.sectionTitle}>Loyalty Leaderboard</Text>
-          <Text style={styles.sectionSubtitle}>Top collectors</Text>
+          <Text style={styles.sectionTitle}>{t("leaderboard.title")}</Text>
+          <Text style={styles.sectionSubtitle}>
+            {t("leaderboard.subtitle")}
+          </Text>
         </View>
       </View>
 
@@ -109,30 +114,34 @@ export function Leaderboard() {
           <View style={{ flex: 1 }}>
             <Text style={standStyles.title}>
               {myRank.rank != null
-                ? `You're #${myRank.rank} of ${myRank.totalUsers.toLocaleString()}`
-                : "You're not ranked yet"}
+                ? t("leaderboard.youAreRank", {
+                    rank: myRank.rank,
+                    total: myRank.totalUsers.toLocaleString(),
+                  })
+                : t("leaderboard.notRanked")}
             </Text>
             <Text style={standStyles.sub} numberOfLines={1}>
               {myRank.rank == null
-                ? "Earn points to climb the leaderboard."
+                ? t("leaderboard.earnToClimb")
                 : myRank.rank === 1
-                  ? "Top of the board — defend your lead 🏆"
+                  ? t("leaderboard.defendLead")
                   : myRank.pointsToNextRank
-                    ? `${myRank.pointsToNextRank.toLocaleString()} pts to pass ${
-                        myRank.nextRankFirstName
+                    ? t("leaderboard.ptsToPass", {
+                        points: myRank.pointsToNextRank.toLocaleString(),
+                        name: myRank.nextRankFirstName
                           ? `${myRank.nextRankFirstName} ${
                               myRank.nextRankLastNameInitial ?? ""
                             }`.trim()
-                          : `#${myRank.rank - 1}`
-                      }`
-                    : "Keep earning to climb"}
+                          : `#${myRank.rank - 1}`,
+                      })
+                    : t("leaderboard.keepEarning")}
             </Text>
           </View>
           <View style={standStyles.ptsWrap}>
             <Text style={standStyles.pts}>
               {myRank.points.toLocaleString()}
             </Text>
-            <Text style={standStyles.ptsLabel}>PTS</Text>
+            <Text style={standStyles.ptsLabel}>{t("leaderboard.pts")}</Text>
           </View>
         </View>
       )}
@@ -182,7 +191,7 @@ export function Leaderboard() {
           ) : isEmpty ? (
             <View style={skelStyles.emptyWrap}>
               <Text style={skelStyles.emptyText}>
-                Be the first to earn points 🏆
+                {t("leaderboard.beFirst")}
               </Text>
             </View>
           ) : (
@@ -233,7 +242,7 @@ export function Leaderboard() {
 
         {!isEmpty && (
           <View style={styles.listWrap}>
-            <Text style={styles.listTitle}>RANKINGS</Text>
+            <Text style={styles.listTitle}>{t("leaderboard.rankings")}</Text>
 
             {rest.map((entry, i) => (
               <LeaderRow key={entry.rank} entry={entry} index={i} />
@@ -246,7 +255,7 @@ export function Leaderboard() {
                 <View style={styles.divider}>
                   <View style={styles.divLine} />
                   <View style={styles.divDot} />
-                  <Text style={styles.divText}>YOUR RANK</Text>
+                  <Text style={styles.divText}>{t("leaderboard.yourRank")}</Text>
                   <View style={styles.divDot} />
                   <View style={styles.divLine} />
                 </View>
@@ -388,6 +397,7 @@ function PodiumBar({
   delay: number;
   rank: number;
 }) {
+  const { t } = useTranslation();
   const anim = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.sequence([
@@ -405,7 +415,12 @@ function PodiumBar({
     outputRange: [0, height],
   });
 
-  const rankLabel = rank === 1 ? "1st" : rank === 2 ? "2nd" : "3rd";
+  const rankLabel =
+    rank === 1
+      ? t("leaderboard.rank1")
+      : rank === 2
+        ? t("leaderboard.rank2")
+        : t("leaderboard.rank3");
 
   return (
     <Animated.View style={[styles.barContainer, { height: animH }]}>
@@ -518,6 +533,7 @@ function LeaderRow({
   entry: DisplayEntry;
   index: number;
 }) {
+  const { t } = useTranslation();
   const tx = useRef(new Animated.Value(50)).current;
   const op = useRef(new Animated.Value(0)).current;
   useEffect(() => {
@@ -586,7 +602,7 @@ function LeaderRow({
           <Text style={[styles.pts, entry.isCurrentUser && styles.ptsGold]}>
             {entry.points.toLocaleString()}
           </Text>
-          <Text style={styles.ptLabel}>PTS</Text>
+          <Text style={styles.ptLabel}>{t("leaderboard.pts")}</Text>
         </View>
       </View>
     </Animated.View>

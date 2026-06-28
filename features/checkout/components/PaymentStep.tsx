@@ -1,4 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { Text, TouchableOpacity, View } from "react-native";
 import { scale } from "@/shared/utils/responsive";
 import type { PaymentMethod } from "../checkout.types";
@@ -17,18 +18,16 @@ export function PaymentStep({
   setPaymentMethod,
   hasCustomItems,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={s.section}>
-      <Text style={s.sectionTitle}>Payment Method</Text>
-      <Text style={s.sectionSubtitle}>Choose how you'd like to pay</Text>
+      <Text style={s.sectionTitle}>{t("checkout.paymentMethod")}</Text>
+      <Text style={s.sectionSubtitle}>{t("checkout.paymentMethodSub")}</Text>
 
       {hasCustomItems && (
         <View style={s.codDisabledNote}>
           <Ionicons name="information-circle" size={scale(16)} color="#e65100" />
-          <Text style={s.codDisabledText}>
-            Cash on delivery is unavailable — your cart contains customized items
-            which must be paid by card.
-          </Text>
+          <Text style={s.codDisabledText}>{t("checkout.codUnavailable")}</Text>
         </View>
       )}
 
@@ -58,9 +57,9 @@ export function PaymentStep({
           <Text
             style={[s.paymentLabel, paymentMethod === "cod" && s.paymentLabelActive]}
           >
-            Cash on Delivery
+            {t("checkout.cod")}
           </Text>
-          <Text style={s.paymentSub}>Pay when you receive your order</Text>
+          <Text style={s.paymentSub}>{t("checkout.codSub")}</Text>
         </View>
       </TouchableOpacity>
 
@@ -83,19 +82,16 @@ export function PaymentStep({
           <Text
             style={[s.paymentLabel, paymentMethod === "card" && s.paymentLabelActive]}
           >
-            Credit / Debit Card
+            {t("checkout.card")}
           </Text>
-          <Text style={s.paymentSub}>Visa, Mastercard, etc.</Text>
+          <Text style={s.paymentSub}>{t("checkout.cardSub")}</Text>
         </View>
       </TouchableOpacity>
 
       {paymentMethod === "card" && (
         <View style={s.codDisabledNote}>
           <Ionicons name="information-circle" size={scale(16)} color="#e65100" />
-          <Text style={s.codDisabledText}>
-            Online card payment isn't available yet — you won't be charged now.
-            Your order is placed and we'll arrange payment with you.
-          </Text>
+          <Text style={s.codDisabledText}>{t("checkout.cardNote")}</Text>
         </View>
       )}
     </View>

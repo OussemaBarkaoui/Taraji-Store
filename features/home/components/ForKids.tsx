@@ -1,4 +1,5 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { useTranslation } from "react-i18next";
 import { useProducts } from "@/features/product/hooks/useProducts";
 import { productColors } from "@/features/product/lib/stock";
 import { useFavorites } from "@/features/favorites/context/FavoritesContext";
@@ -21,6 +22,7 @@ type Props = {
  * adult products in. The single "Kids" tag avoids that collision.
  */
 export default function ForKids({ onPress, onSeeAll }: Props) {
+  const { t } = useTranslation();
   const { isFavorite, addFavorite, removeFavorite } = useFavorites();
 
   const { data, isLoading } = useProducts({
@@ -44,13 +46,11 @@ export default function ForKids({ onPress, onSeeAll }: Props) {
     <View style={styles.section}>
       <View style={styles.header}>
         <View>
-          <Text style={styles.title}>For Kids</Text>
-          <Text style={styles.subtitle}>
-            Discover our collection for little ones
-          </Text>
+          <Text style={styles.title}>{t("home.forKids")}</Text>
+          <Text style={styles.subtitle}>{t("home.forKidsSub")}</Text>
         </View>
         <TouchableOpacity onPress={onSeeAll}>
-          <Text style={styles.seeAll}>See All</Text>
+          <Text style={styles.seeAll}>{t("common.seeAll")}</Text>
         </TouchableOpacity>
       </View>
       <ScrollView

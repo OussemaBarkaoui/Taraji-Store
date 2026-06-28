@@ -1,12 +1,14 @@
+import { useTranslation } from "react-i18next";
 import ProductRailScreen from "./ProductRailScreen";
 
 export default function LimitedEditionFullScreen() {
+  const { t } = useTranslation();
   return (
     <ProductRailScreen
-      title="Limited Edition"
+      title={t("home.limitedEdition")}
       baseFilters={{ limitedEdition: true }}
-      emptyTitle="No limited editions right now"
-      emptySubtitle="Check back soon for exclusive drops"
+      emptyTitle={t("home.noLimited")}
+      emptySubtitle={t("home.dropsComingSoon")}
     />
   );
 }

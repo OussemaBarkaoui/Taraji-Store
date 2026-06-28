@@ -7,6 +7,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import { LinearGradient } from "expo-linear-gradient";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { scale } from "@/shared/utils/responsive";
@@ -23,6 +24,7 @@ import { eventDetailStyles as s } from "./EventDetailScreen.styles";
 
 export default function EventDetailScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { slug } = useLocalSearchParams<{ slug: string }>();
   const { data: event, isLoading } = useEvent(slug);
   const { data: leaderboard = [] } = useEventLeaderboard(event?._id);
@@ -67,7 +69,7 @@ export default function EventDetailScreen() {
               fontSize: scale(13),
             }}
           >
-            Event not found
+            {t("events.notFound")}
           </Text>
           <TouchableOpacity
             style={{ marginTop: scale(14) }}
@@ -76,7 +78,7 @@ export default function EventDetailScreen() {
             <Text
               style={{ color: "#9b1917", fontSize: scale(13), fontWeight: "700" }}
             >
-              ← Go back
+              ← {t("events.goBack")}
             </Text>
           </TouchableOpacity>
         </View>
@@ -122,18 +124,18 @@ export default function EventDetailScreen() {
 
         {isEnded ? (
           <View style={s.endedBadge}>
-            <Text style={s.endedBadgeText}>Event ended</Text>
+            <Text style={s.endedBadgeText}>{t("events.eventEnded")}</Text>
           </View>
         ) : (
           <View style={s.heroStatRow}>
             <View style={s.statCard}>
-              <Text style={s.statLabel}>Kickoff in</Text>
-              <Text style={s.statValue}>{formatCountdown(event.kickoffDate, event.kickoffTime)}</Text>
+              <Text style={s.statLabel}>{t("events.kickoffIn")}</Text>
+              <Text style={s.statValue}>{formatCountdown(event.kickoffDate, event.kickoffTime, t)}</Text>
             </View>
             <View style={s.statCard}>
-              <Text style={s.statLabel}>Points</Text>
+              <Text style={s.statLabel}>{t("events.points")}</Text>
               <Text style={[s.statValue, s.statValueGold]}>
-                {event.pointsMultiplier}× active
+                {t("events.multiplierActive", { mult: event.pointsMultiplier })}
               </Text>
             </View>
           </View>
@@ -149,7 +151,9 @@ export default function EventDetailScreen() {
           <View style={s.cardHeaderRow}>
             <Ionicons name="podium" size={scale(16)} color="#9b1917" />
             <Text style={s.cardTitle}>
-              {isEnded ? "Final Standings" : "Event Leaderboard"}
+              {isEnded
+                ? t("events.finalStandings")
+                : t("events.eventLeaderboard")}
             </Text>
           </View>
 
@@ -181,7 +185,9 @@ export default function EventDetailScreen() {
                 <Text style={[s.lbName, isMe && s.lbNameMe]} numberOfLines={1}>
                   {entry.firstName} {entry.lastNameInitial}
                 </Text>
-                <Text style={s.lbPts}>{entry.points.toLocaleString()} pts</Text>
+                <Text style={s.lbPts}>
+                  {t("events.pts", { points: entry.points.toLocaleString() })}
+                </Text>
               </View>
             );
           })}
@@ -194,10 +200,13 @@ export default function EventDetailScreen() {
                 </Text>
               </View>
               <Text style={[s.lbName, s.lbNameMe]}>
-                {meOutsideTop.firstName} {meOutsideTop.lastNameInitial} (you)
+                {meOutsideTop.firstName} {meOutsideTop.lastNameInitial}{" "}
+                {t("events.you")}
               </Text>
               <Text style={s.lbPts}>
-                {meOutsideTop.points.toLocaleString()} pts
+                {t("events.pts", {
+                  points: meOutsideTop.points.toLocaleString(),
+                })}
               </Text>
             </View>
           )}
@@ -207,7 +216,7 @@ export default function EventDetailScreen() {
         <View style={s.card}>
           <View style={s.cardHeaderRow}>
             <Ionicons name="gift" size={scale(16)} color="#9b1917" />
-            <Text style={s.cardTitle}>Prizes</Text>
+            <Text style={s.cardTitle}>{t("events.prizes")}</Text>
           </View>
           <Text style={s.prizeText}>{event.prizeDescription}</Text>
         </View>
@@ -217,12 +226,16 @@ export default function EventDetailScreen() {
           <View style={s.card}>
             <View style={s.cardHeaderRow}>
               <Ionicons name="flame" size={scale(16)} color="#9b1917" />
-              <Text style={s.cardTitle}>Match-day collection</Text>
+              <Text style={s.cardTitle}>{t("events.matchDayCollection")}</Text>
             </View>
             <Text style={s.prizeText}>
-              The {event.opponent === "Club Africain" ? "Derby" : "Match"} edition
-              is live. Every purchase from this collection earns{" "}
-              {event.pointsMultiplier}× points.
+              {t("events.collectionBlurb", {
+                edition:
+                  event.opponent === "Club Africain"
+                    ? t("events.derby")
+                    : t("events.match"),
+                mult: event.pointsMultiplier,
+              })}
             </Text>
             <TouchableOpacity
               style={s.collectionCta}
@@ -233,7 +246,7 @@ export default function EventDetailScreen() {
                 })
               }
             >
-              <Text style={s.collectionCtaText}>Shop the collection</Text>
+              <Text style={s.collectionCtaText}>{t("events.shopCollection")}</Text>
               <Ionicons name="arrow-forward" size={scale(13)} color="#fff" />
             </TouchableOpacity>
           </View>

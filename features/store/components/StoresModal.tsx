@@ -12,6 +12,7 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
+import { useTranslation } from "react-i18next";
 import MapView, { Marker } from "react-native-maps";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { Store } from "@/features/store/types";
@@ -141,6 +142,7 @@ function TunisiaMap({
 }
 
 function StoreCard({ store, active, onSelect }: { store: Store; active: boolean; onSelect: () => void }) {
+  const { t } = useTranslation();
   const borderAnim = useRef(new Animated.Value(active ? 1 : 0)).current;
   useEffect(() => {
     Animated.timing(borderAnim, { toValue: active ? 1 : 0, duration: 200, useNativeDriver: false }).start();
@@ -180,11 +182,11 @@ function StoreCard({ store, active, onSelect }: { store: Store; active: boolean;
           <View style={storeS.btnRow}>
             <TouchableOpacity style={storeS.callBtn} onPress={() => Linking.openURL(`tel:${store.phone}`)}>
               <Ionicons name="call" size={scale(13)} color={BLACK} />
-              <Text style={storeS.callText}>Call</Text>
+              <Text style={storeS.callText}>{t("stores.call")}</Text>
             </TouchableOpacity>
             <TouchableOpacity style={storeS.dirBtn} onPress={() => Linking.openURL(store.mapsUrl)}>
               <Ionicons name="navigate" size={scale(13)} color={DARK_RED} />
-              <Text style={storeS.dirText}>Get Directions</Text>
+              <Text style={storeS.dirText}>{t("stores.getDirections")}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -231,6 +233,7 @@ const modalS = StyleSheet.create({
 
 // ── Main Export ────────────────────────────────────────────────────────────
 export function StoresModal({ visible, onClose }: { visible: boolean; onClose: () => void }) {
+  const { t } = useTranslation();
   const slideAnim = useRef(new Animated.Value(700)).current;
   const [activeId, setActiveId] = useState<string | null>(STORES[0].id);
   const listRef = useRef<ScrollView>(null);
@@ -273,8 +276,10 @@ export function StoresModal({ visible, onClose }: { visible: boolean; onClose: (
           <View style={modalS.header}>
             <View>
               <Text style={modalS.eyebrow}>TARAJI STORE</Text>
-              <Text style={modalS.title}>Our Stores</Text>
-              <Text style={modalS.subtitle}>6 locations · Tap a dot to select</Text>
+              <Text style={modalS.title}>{t("stores.ourStores")}</Text>
+              <Text style={modalS.subtitle}>
+                {t("stores.subtitle", { count: STORES.length })}
+              </Text>
             </View>
             <TouchableOpacity style={modalS.closeBtn} onPress={onClose}>
               <Ionicons name="close" size={scale(16)} color={BLACK} />

@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Modal,
   StyleSheet,
@@ -122,6 +123,7 @@ const TONES: Record<
 // ─────────────────────────────────────────────────────────
 
 export default function ConfirmHost() {
+  const { t } = useTranslation();
   const pending = useConfirmStore((s) => s.pending);
   const close = useConfirmStore((s) => s.close);
 
@@ -163,7 +165,7 @@ export default function ConfirmHost() {
                 onPress={() => close(false)}
               >
                 <Text style={styles.cancelText}>
-                  {pending.cancelText ?? "Cancel"}
+                  {pending.cancelText ?? t("common.cancel")}
                 </Text>
               </TouchableOpacity>
             )}
@@ -173,7 +175,8 @@ export default function ConfirmHost() {
               onPress={() => close(true)}
             >
               <Text style={[styles.confirmText, { color: tone.confirmText }]}>
-                {pending.confirmText ?? (pending.singleButton ? "OK" : "Confirm")}
+                {pending.confirmText ??
+                  (pending.singleButton ? t("common.ok") : t("common.confirm"))}
               </Text>
             </TouchableOpacity>
           </View>

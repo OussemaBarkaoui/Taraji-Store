@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   Animated,
   KeyboardAvoidingView,
@@ -26,9 +27,6 @@ import { PaymentStep } from '../components/PaymentStep';
 import { ReviewStep } from '../components/ReviewStep';
 import { checkoutStyles as s } from './checkoutScreen.styles';
 
-const STEPS = ['Shipping', 'Payment', 'Review'];
-const NEXT_LABELS = ['Continue to Payment', 'Review Order', 'Place Order'];
-
 const EMPTY_ADDRESS: ShippingInfo = {
   fullName: '',
   phone: '',
@@ -39,6 +37,17 @@ const EMPTY_ADDRESS: ShippingInfo = {
 
 export default function CheckoutScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
+  const STEPS = [
+    t('checkout.stepShipping'),
+    t('checkout.stepPayment'),
+    t('checkout.stepReview'),
+  ];
+  const NEXT_LABELS = [
+    t('checkout.continueToPayment'),
+    t('checkout.reviewOrder'),
+    t('checkout.placeOrder'),
+  ];
   const {
     cartItems,
     appliedCoupon,
@@ -120,9 +129,8 @@ export default function CheckoutScreen() {
     if (step === 2) {
       if (hasCustomItems && !customConsent) {
         showAlert({
-          title: 'Confirmation Required',
-          message:
-            'Please confirm you understand that customized items are non-refundable.',
+          title: t('checkout.confirmRequired'),
+          message: t('checkout.confirmRequiredMsg'),
           tone: 'warning',
         });
         return;
@@ -151,16 +159,16 @@ export default function CheckoutScreen() {
       !postalCode.trim()
     ) {
       showAlert({
-        title: 'Missing Info',
-        message: 'Please fill in all required shipping fields.',
+        title: t('checkout.missingInfo'),
+        message: t('checkout.missingShipping'),
         tone: 'warning',
       });
       return false;
     }
     if (phone.trim().length < 8) {
       showAlert({
-        title: 'Invalid Phone',
-        message: 'Please enter a valid phone number.',
+        title: t('checkout.invalidPhone'),
+        message: t('checkout.invalidPhoneMsg'),
         tone: 'warning',
       });
       return false;
@@ -175,8 +183,8 @@ export default function CheckoutScreen() {
         !b.postalCode.trim()
       ) {
         showAlert({
-          title: 'Missing Info',
-          message: 'Please fill in all required billing fields.',
+          title: t('checkout.missingInfo'),
+          message: t('checkout.missingBilling'),
           tone: 'warning',
         });
         return false;
@@ -189,8 +197,8 @@ export default function CheckoutScreen() {
     const code = couponInput.trim();
     if (!code) {
       showAlert({
-        title: 'Empty',
-        message: 'Please enter a coupon code',
+        title: t('checkout.couponEmpty'),
+        message: t('checkout.couponEmptyMsg'),
         tone: 'warning',
       });
       return;
@@ -198,13 +206,16 @@ export default function CheckoutScreen() {
     const result = await applyCoupon(code);
     if (result.ok) {
       setCouponInput('');
-      showToast({ kind: 'success', title: `Coupon ${code.toUpperCase()} applied` });
+      showToast({
+        kind: 'success',
+        title: t('checkout.couponApplied', { code: code.toUpperCase() }),
+      });
     } else {
       // Dead/expired code — drop it from the locally-cached redeemed list.
       removeLocalCoupon(code);
       showAlert({
-        title: 'Invalid coupon',
-        message: result.message ?? 'This coupon code is not valid',
+        title: t('checkout.couponInvalid'),
+        message: result.message ?? t('checkout.couponInvalidMsg'),
         tone: 'warning',
       });
     }
@@ -242,18 +253,19 @@ export default function CheckoutScreen() {
         paymentMethod,
       });
       await showAlert({
-        title: 'Order Placed!',
-        message:
-          'Your order has been placed successfully. You will receive a confirmation shortly.',
+        title: t('checkout.orderPlaced'),
+        message: t('checkout.orderPlacedMsg'),
         tone: 'success',
       });
       router.replace('/(tabs)/home');
     } catch (err) {
       const msg =
-        err instanceof ApiError
-          ? err.message
-          : 'Something went wrong placing your order. Please try again.';
-      showAlert({ title: 'Could not place order', message: msg, tone: 'warning' });
+        err instanceof ApiError ? err.message : t('checkout.orderFailedMsg');
+      showAlert({
+        title: t('checkout.orderFailed'),
+        message: msg,
+        tone: 'warning',
+      });
     }
   };
 
@@ -271,7 +283,7 @@ export default function CheckoutScreen() {
         >
           <Ionicons name="arrow-back" size={scale(22)} color="#fff" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>Checkout</Text>
+        <Text style={s.headerTitle}>{t('checkout.title')}</Text>
         <View style={{ width: scale(22) }} />
       </View>
 
@@ -352,7 +364,9 @@ export default function CheckoutScreen() {
             />
           )}
           <Text style={[s.nextBtnText, step === 2 && s.placeOrderBtnText]}>
-            {checkoutMutation.isPending && step === 2 ? 'Placing…' : NEXT_LABELS[step]}
+            {checkoutMutation.isPending && step === 2
+              ? t('checkout.placing')
+              : NEXT_LABELS[step]}
           </Text>
           {step < 2 && (
             <Ionicons

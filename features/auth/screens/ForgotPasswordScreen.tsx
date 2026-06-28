@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
@@ -27,6 +28,7 @@ import { ForgotPasswordScreenStyles as styles } from "./ForgotPasswordScreen.sty
 
 export default function ForgotPasswordScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [email, setEmail]       = useState("");
   const [emailFocused, setEmailFocused] = useState(false);
 
@@ -43,8 +45,8 @@ export default function ForgotPasswordScreen() {
   const handleReset = () => {
     if (!email.trim()) {
       showAlert({
-        title: "Missing email",
-        message: "Please enter the email tied to your account.",
+        title: t("auth.missingEmail"),
+        message: t("auth.enterAccountEmail"),
         tone: "warning",
       });
       return;
@@ -54,8 +56,8 @@ export default function ForgotPasswordScreen() {
       {
         onSuccess: async () => {
           await showAlert({
-            title: "Check your inbox",
-            message: "We sent you a verification code.",
+            title: t("auth.checkInbox"),
+            message: t("auth.resetCodeSent"),
             tone: "success",
           });
           router.push({
@@ -67,9 +69,9 @@ export default function ForgotPasswordScreen() {
           const message =
             err?.response?.data?.message ||
             err?.message ||
-            "Could not send reset code. Try again.";
+            t("auth.couldNotSendReset");
           showAlert({
-            title: "Request failed",
+            title: t("auth.requestFailed"),
             message: String(message),
             tone: "danger",
           });
@@ -94,24 +96,22 @@ export default function ForgotPasswordScreen() {
 
           {/* Heading */}
           <Animated.View style={headingAnimStyle}>
-            <Text style={styles.title}>Forgot{"\n"}Password?</Text>
-            <Text style={styles.helper}>
-              No worries — enter your email and we'll send you reset instructions.
-            </Text>
+            <Text style={styles.title}>{t("auth.forgotTitle")}</Text>
+            <Text style={styles.helper}>{t("auth.forgotHelper")}</Text>
           </Animated.View>
 
           {/* Form */}
           <Animated.View style={[styles.formCard, formAnimStyle]}>
             <AuthInputField
               styles={styles}
-              label="EMAIL ADDRESS"
+              label={t("auth.email")}
               iconName="mail-outline"
               focused={emailFocused}
               onFocus={() => setEmailFocused(true)}
               onBlur={() => setEmailFocused(false)}
               value={email}
               onChangeText={setEmail}
-              placeholder="you@example.com"
+              placeholder={t("auth.emailPlaceholder")}
               keyboardType="email-address"
               autoCapitalize="none"
             />
@@ -121,7 +121,7 @@ export default function ForgotPasswordScreen() {
           <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
 
             <AuthSubmitButton
-              label="SEND RESET LINK"
+              label={t("auth.sendResetLink")}
               onPress={handleReset}
               loading={isPending}
               containerStyle={styles.sendBtn}
@@ -130,7 +130,7 @@ export default function ForgotPasswordScreen() {
               arrowStyle={styles.sendBtnArrow}
             />
 
-            <AuthDivider styles={styles} label="remembered it?" />
+            <AuthDivider styles={styles} label={t("auth.rememberedIt")} />
 
             {/* Back to login */}
             <TouchableOpacity
@@ -139,7 +139,7 @@ export default function ForgotPasswordScreen() {
               onPress={() => router.push("/auth/login")}
             >
               <Ionicons name="arrow-back-outline" size={moderateScale(16)} color="rgba(255,255,255,0.5)" style={{ marginRight: scale(8) }} />
-              <Text style={styles.backBtnText}>Back to Sign In</Text>
+              <Text style={styles.backBtnText}>{t("auth.backToSignIn")}</Text>
             </TouchableOpacity>
 
           </Animated.View>

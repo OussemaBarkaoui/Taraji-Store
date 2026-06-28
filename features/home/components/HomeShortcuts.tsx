@@ -1,6 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { ImageBackground, Text, TouchableOpacity, View } from "react-native";
 import { useCategoryTree } from "@/features/category/hooks/useCategoryTree";
 import { scale } from "@/shared/utils/responsive";
@@ -12,6 +13,7 @@ const CATEGORIES_BG = require("@/assets/categories-shop.png");
 
 export default function HomeShortcuts() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data } = useCategoryTree();
   const firstTopLevel = data?.items?.[0];
 
@@ -52,12 +54,12 @@ export default function HomeShortcuts() {
             <Ionicons name="grid" size={scale(22)} color="#fff" />
           </View>
           <View style={{ flex: 1 }} />
-          <Text style={styles.eyebrow}>BROWSE</Text>
+          <Text style={styles.eyebrow}>{t("home.browse")}</Text>
           <Text style={styles.title} numberOfLines={2}>
-            Shop by Category
+            {t("home.shopByCategory")}
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>
-            Explore the store
+            {t("home.exploreStore")}
           </Text>
         </ImageBackground>
       </TouchableOpacity>
@@ -86,12 +88,12 @@ export default function HomeShortcuts() {
             <Ionicons name="brush" size={scale(22)} color="#fff" />
           </View>
           <View style={{ flex: 1 }} />
-          <Text style={styles.eyebrow}>DESIGN</Text>
+          <Text style={styles.eyebrow}>{t("home.design")}</Text>
           <Text style={styles.title} numberOfLines={2}>
-            Customize Your Jersey
+            {t("home.customizeJersey")}
           </Text>
           <Text style={styles.subtitle} numberOfLines={1}>
-            Make it yours
+            {t("home.makeYours")}
           </Text>
         </ImageBackground>
       </TouchableOpacity>

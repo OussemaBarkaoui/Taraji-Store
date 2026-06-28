@@ -1,5 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useEffect, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { Animated, Text, TouchableOpacity, View } from "react-native";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
@@ -14,6 +15,7 @@ import { pointsHeaderStyles as styles } from "./PointsHeader.styles";
 
 export function PointsHeader() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data, isLoading } = useLoyaltyMe();
   const { data: season } = useSeason();
   const [rulesOpen, setRulesOpen] = useState(false);
@@ -43,7 +45,7 @@ export function PointsHeader() {
     return (
       <View style={styles.wrap}>
         <View style={styles.labelRow}>
-          <Text style={styles.label}>YOUR POINTS</Text>
+          <Text style={styles.label}>{t("loyalty.yourPoints")}</Text>
         </View>
         <Animated.View style={[styles.skelBar, { opacity: shimmer }]} />
         <Animated.View style={[styles.skelSub, { opacity: shimmer }]} />
@@ -58,8 +60,8 @@ export function PointsHeader() {
   const daysLeft = season?.daysRemaining ?? daysUntilSeasonEnd();
   const seasonName = season?.name ?? SEASON_NAME;
   const prizeText = season?.prizeDescription
-    ? `The top collector wins ${season.prizeDescription}.`
-    : "The top collector wins an exclusive gift from Taraji Store.";
+    ? t("loyalty.prizeWins", { prize: season.prizeDescription })
+    : t("loyalty.prizeDefault");
 
   // Season time progress (for the urgency bar). Only meaningful when the API
   // gives us a real start/end window; otherwise we skip the bar.
@@ -85,7 +87,7 @@ export function PointsHeader() {
         <View style={styles.labelRow}>
           <View style={styles.titleGroup}>
             <Ionicons name="trophy" size={scale(13)} color="#FBBF24" />
-            <Text style={styles.label}>YOUR POINTS</Text>
+            <Text style={styles.label}>{t("loyalty.yourPoints")}</Text>
           </View>
           <TouchableOpacity
             style={styles.infoBtn}
@@ -106,9 +108,9 @@ export function PointsHeader() {
         {/* Hero — current balance (what the leaderboard ranks on) */}
         <View style={styles.balanceRow}>
           <Text style={styles.balance}>{balance.toLocaleString()}</Text>
-          <Text style={styles.pts}>PTS</Text>
+          <Text style={styles.pts}>{t("loyalty.pts")}</Text>
         </View>
-        <Text style={styles.subtitle}>BALANCE · YOUR LEADERBOARD POINTS</Text>
+        <Text style={styles.subtitle}>{t("loyalty.balanceSub")}</Text>
 
         {/* Stat tiles — context: earned this season + all-time earned */}
         <View style={styles.statRow}>
@@ -116,14 +118,14 @@ export function PointsHeader() {
             <Text style={styles.statValue}>
               {seasonEarned.toLocaleString()}
             </Text>
-            <Text style={styles.statLabel}>THIS SEASON</Text>
+            <Text style={styles.statLabel}>{t("loyalty.thisSeason")}</Text>
           </View>
           <View style={styles.statDivider} />
           <View style={styles.statTile}>
             <Text style={styles.statValue}>
               {lifetimeEarned.toLocaleString()}
             </Text>
-            <Text style={styles.statLabel}>LIFETIME</Text>
+            <Text style={styles.statLabel}>{t("loyalty.lifetime")}</Text>
           </View>
         </View>
 
@@ -136,10 +138,12 @@ export function PointsHeader() {
                 size={scale(13)}
                 color="rgba(255,255,255,0.7)"
               />
-              <Text style={styles.seasonLabel}>Season ends</Text>
+              <Text style={styles.seasonLabel}>{t("loyalty.seasonEnds")}</Text>
             </View>
             <View style={styles.countdownPill}>
-              <Text style={styles.countdownText}>{daysLeft}d LEFT</Text>
+              <Text style={styles.countdownText}>
+                {t("loyalty.daysLeft", { days: daysLeft })}
+              </Text>
             </View>
           </View>
           {seasonPct !== null && (
@@ -155,7 +159,7 @@ export function PointsHeader() {
         <View style={styles.prizeRow}>
           <Text style={styles.prizeIcon}>🏆</Text>
           <View style={{ flex: 1 }}>
-            <Text style={styles.prizeTitle}>End-of-Season Prize</Text>
+            <Text style={styles.prizeTitle}>{t("loyalty.prizeTitle")}</Text>
             <Text style={styles.prizeText}>{prizeText}</Text>
           </View>
         </View>
@@ -167,7 +171,7 @@ export function PointsHeader() {
           onPress={() => router.push("/rewards")}
         >
           <Ionicons name="gift" size={scale(15)} color="#0b0b0b" />
-          <Text style={styles.redeemCtaText}>Redeem your points</Text>
+          <Text style={styles.redeemCtaText}>{t("loyalty.redeemPoints")}</Text>
           <Ionicons name="arrow-forward" size={scale(14)} color="#0b0b0b" />
         </TouchableOpacity>
       </LinearGradient>

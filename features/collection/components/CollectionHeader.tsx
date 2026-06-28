@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { Text, TextInput, TouchableOpacity, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { scale } from "@/shared/utils/responsive";
@@ -26,6 +27,7 @@ export default function CollectionHeader({
   onPressBack,
   onPressFilter,
 }: Props) {
+  const { t } = useTranslation();
   return (
     <View style={s.header}>
       <View style={s.headerTop}>
@@ -33,10 +35,12 @@ export default function CollectionHeader({
           <Ionicons name="chevron-back" size={scale(24)} color="#fff" />
         </TouchableOpacity>
         <Text style={s.headerTitle} numberOfLines={1}>
-          {selectedCollection === "All" ? "Collections" : selectedCollection}
+          {selectedCollection === "All"
+            ? t("home.collectionBadge")
+            : selectedCollection}
         </Text>
         <Text style={s.headerCount}>
-          {count} item{count !== 1 ? "s" : ""}
+          {t("cart.item", { count })}
         </Text>
       </View>
 
@@ -44,7 +48,7 @@ export default function CollectionHeader({
         <Ionicons name="search" size={scale(18)} color="#999" />
         <TextInput
           style={s.searchInput}
-          placeholder="Search in collection..."
+          placeholder={t("common.searchInCollection")}
           placeholderTextColor="#999"
           value={searchQuery}
           onChangeText={onChangeSearch}

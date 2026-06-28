@@ -6,6 +6,7 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { scale } from "@/shared/utils/responsive";
 import { useOrders } from "@/features/order/hooks/useOrders";
 import {
@@ -18,6 +19,7 @@ import { myOrdersStyles as s } from "./MyOrdersScreen.styles";
 
 export default function MyOrdersScreen() {
   const router = useRouter();
+  const { t } = useTranslation();
   const { data: orders = [], isLoading, isError } = useOrders();
 
   const handleBack = () => {
@@ -31,7 +33,7 @@ export default function MyOrdersScreen() {
         <TouchableOpacity style={s.backButton} onPress={handleBack}>
           <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
         </TouchableOpacity>
-        <Text style={s.headerTitle}>My Orders</Text>
+        <Text style={s.headerTitle}>{t("orders.myOrders")}</Text>
       </View>
 
       {isLoading ? (
@@ -43,21 +45,19 @@ export default function MyOrdersScreen() {
       ) : isError && orders.length === 0 ? (
         <View style={s.centered}>
           <Ionicons name="cloud-offline-outline" size={scale(48)} color="#ccc" />
-          <Text style={s.emptyTitle}>Couldn't load your orders</Text>
-          <Text style={s.emptySub}>Check your connection and try again.</Text>
+          <Text style={s.emptyTitle}>{t("orders.loadOrdersFailed")}</Text>
+          <Text style={s.emptySub}>{t("orders.checkConnection")}</Text>
         </View>
       ) : orders.length === 0 ? (
         <View style={s.centered}>
           <Ionicons name="receipt-outline" size={scale(48)} color="#ccc" />
-          <Text style={s.emptyTitle}>No orders yet</Text>
-          <Text style={s.emptySub}>
-            When you place an order, it'll show up here so you can track it.
-          </Text>
+          <Text style={s.emptyTitle}>{t("orders.noOrders")}</Text>
+          <Text style={s.emptySub}>{t("orders.noOrdersSub")}</Text>
           <TouchableOpacity
             style={s.shopBtn}
             onPress={() => router.replace("/(tabs)/home")}
           >
-            <Text style={s.shopBtnText}>Start shopping</Text>
+            <Text style={s.shopBtnText}>{t("orders.startShopping")}</Text>
           </TouchableOpacity>
         </View>
       ) : (
@@ -87,18 +87,20 @@ export default function MyOrdersScreen() {
                 <View style={s.cardTopRow}>
                   <View style={{ flex: 1 }}>
                     <Text style={s.orderId}>
-                      Order #{order._id.slice(-6).toUpperCase()}
+                      {t("orders.orderNum", {
+                        id: order._id.slice(-6).toUpperCase(),
+                      })}
                     </Text>
                     <Text style={s.orderDate}>
-                      {formatOrderDate(order.createdAt)} · {itemCount} item
-                      {itemCount !== 1 ? "s" : ""}
+                      {formatOrderDate(order.createdAt, t)} ·{" "}
+                      {t("cart.item", { count: itemCount })}
                     </Text>
                   </View>
                   <View
                     style={[s.badge, { backgroundColor: pay.bg }]}
                   >
                     <Text style={[s.badgeText, { color: pay.fg }]}>
-                      {pay.label}
+                      {t(pay.label)}
                     </Text>
                   </View>
                 </View>
@@ -108,7 +110,7 @@ export default function MyOrdersScreen() {
                 <View style={s.cardBottomRow}>
                   <View style={[s.badge, { backgroundColor: fulfil.bg }]}>
                     <Text style={[s.badgeText, { color: fulfil.fg }]}>
-                      {fulfil.label}
+                      {t(fulfil.label)}
                     </Text>
                   </View>
                   <Text style={s.total}>{order.total.toFixed(2)} TND</Text>
