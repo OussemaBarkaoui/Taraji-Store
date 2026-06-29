@@ -701,6 +701,7 @@
     "errorBubble": "Sorry, I couldn't reach our servers. Please try again.",
     "ticketBanner": "A support agent will follow up with you shortly. 🎫",
     "agent": "Support agent",
+    "replyAction": "Reply",
     "retry": "Retry"
   }
 }

@@ -701,6 +701,7 @@
     "errorBubble": "Désolé, je n'ai pas pu joindre nos serveurs. Veuillez réessayer.",
     "ticketBanner": "Un agent du support vous recontactera très bientôt. 🎫",
     "agent": "Agent du support",
+    "replyAction": "Répondre",
     "retry": "Réessayer"
   }
 }

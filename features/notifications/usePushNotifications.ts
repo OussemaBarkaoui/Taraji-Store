@@ -4,10 +4,15 @@ import * as Notifications from "expo-notifications";
 import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { isSupportChatVisible } from "@/features/support/lib/presence";
+import { supportApi } from "@/features/support/api/support.api";
 import { pushTokensApi } from "./api/pushTokens.api";
 import { useNotificationsInbox } from "./store/notificationsInbox";
+
+/** Interactive category that carries the inline "Reply" action for support. */
+const SUPPORT_REPLY_CATEGORY = "support_reply";
 
 /**
  * Show notifications while the app is in the foreground (otherwise the OS
@@ -64,9 +69,30 @@ type PushData = {
  */
 export function usePushNotifications() {
   const router = useRouter();
+  const { t } = useTranslation();
   const accessToken = useAuthStore((s) => s.accessToken);
   // Remember the last registered token so we can DELETE it on logout.
   const registeredRef = useRef<string | null>(null);
+
+  // ── Register the inline-reply notification category ─────────────
+  // Lets the customer reply to a support agent straight from the
+  // notification (when the app process is alive). Re-registered on language
+  // change so the button/placeholder follow the current locale.
+  useEffect(() => {
+    Notifications.setNotificationCategoryAsync(SUPPORT_REPLY_CATEGORY, [
+      {
+        identifier: "reply",
+        buttonTitle: t("support.replyAction"),
+        textInput: {
+          submitButtonTitle: t("support.send"),
+          placeholder: t("support.placeholder"),
+        },
+        options: { opensAppToForeground: false },
+      },
+    ]).catch(() => {
+      /* best-effort — falls back to tap-to-open */
+    });
+  }, [t]);
 
   // ── Permission + token registration ────────────────────────────
   useEffect(() => {
@@ -177,6 +203,8 @@ export function usePushNotifications() {
     Notifications.getLastNotificationResponseAsync().then((res) => {
       if (res) {
         recordToInbox(res.notification, true);
+        // App was launched by the reply action while killed → send on launch.
+        if (trySendInlineReply(res)) return;
         handleTap(res, router);
       }
     });
@@ -184,6 +212,8 @@ export function usePushNotifications() {
     const sub = Notifications.addNotificationResponseReceivedListener(
       (response) => {
         recordToInbox(response.notification, true);
+        // Inline reply from the notification → send it, don't open the app.
+        if (trySendInlineReply(response)) return;
         handleTap(response, router);
       },
     );
@@ -251,6 +281,39 @@ function recordToInbox(
     unsub();
     record();
   });
+}
+
+/**
+ * If this response is an inline "Reply" submission on a support notification,
+ * post the typed text to the ticket and return true (so we don't also open
+ * the app). Best-effort: waits for the persisted session to hydrate (the
+ * killed-app launch path can run before auth is ready), then fires the reply.
+ * Returns false for normal taps / missing data so the caller routes as usual.
+ */
+function trySendInlineReply(
+  response: Notifications.NotificationResponse,
+): boolean {
+  if (response.actionIdentifier !== "reply") return false;
+  const userText = ((response as any).userText ?? "").trim();
+  const data = (response.notification.request.content.data ?? {}) as PushData;
+  if (!userText || data.type !== "support" || !data.ticketId) return false;
+
+  const ticketId = data.ticketId;
+  const send = () => {
+    supportApi.replyToTicket(ticketId, userText).catch(() => {
+      /* best-effort — the message simply isn't sent if offline/expired */
+    });
+  };
+
+  if (useAuthStore.persist.hasHydrated()) {
+    send();
+  } else {
+    const unsub = useAuthStore.persist.onFinishHydration(() => {
+      unsub();
+      send();
+    });
+  }
+  return true;
 }
 
 function handleTap(
