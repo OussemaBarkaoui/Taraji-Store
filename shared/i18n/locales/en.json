@@ -319,6 +319,7 @@
     "typeCart": "Cart",
     "typeRewards": "Rewards",
     "typeMatchDay": "Match day",
+    "typeSupport": "Support",
     "typeNews": "News",
     "justNow": "Just now",
     "minAgo": "{{n}}m ago",

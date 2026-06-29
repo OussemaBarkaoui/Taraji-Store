@@ -5,25 +5,40 @@ import * as Device from "expo-device";
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { isSupportChatVisible } from "@/features/support/lib/presence";
 import { pushTokensApi } from "./api/pushTokens.api";
 import { useNotificationsInbox } from "./store/notificationsInbox";
 
 /**
  * Show notifications while the app is in the foreground (otherwise the OS
  * suppresses them when the app is visible). Module-level so it's set once.
+ *
+ * Exception: an agent-reply push for a chat the user is *currently looking at*
+ * is suppressed (no banner / sound) — they already see the message via polling,
+ * so a banner would be redundant. It still lands in the inbox.
  */
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: true,
-  }),
+  handleNotification: async (notification) => {
+    const data = (notification.request.content.data ?? {}) as PushData;
+    const suppress = data.type === "support" && isSupportChatVisible();
+    return {
+      shouldShowBanner: !suppress,
+      shouldShowList: true,
+      shouldPlaySound: !suppress,
+      shouldSetBadge: true,
+    };
+  },
 });
 
 /** Shape of `data` we ship with every push from the backend. */
 type PushData = {
-  type?: "abandoned-cart" | "promo" | "order-update" | "event" | "loyalty";
+  type?:
+    | "abandoned-cart"
+    | "promo"
+    | "order-update"
+    | "event"
+    | "loyalty"
+    | "support";
   /** For type=promo (new collection), slug of the collection to open. */
   collectionSlug?: string;
   /** For type=order-update, the order id to open. */
@@ -32,6 +47,8 @@ type PushData = {
   eventSlug?: string;
   /** For type=loyalty, points awarded (display only). */
   points?: number;
+  /** For type=support, the ticket the agent replied on. */
+  ticketId?: string;
 };
 
 /**
@@ -275,6 +292,11 @@ function handleTap(
       return;
     case "loyalty":
       router.push("/rewards");
+      return;
+    case "support":
+      // Open the support chat; it rehydrates the active ticket and shows
+      // the agent's reply.
+      router.push("/support");
       return;
     default:
       // Unknown / generic push — open the app to home.

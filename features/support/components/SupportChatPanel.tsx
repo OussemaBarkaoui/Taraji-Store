@@ -17,6 +17,7 @@ import { useLanguage } from "@/shared/i18n/languageStore";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import { supportApi } from "@/features/support/api/support.api";
 import { threadStore } from "@/features/support/lib/threadStore";
+import { setSupportChatVisible } from "@/features/support/lib/presence";
 import type {
   ServerMessage,
   SupportMessage,
@@ -105,6 +106,12 @@ export default function SupportChatPanel({
     setMessages([]);
     if (userId) threadStore.set(userId, {});
   }, [userId]);
+
+  // Mark the chat as on-screen so agent-reply pushes don't banner over it.
+  useEffect(() => {
+    setSupportChatVisible(active);
+    return () => setSupportChatVisible(false);
+  }, [active]);
 
   // ── Hydrate on mount ──────────────────────────────────────────
   useEffect(() => {
@@ -276,6 +283,8 @@ export default function SupportChatPanel({
 
   const canSend = input.trim().length > 0 && !sending;
   const showTyping = sending && mode === "bot";
+  // Once a human has replied, drop the "an agent will follow up" notice.
+  const hasAdminReply = messages.some((m) => m.sender === "admin");
 
   return (
     <View style={s.screen}>
@@ -300,7 +309,14 @@ export default function SupportChatPanel({
       ) : (
         <KeyboardAvoidingView
           style={{ flex: 1 }}
-          behavior={Platform.OS === "ios" ? "padding" : undefined}
+          // Inside the popup (a Modal), Android doesn't auto-resize for the
+          // keyboard, so "padding" (driven by keyboard events) is needed to
+          // lift the composer. On the full screen, Android relies on the
+          // window resize instead.
+          behavior={
+            Platform.OS === "ios" ? "padding" : sheet ? "padding" : undefined
+          }
+          keyboardVerticalOffset={0}
         >
           <ScrollView
             ref={scrollRef}
@@ -350,7 +366,7 @@ export default function SupportChatPanel({
               </View>
             )}
 
-            {mode === "ticket" && (
+            {mode === "ticket" && !hasAdminReply && (
               <View style={s.ticketBanner}>
                 <Ionicons name="ticket-outline" size={scale(16)} color="#8a6d00" />
                 <Text style={s.ticketBannerText}>{t("support.ticketBanner")}</Text>

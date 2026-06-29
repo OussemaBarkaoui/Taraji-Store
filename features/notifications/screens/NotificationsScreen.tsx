@@ -64,6 +64,12 @@ const TYPE_VISUALS: Record<
     bg: "rgba(30,87,194,0.08)",
     label: "notifications.typeMatchDay",
   },
+  support: {
+    icon: "chatbubbles",
+    color: "#b07c00",
+    bg: "rgba(249,180,24,0.16)",
+    label: "notifications.typeSupport",
+  },
 };
 
 const DEFAULT_VISUAL = {
@@ -252,6 +258,9 @@ export default function NotificationsScreen() {
         return;
       case "loyalty":
         router.push("/rewards");
+        return;
+      case "support":
+        router.push("/support");
         return;
       case "event": {
         const slug = n.data?.eventSlug as string | undefined;
