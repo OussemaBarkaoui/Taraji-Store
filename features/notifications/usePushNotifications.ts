@@ -299,6 +299,13 @@ function trySendInlineReply(
   if (!userText || data.type !== "support" || !data.ticketId) return false;
 
   const ticketId = data.ticketId;
+
+  // Clear Android's "Direct Reply" progress spinner — it keeps spinning until
+  // the notification is dismissed/updated, even though the reply already sent.
+  Notifications.dismissNotificationAsync(
+    response.notification.request.identifier,
+  ).catch(() => {});
+
   const send = () => {
     supportApi.replyToTicket(ticketId, userText).catch(() => {
       /* best-effort — the message simply isn't sent if offline/expired */
