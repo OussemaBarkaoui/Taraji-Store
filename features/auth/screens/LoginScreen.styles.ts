@@ -143,7 +143,7 @@ export const LoginScreenStyles = StyleSheet.create({
   },
   subtitle: {
     fontSize: responsiveFontSize(14),
-    color: "rgba(245, 237, 224, 0.38)",
+    color: "rgba(245, 237, 224, 0.62)",
     marginBottom: verticalScale(20),
     letterSpacing: 0.2,
   },
@@ -191,6 +191,15 @@ export const LoginScreenStyles = StyleSheet.create({
     borderColor: "rgba(249, 180, 24, 0.55)",
     backgroundColor: "rgba(249, 180, 24, 0.05)",
   },
+  inputMismatch: {
+    borderColor: "rgba(231, 76, 60, 0.4)",
+    backgroundColor: "rgba(231, 76, 60, 0.04)",
+  },
+  errorText: {
+    fontSize: responsiveFontSize(11),
+    color: "#e74c3c",
+    marginTop: verticalScale(6),
+  },
   inputIcon: {
     marginRight: scale(10),
   },
@@ -217,33 +226,19 @@ export const LoginScreenStyles = StyleSheet.create({
     marginBottom: verticalScale(18),
     overflow: "hidden",
     shadowColor: "#f9b418",
-    shadowOffset: { width: 0, height: scale(8) },
-    shadowOpacity: 0.35,
-    shadowRadius: scale(16),
-    elevation: 10,
-  },
-  loginBtnSheen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: "50%",
-    backgroundColor: "rgba(255,255,255,0.15)",
+    shadowOffset: { width: 0, height: scale(4) },
+    shadowOpacity: 0.18,
+    shadowRadius: scale(8),
+    elevation: 4,
   },
   loginBtnText: {
     color: "#1a0a00",
-    fontSize: responsiveFontSize(14),
-    fontWeight: "800",
-    letterSpacing: 3,
-    marginRight: scale(10),
+    fontSize: responsiveFontSize(15),
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   loginBtnArrow: {
-    width: moderateScale(26),
-    height: moderateScale(26),
-    borderRadius: moderateScale(13),
-    backgroundColor: "rgba(26, 10, 0, 0.18)",
-    alignItems: "center",
-    justifyContent: "center",
+    marginLeft: scale(8),
   },
 
   // ── Divider ──────────────────────────────────────────
@@ -259,7 +254,7 @@ export const LoginScreenStyles = StyleSheet.create({
   },
   orText: {
     marginHorizontal: scale(12),
-    color: "rgba(255,255,255,0.25)",
+    color: "rgba(255,255,255,0.5)",
     fontSize: responsiveFontSize(11),
     fontWeight: "500",
   },
@@ -305,7 +300,7 @@ export const LoginScreenStyles = StyleSheet.create({
   },
   footerText: {
     fontSize: responsiveFontSize(13),
-    color: "rgba(255,255,255,0.3)",
+    color: "rgba(255,255,255,0.55)",
   },
   footerLink: {
     fontSize: responsiveFontSize(13),

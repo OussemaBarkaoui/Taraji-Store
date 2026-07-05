@@ -100,4 +100,7 @@ export type CheckoutInput = {
 
 export type OrdersListResponse = {
   items: Order[];
+  total: number;
+  limit: number;
+  offset: number;
 };

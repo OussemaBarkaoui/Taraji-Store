@@ -7,6 +7,7 @@ import axios, {
 } from "axios";
 import { useAuthStore } from "../store/authStore";
 import type { AuthTokens } from "../types/auth";
+import i18n from "@/shared/i18n";
 
 export const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL;
 
@@ -66,7 +67,7 @@ const normalizeError = (err: unknown): ApiError => {
     if (axiosErr.code === "ECONNABORTED") {
       return new ApiError({
         kind: "timeout",
-        message: "The request took too long. Please try again.",
+        message: i18n.t("api.timeoutMsg"),
         code: axiosErr.code,
         original: err,
       });
@@ -75,7 +76,7 @@ const normalizeError = (err: unknown): ApiError => {
     if (!axiosErr.response) {
       return new ApiError({
         kind: "network",
-        message: "Can't reach the server. Check your connection.",
+        message: i18n.t("api.networkMsg"),
         code: axiosErr.code,
         original: err,
       });
@@ -92,9 +93,12 @@ const normalizeError = (err: unknown): ApiError => {
 
     return new ApiError({
       kind: kindFromStatus(status ?? 0),
+      // Server-provided messages (validation errors, business rules) pass
+      // through as-is — the backend doesn't localize them. Only the generic
+      // fallback (no server message at all) uses the localized string.
       message: Array.isArray(serverMessage)
         ? serverMessage.join(", ")
-        : String(serverMessage ?? "Something went wrong."),
+        : String(serverMessage ?? i18n.t("api.unknownMsg")),
       status,
       code: axiosErr.code,
       data: axiosErr.response.data,
@@ -104,7 +108,7 @@ const normalizeError = (err: unknown): ApiError => {
 
   return new ApiError({
     kind: "unknown",
-    message: (err as Error)?.message ?? "Something went wrong.",
+    message: (err as Error)?.message ?? i18n.t("api.unknownMsg"),
     original: err,
   });
 };
@@ -146,6 +150,21 @@ const toast = (opts: Parameters<ToastFn>[0]) => {
     toastHandler?.(opts);
   } catch {
     /* never let toast break the pipeline */
+  }
+};
+
+const titleForErrorKind = (kind: ApiErrorKind): string => {
+  switch (kind) {
+    case "offline":
+      return i18n.t("api.offlineTitle");
+    case "network":
+      return i18n.t("api.connectionProblem");
+    case "timeout":
+      return i18n.t("api.requestTimedOut");
+    case "server":
+      return i18n.t("api.serverError");
+    default:
+      return i18n.t("api.somethingWrong");
   }
 };
 
@@ -206,7 +225,7 @@ apiClient.interceptors.request.use(async (config) => {
     if (!online) {
       throw new ApiError({
         kind: "offline",
-        message: "You're offline. Check your internet connection.",
+        message: i18n.t("api.offlineMsg"),
       });
     }
   }
@@ -251,20 +270,26 @@ const performRefresh = async (): Promise<string> => {
   return data.accessToken;
 };
 
+// Concurrent requests (e.g. /auth/me, orders, favorites firing in parallel on
+// app open) can all 401 from the same dead session within milliseconds of
+// each other. Without this guard, each one independently calls forceLogout,
+// redundantly clearing the store and re-triggering the redirect.
+let lastForceLogoutAt = 0;
+const FORCE_LOGOUT_DEBOUNCE_MS = 3000;
+
 /**
  * Forced logout — triggered when the server rejects the session (401, bad
- * refresh, revoked token). Clears store, shows a warning toast, fires the
- * onUnauthorized handler so the router can redirect to /auth/login.
+ * refresh, revoked token). Clears store and fires the onUnauthorized handler
+ * so the router can redirect to /auth/login. No toast: a customer doesn't
+ * know or care what a "session" is — silently landing them back on the
+ * login screen is the least confusing outcome.
  */
-const forceLogout = (reason?: string) => {
+const forceLogout = () => {
+  const now = Date.now();
+  if (now - lastForceLogoutAt < FORCE_LOGOUT_DEBOUNCE_MS) return;
+  lastForceLogoutAt = now;
+
   useAuthStore.getState().clear();
-  toast({
-    kind: "warning",
-    title: "Session expired",
-    message: reason ?? "For your security, please sign in again.",
-    icon: "🔒",
-    durationMs: 4500,
-  });
   try {
     onUnauthorizedHandler?.();
   } catch {
@@ -279,8 +304,10 @@ const forceLogout = (reason?: string) => {
 export const showLogoutToast = (firstName?: string) => {
   toast({
     kind: "success",
-    title: firstName ? `See you soon, ${firstName}` : "Signed out",
-    message: "You've been safely logged out.",
+    title: firstName
+      ? i18n.t("auth.seeYouSoon", { name: firstName })
+      : i18n.t("auth.signedOut"),
+    message: i18n.t("auth.loggedOutMsg"),
     icon: "👋",
     durationMs: 3000,
   });
@@ -299,7 +326,7 @@ apiClient.interceptors.response.use(
   async (error: unknown) => {
    
     if (error instanceof ApiError) {
-      toast({ kind: "error", title: "Offline", message: error.message });
+      toast({ kind: "error", title: titleForErrorKind(error.kind), message: error.message });
       return Promise.reject(error);
     }
 
@@ -355,14 +382,14 @@ apiClient.interceptors.response.use(
         }
         return apiClient(original);
       } catch (refreshErr) {
-        forceLogout("Please sign in again to continue.");
+        forceLogout();
         return Promise.reject(normalizeError(refreshErr));
       }
     }
 
    
     if (status === 401 && !isAuthEndpoint) {
-      forceLogout("Please sign in again to continue.");
+      forceLogout();
     }
 
     const normalized = normalizeError(error);
@@ -376,14 +403,7 @@ apiClient.interceptors.response.use(
     if (shouldToast) {
       toast({
         kind: "error",
-        title:
-          normalized.kind === "network"
-            ? "Connection problem"
-            : normalized.kind === "timeout"
-              ? "Request timed out"
-              : normalized.kind === "server"
-                ? "Server error"
-                : "Something went wrong",
+        title: titleForErrorKind(normalized.kind),
         message: normalized.message,
       });
     }

@@ -4,8 +4,11 @@ import {
   Animated,
   StyleSheet,
   Text,
+  TouchableOpacity,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import { COLORS } from "@/features/order/data/OrderConstants";
@@ -59,6 +62,7 @@ export function Leaderboard() {
   // signup bonus and any past orders always show. Users can opt into the
   // windowed views via the period selector.
   const { t } = useTranslation();
+  const router = useRouter();
   const [period, setPeriod] = useState<LoyaltyPeriod>("all-time");
   const { data, isLoading } = useLeaderboard(period);
   const { data: myRank } = useMyRank(period);
@@ -67,8 +71,13 @@ export function Leaderboard() {
     toDisplay(e, t("leaderboard.supporter")),
   );
   const top3 = entries.slice(0, 3);
-  const rest = entries.filter((e) => e.rank > 3 && !e.isCurrentUser);
+  // Cap the preview at 5 supporters total (podium 3 + 2 rows). The rest live
+  // on the full "See all" screen.
+  const rest = entries
+    .filter((e) => e.rank > 3 && !e.isCurrentUser)
+    .slice(0, 2);
   const me = entries.find((e) => e.isCurrentUser);
+  const hasMore = entries.length > 5;
 
   const podiumOrder: (DisplayEntry | undefined)[] = [
     top3[1],
@@ -261,6 +270,23 @@ export function Leaderboard() {
                 </View>
                 <LeaderRow entry={me} index={rest.length + 1} />
               </>
+            )}
+
+            {hasMore && (
+              <TouchableOpacity
+                style={styles.seeAllBtn}
+                activeOpacity={0.85}
+                onPress={() =>
+                  router.push({ pathname: "/leaderboard", params: { period } })
+                }
+              >
+                <Text style={styles.seeAllBtnText}>{t("common.seeAll")}</Text>
+                <Ionicons
+                  name="arrow-forward"
+                  size={scale(15)}
+                  color={COLORS.GOLD}
+                />
+              </TouchableOpacity>
             )}
           </View>
         )}

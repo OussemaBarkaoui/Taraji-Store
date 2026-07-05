@@ -175,6 +175,29 @@ export default function ProfileScreen() {
         },
       ],
     },
+    {
+      title: t("legal.section"),
+      items: [
+        {
+          icon: "cube-outline",
+          label: t("legal.shipping"),
+          subtitle: t("legal.shippingSub"),
+          onPress: () => router.push("/legal/shipping"),
+        },
+        {
+          icon: "shield-checkmark-outline",
+          label: t("legal.privacy"),
+          subtitle: t("legal.privacySub"),
+          onPress: () => router.push("/legal/privacy"),
+        },
+        {
+          icon: "document-text-outline",
+          label: t("legal.terms"),
+          subtitle: t("legal.termsSub"),
+          onPress: () => router.push("/legal/terms"),
+        },
+      ],
+    },
   ];
 
   return (

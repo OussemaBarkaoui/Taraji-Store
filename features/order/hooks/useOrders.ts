@@ -1,16 +1,18 @@
 import {
+  useInfiniteQuery,
   useMutation,
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
 import { ApiError } from "@/features/auth/api/client";
 import { cartKey } from "@/features/cart/context/CartContext";
-import { ordersApi } from "../api/orders.api";
+import { ordersApi, ORDERS_PAGE_SIZE } from "../api/orders.api";
 import type { CheckoutInput, Order } from "../types";
 
 export const orderKeys = {
   all: ["orders"] as const,
   list: ["orders", "list"] as const,
+  infinite: ["orders", "infinite"] as const,
   byId: (id: string) => ["orders", "byId", id] as const,
 };
 
@@ -23,11 +25,37 @@ const skipRetryOn4xx = (failureCount: number, error: unknown) => {
   return failureCount < 1;
 };
 
-/** Current user's order history. */
+/**
+ * Current user's order history (first 100). Powers the home "Recent orders"
+ * rail and profile stats. The full My Orders screen uses `useInfiniteOrders`.
+ */
 export const useOrders = () =>
   useQuery({
     queryKey: orderKeys.list,
     queryFn: () => ordersApi.list(),
+    staleTime: 1000 * 60,
+    retry: skipRetryOn4xx,
+  });
+
+/**
+ * Paginated order history for the My Orders screen. Fetches one page at a time
+ * and exposes `fetchNextPage` for infinite scroll, so a customer with hundreds
+ * of orders never loads or renders them all at once.
+ *
+ *   const q = useInfiniteOrders();
+ *   const orders = q.data?.pages.flatMap((p) => p.items) ?? [];
+ *   // FlatList onEndReached → q.hasNextPage && q.fetchNextPage()
+ */
+export const useInfiniteOrders = () =>
+  useInfiniteQuery({
+    queryKey: orderKeys.infinite,
+    queryFn: ({ pageParam }) =>
+      ordersApi.listPage({ limit: ORDERS_PAGE_SIZE, offset: pageParam }),
+    initialPageParam: 0,
+    getNextPageParam: (lastPage) => {
+      const loaded = lastPage.offset + lastPage.items.length;
+      return loaded < lastPage.total ? loaded : undefined;
+    },
     staleTime: 1000 * 60,
     retry: skipRetryOn4xx,
   });
@@ -56,6 +84,7 @@ export const useCancelOrder = () => {
     onSuccess: (order: Order) => {
       qc.setQueryData(orderKeys.byId(order._id), order);
       qc.invalidateQueries({ queryKey: orderKeys.list });
+      qc.invalidateQueries({ queryKey: orderKeys.infinite });
     },
   });
 };
@@ -77,6 +106,7 @@ export const useCheckout = () => {
       qc.setQueryData(cartKey, undefined);
       qc.invalidateQueries({ queryKey: cartKey });
       qc.invalidateQueries({ queryKey: orderKeys.list });
+      qc.invalidateQueries({ queryKey: orderKeys.infinite });
       // Seed the byId cache with the freshly-returned order.
       qc.setQueryData(orderKeys.byId(order._id), order);
     },

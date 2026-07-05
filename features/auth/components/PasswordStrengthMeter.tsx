@@ -1,4 +1,5 @@
 import { Text, View } from "react-native";
+import { useTranslation } from "react-i18next";
 
 type Props = {
   styles: {
@@ -10,7 +11,7 @@ type Props = {
   password: string;
 };
 
-const LABELS = ["", "Weak", "Fair", "Good", "Strong"];
+const LABEL_KEYS = ["", "auth.strengthWeak", "auth.strengthFair", "auth.strengthGood", "auth.strengthStrong"];
 const COLORS = ["", "#e74c3c", "#f39c12", "#3498db", "#2ecc71"];
 
 export const getPasswordStrength = (p: string) => {
@@ -24,9 +25,10 @@ export const getPasswordStrength = (p: string) => {
 };
 
 export default function PasswordStrengthMeter({ styles, password }: Props) {
+  const { t } = useTranslation();
   if (password.length === 0) return null;
   const strength = getPasswordStrength(password);
-  const strengthLabel = LABELS[strength];
+  const strengthLabel = strength > 0 ? t(LABEL_KEYS[strength]) : "";
   const strengthColor = COLORS[strength];
 
   return (

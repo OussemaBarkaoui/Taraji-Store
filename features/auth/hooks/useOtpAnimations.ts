@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { Animated, Keyboard, Platform } from "react-native";
+import { Animated } from "react-native";
 
 export function useOtpAnimations() {
   const fadeAnim    = useRef(new Animated.Value(0)).current;
@@ -9,7 +9,6 @@ export function useOtpAnimations() {
   const otpOpacity  = useRef(new Animated.Value(0)).current;
   const btnSlide    = useRef(new Animated.Value(40)).current;
   const btnOpacity  = useRef(new Animated.Value(0)).current;
-  const keyboardShift = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     Animated.sequence([
@@ -27,30 +26,6 @@ export function useOtpAnimations() {
         Animated.timing(btnSlide,   { toValue: 0, duration: 350, useNativeDriver: true }),
       ]),
     ]).start();
-
-    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const onShow = Keyboard.addListener(showEvent, (e) => {
-      Animated.timing(keyboardShift, {
-        toValue: -(e.endCoordinates.height * 0.35),
-        duration: Platform.OS === "ios" ? e.duration || 260 : 200,
-        useNativeDriver: true,
-      }).start();
-    });
-
-    const onHide = Keyboard.addListener(hideEvent, (e) => {
-      Animated.timing(keyboardShift, {
-        toValue: 0,
-        duration: Platform.OS === "ios" ? e.duration || 260 : 200,
-        useNativeDriver: true,
-      }).start();
-    });
-
-    return () => {
-      onShow.remove();
-      onHide.remove();
-    };
   }, []);
 
   return {
@@ -69,9 +44,6 @@ export function useOtpAnimations() {
     ctaAnimStyle: {
       opacity: btnOpacity,
       transform: [{ translateY: btnSlide }],
-    },
-    keyboardShiftStyle: {
-      transform: [{ translateY: keyboardShift }],
     },
   };
 }

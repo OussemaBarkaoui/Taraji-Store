@@ -17,7 +17,8 @@ export const orderTabsStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
-    gap: scale(6),
+    gap: scale(5),
+    paddingHorizontal: scale(4),
     paddingVertical: verticalScale(11),
     borderRadius: scale(11),
   },
@@ -30,10 +31,12 @@ export const orderTabsStyles = StyleSheet.create({
     elevation: 3,
   },
   tabText: {
+    flexShrink: 1,
     fontSize: scale(12),
     fontWeight: "800",
     color: "#888",
-    letterSpacing: 0.3,
+    letterSpacing: 0.2,
+    textAlign: "center",
   },
   tabTextActive: {
     color: COLORS.GOLD,

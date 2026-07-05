@@ -43,16 +43,24 @@ export const recentOrdersStyles = StyleSheet.create({
   txCard: {
     gap: verticalScale(12),
   },
-  txRow: {
+  // Each order is its own elevated card with a status-colored left stripe.
+  card: {
+    flexDirection: "row",
+    alignItems: "stretch",
     backgroundColor: COLORS.WHITE,
     borderRadius: scale(18),
-    paddingVertical: verticalScale(14),
-    paddingHorizontal: scale(14),
+    overflow: "hidden",
     elevation: 2,
     shadowColor: "#000",
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.07,
     shadowRadius: 8,
+  },
+  accent: { width: scale(5) },
+  cardInner: {
+    flex: 1,
+    paddingVertical: verticalScale(14),
+    paddingHorizontal: scale(14),
   },
   txMain: {
     flexDirection: "row",
@@ -97,23 +105,25 @@ export const recentOrdersStyles = StyleSheet.create({
     backgroundColor: "#f1f1f1",
     marginTop: verticalScale(12),
   },
+  // Slim full-width action — light gold tint so it complements the card
+  // instead of a heavy black slab floating to one side.
   buyAgainBtn: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: scale(6),
-    alignSelf: "flex-end",
+    alignSelf: "stretch",
     marginTop: verticalScale(10),
-    paddingVertical: verticalScale(8),
-    paddingHorizontal: scale(16),
-    borderRadius: scale(12),
-    backgroundColor: COLORS.HEADER,
-    minWidth: scale(118),
+    paddingVertical: verticalScale(9),
+    borderRadius: scale(10),
+    backgroundColor: COLORS.GOLD_BG,
+    borderWidth: 1,
+    borderColor: "rgba(249,180,24,0.55)",
   },
   buyAgainText: {
-    fontSize: scale(12),
+    fontSize: scale(12.5),
     fontWeight: "800",
-    color: COLORS.GOLD,
+    color: COLORS.DARK_RED,
     letterSpacing: 0.3,
   },
   txInfo: { flex: 1 },

@@ -5,6 +5,7 @@ import { Animated, Image, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 import { scale } from "@/shared/utils/responsive";
 import { resolveColorHex } from "@/shared/constants/Colors";
+import { stockLabelText } from "@/features/product/lib/stock";
 import { productCardStyles as s } from "./ProductCard.styles";
 
 /* ── Badge variants ── */
@@ -148,7 +149,9 @@ export default function ProductCard({
             return (
               <View style={[s.stockBadge, { borderColor: tone.border }]}>
                 <View style={[s.stockDot, { backgroundColor: tone.dot }]} />
-                <Text style={[s.stockText, { color: tone.text }]}>{stockLabel}</Text>
+                <Text style={[s.stockText, { color: tone.text }]}>
+                  {stockLabelText(stockLabel, t)}
+                </Text>
               </View>
             );
           })() : null}

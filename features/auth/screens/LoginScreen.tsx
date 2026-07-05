@@ -5,14 +5,19 @@ import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuthBackground from "@/features/auth/components/AuthBackground";
 import { showAlert } from "@/shared/components/ConfirmDialog";
+import { showToast } from "@/shared/components/Toast";
 import AuthDivider from "@/features/auth/components/AuthDivider";
 import AuthFooterLink from "@/features/auth/components/AuthFooterLink";
 import AuthGoogleButton from "@/features/auth/components/AuthGoogleButton";
@@ -21,37 +26,51 @@ import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
 import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import { useLoginAnimations } from "@/features/auth/hooks/useLoginAnimations";
 import { useLogin } from "@/features/auth/hooks/useAuth";
+import { isValidEmail } from "@/features/auth/lib/validation";
 import { moderateScale } from "@/shared/utils/responsive";
 import { LoginScreenStyles as styles } from "./LoginScreen.styles";
+
+type FieldErrors = { email?: string; password?: string };
 
 export default function LoginScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [email, setEmail]               = useState("");
   const [password, setPassword]         = useState("");
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [emailFocused, setEmailFocused]       = useState(false);
   const [passwordFocused, setPasswordFocused] = useState(false);
+  const [errors, setErrors]             = useState<FieldErrors>({});
 
   const {
     logoAnimStyle,
     headingAnimStyle,
     formAnimStyle,
     ctaAnimStyle,
-    keyboardShiftStyle,
   } = useLoginAnimations();
 
   const { mutate: login, isPending } = useLogin();
 
+  const handleGoogleComingSoon = () => {
+    showToast({
+      kind: "info",
+      title: t("auth.googleComingSoonTitle"),
+      message: t("auth.googleComingSoonMsg"),
+    });
+  };
+
   const handleLogin = () => {
-    if (!email.trim() || !password) {
-      showAlert({
-        title: t("auth.missingFields"),
-        message: t("auth.missingLoginMsg"),
-        tone: "warning",
-      });
+    const nextErrors: FieldErrors = {};
+    if (!email.trim()) nextErrors.email = t("auth.emailRequired");
+    else if (!isValidEmail(email)) nextErrors.email = t("auth.emailInvalid");
+    if (!password) nextErrors.password = t("auth.passwordRequired");
+
+    if (nextErrors.email || nextErrors.password) {
+      setErrors(nextErrors);
       return;
     }
+    setErrors({});
     login(
       { email: email.trim(), password },
       {
@@ -72,13 +91,21 @@ export default function LoginScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.root}>
+    <View style={styles.root}>
 
-        <AuthBackground styles={styles} />
+      <AuthBackground styles={styles} />
 
-        {/* ── Shifting content ── */}
-        <Animated.View style={[styles.content, keyboardShiftStyle]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={[styles.content, { flexGrow: 1, flex: undefined }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+          <View style={{ height: insets.top }} />
 
           {/* Logo */}
           <Animated.View style={[styles.logoWrapper, logoAnimStyle]}>
@@ -103,10 +130,14 @@ export default function LoginScreen() {
               onFocus={() => setEmailFocused(true)}
               onBlur={() => setEmailFocused(false)}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => {
+                setEmail(v);
+                if (errors.email) setErrors((e) => ({ ...e, email: undefined }));
+              }}
               placeholder="you@example.com"
               keyboardType="email-address"
               autoCapitalize="none"
+              error={errors.email}
             />
 
             {/* Password */}
@@ -118,13 +149,22 @@ export default function LoginScreen() {
               onFocus={() => setPasswordFocused(true)}
               onBlur={() => setPasswordFocused(false)}
               value={password}
-              onChangeText={setPassword}
+              onChangeText={(v) => {
+                setPassword(v);
+                if (errors.password) setErrors((e) => ({ ...e, password: undefined }));
+              }}
               placeholder="••••••••"
               secureTextEntry={!passwordVisible}
               flexInput
               wrapperStyle={{ marginBottom: 0 }}
+              error={errors.password}
               labelRight={
-                <TouchableOpacity onPress={() => router.push("/auth/forgotPassword")}>
+                <TouchableOpacity
+                  onPress={() => router.push("/auth/forgotPassword")}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="link"
+                  accessibilityLabel={t("auth.forgot")}
+                >
                   <Text style={styles.forgotText}>{t("auth.forgot")}</Text>
                 </TouchableOpacity>
               }
@@ -132,11 +172,15 @@ export default function LoginScreen() {
                 <TouchableOpacity
                   onPress={() => setPasswordVisible(!passwordVisible)}
                   style={styles.eyeBtn}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={passwordVisible ? t("auth.hidePassword") : t("auth.showPassword")}
+                  accessibilityState={{ expanded: passwordVisible }}
                 >
                   <Ionicons
                     name={passwordVisible ? "eye-off-outline" : "eye-outline"}
                     size={moderateScale(18)}
-                    color="#555"
+                    color={passwordFocused ? "#f9b418" : "#8a8a8a"}
                   />
                 </TouchableOpacity>
               }
@@ -152,14 +196,13 @@ export default function LoginScreen() {
               onPress={handleLogin}
               loading={isPending}
               containerStyle={styles.loginBtn}
-              sheenStyle={styles.loginBtnSheen}
               textStyle={styles.loginBtnText}
               arrowStyle={styles.loginBtnArrow}
             />
 
             <AuthDivider styles={styles} label={t("auth.orContinue")} />
 
-            <AuthGoogleButton styles={styles} />
+            <AuthGoogleButton styles={styles} onPress={handleGoogleComingSoon} />
 
             <AuthFooterLink
               styles={styles}
@@ -169,9 +212,12 @@ export default function LoginScreen() {
             />
 
           </Animated.View>
-        </Animated.View>
 
-      </View>
-    </TouchableWithoutFeedback>
+          <View style={{ height: insets.bottom }} />
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+
+    </View>
   );
 }

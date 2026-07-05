@@ -25,6 +25,18 @@ import { recentOrdersStyles as styles } from "./RecentOrders.styles";
 
 const MAX_RECENT = 6;
 
+const STATUS_ICON: Record<string, keyof typeof Ionicons.glyphMap> = {
+  pending: "time-outline",
+  confirmed: "checkmark-circle",
+  preparing: "cube",
+  shipped: "car",
+  delivered: "bag-check",
+  cancelled: "close-circle",
+  refunded: "arrow-undo",
+};
+const statusIcon = (st?: string): keyof typeof Ionicons.glyphMap =>
+  STATUS_ICON[st ?? "pending"] ?? "ellipse";
+
 type Props = {
   /**
    * When true (the dedicated "My Orders" tab), render a friendly empty state
@@ -163,17 +175,19 @@ export function RecentOrders({ standalone = false }: Props) {
           const extraCount = distinctCount - 1;
 
           return (
-            <View key={order._id} style={styles.txRow}>
-              <TouchableOpacity
-                style={styles.txMain}
-                activeOpacity={0.7}
-                onPress={() =>
-                  router.push({
-                    pathname: "/order/[id]",
-                    params: { id: order._id },
-                  })
-                }
-              >
+            <View key={order._id} style={styles.card}>
+              <View style={[styles.accent, { backgroundColor: tone.fg }]} />
+              <View style={styles.cardInner}>
+                <TouchableOpacity
+                  style={styles.txMain}
+                  activeOpacity={0.7}
+                  onPress={() =>
+                    router.push({
+                      pathname: "/order/[id]",
+                      params: { id: order._id },
+                    })
+                  }
+                >
                 <View style={styles.txImageWrap}>
                   {thumbnail ? (
                     <Image
@@ -209,8 +223,10 @@ export function RecentOrders({ standalone = false }: Props) {
                   <View
                     style={[styles.statusBadge, { backgroundColor: tone.bg }]}
                   >
-                    <View
-                      style={[styles.statusDot, { backgroundColor: tone.fg }]}
+                    <Ionicons
+                      name={statusIcon(order.orderStatus)}
+                      size={scale(11)}
+                      color={tone.fg}
                     />
                     <Text style={[styles.statusText, { color: tone.fg }]}>
                       {t(tone.label)}
@@ -225,13 +241,7 @@ export function RecentOrders({ standalone = false }: Props) {
                     {formatOrderDate(order.createdAt, t)}
                   </Text>
                 </View>
-                <Ionicons
-                  name="chevron-forward"
-                  size={scale(16)}
-                  color="#ccc"
-                  style={styles.txChevron}
-                />
-              </TouchableOpacity>
+                </TouchableOpacity>
 
               <View style={styles.txDivider} />
 
@@ -243,18 +253,19 @@ export function RecentOrders({ standalone = false }: Props) {
                 onPress={() => handleBuyAgain(order)}
               >
                 {isReordering ? (
-                  <ActivityIndicator size="small" color={COLORS.GOLD} />
+                  <ActivityIndicator size="small" color={COLORS.DARK_RED} />
                 ) : (
                   <>
                     <Ionicons
                       name="refresh"
                       size={scale(14)}
-                      color={COLORS.GOLD}
+                      color={COLORS.DARK_RED}
                     />
                     <Text style={styles.buyAgainText}>{t("orders.buyAgain")}</Text>
                   </>
                 )}
-              </TouchableOpacity>
+                </TouchableOpacity>
+              </View>
             </View>
           );
         })}

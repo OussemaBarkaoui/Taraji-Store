@@ -5,6 +5,9 @@ import type {
   OrdersListResponse,
 } from "../types";
 
+/** Page size for the infinite "My Orders" list. */
+export const ORDERS_PAGE_SIZE = 20;
+
 /**
  * Checkout + order endpoints. All require auth.
  *
@@ -20,13 +23,25 @@ export const ordersApi = {
     return data;
   },
 
-  /** Customer's own order history. Backend paginates (default 20); request the
-   *  max so the history view isn't silently capped. */
+  /** Customer's own order history (first 100). Used for the home "Recent
+   *  orders" rail, profile stats, etc. — callers that only need a quick count
+   *  or a short slice. The full screen uses `listPage` (infinite scroll). */
   list: async (): Promise<Order[]> => {
     const { data } = await apiClient.get<OrdersListResponse>("/orders", {
       params: { limit: 100 },
     });
     return data.items;
+  },
+
+  /** One page of the order history — drives the infinite "My Orders" list. */
+  listPage: async (params: {
+    limit: number;
+    offset: number;
+  }): Promise<OrdersListResponse> => {
+    const { data } = await apiClient.get<OrdersListResponse>("/orders", {
+      params,
+    });
+    return data;
   },
 
   /**

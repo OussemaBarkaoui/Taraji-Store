@@ -205,7 +205,7 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
   },
   helper: {
     fontSize: responsiveFontSize(14),
-    color: "rgba(245, 237, 224, 0.38)",
+    color: "rgba(245, 237, 224, 0.62)",
     marginBottom: verticalScale(28),
     letterSpacing: 0.2,
     lineHeight: responsiveFontSize(22),
@@ -250,14 +250,31 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
     borderColor: "rgba(249, 180, 24, 0.7)",
     backgroundColor: "rgba(249, 180, 24, 0.06)",
   },
+  otpBoxError: {
+    borderColor: "rgba(231, 76, 60, 0.5)",
+    backgroundColor: "rgba(231, 76, 60, 0.06)",
+  },
+  otpErrorText: {
+    fontSize: responsiveFontSize(11),
+    color: "#e74c3c",
+    textAlign: "center",
+    marginTop: -verticalScale(8),
+    marginBottom: verticalScale(14),
+  },
   otpInput: {
-    width: "100%",
-    height: "100%",
+    // No width/height — the parent otpBox centers the glyph. A full-size
+    // Text here would top-align the digit inside the box.
     textAlign: "center",
     fontSize: responsiveFontSize(22),
     fontWeight: "800",
     color: "#f9b418",
     backgroundColor: "transparent",
+  },
+  otpHiddenInput: {
+    position: "absolute",
+    width: 1,
+    height: 1,
+    opacity: 0,
   },
   filledDot: {
     position: "absolute",
@@ -273,7 +290,7 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
   },
   resendText: {
     fontSize: responsiveFontSize(13),
-    color: "rgba(255,255,255,0.3)",
+    color: "rgba(255,255,255,0.55)",
   },
   resendLink: {
     fontSize: responsiveFontSize(13),
@@ -293,33 +310,19 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
     marginBottom: verticalScale(14),
     overflow: "hidden",
     shadowColor: "#f9b418",
-    shadowOffset: { width: 0, height: scale(8) },
-    shadowOpacity: 0.35,
-    shadowRadius: scale(16),
-    elevation: 10,
-  },
-  verifyBtnSheen: {
-    position: "absolute",
-    top: 0,
-    left: 0,
-    right: 0,
-    height: "50%",
-    backgroundColor: "rgba(255,255,255,0.15)",
+    shadowOffset: { width: 0, height: scale(4) },
+    shadowOpacity: 0.18,
+    shadowRadius: scale(8),
+    elevation: 4,
   },
   verifyBtnText: {
     color: "#1a0a00",
-    fontSize: responsiveFontSize(14),
-    fontWeight: "800",
-    letterSpacing: 3,
-    marginRight: scale(10),
+    fontSize: responsiveFontSize(15),
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   verifyBtnArrow: {
-    width: moderateScale(26),
-    height: moderateScale(26),
-    borderRadius: moderateScale(13),
-    backgroundColor: "rgba(26, 10, 0, 0.18)",
-    alignItems: "center",
-    justifyContent: "center",
+    marginLeft: scale(8),
   },
   backBtn: {
     flexDirection: "row",

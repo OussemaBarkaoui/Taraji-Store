@@ -1,10 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import {
-  ActivityIndicator,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { ActivityIndicator, Platform, Pressable, Text } from "react-native";
 
 import { moderateScale } from "@/shared/utils/responsive";
 
@@ -13,7 +8,6 @@ type Props = {
   onPress: () => void;
   loading?: boolean;
   containerStyle: any;
-  sheenStyle: any;
   textStyle: any;
   arrowStyle: any;
   iconName?: keyof typeof Ionicons.glyphMap;
@@ -24,29 +18,38 @@ export default function AuthSubmitButton({
   onPress,
   loading,
   containerStyle,
-  sheenStyle,
   textStyle,
   arrowStyle,
   iconName = "arrow-forward",
 }: Props) {
   return (
-    <TouchableOpacity
-      activeOpacity={0.88}
-      style={containerStyle}
+    <Pressable
+      style={({ pressed }) => [
+        containerStyle,
+        pressed && !loading && Platform.OS === "ios"
+          ? { opacity: 0.85, transform: [{ scale: 0.98 }] }
+          : null,
+      ]}
+      android_ripple={{ color: "rgba(0,0,0,0.15)" }}
       onPress={onPress}
       disabled={loading}
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled: !!loading, busy: !!loading }}
     >
-      <View style={sheenStyle} />
       {loading ? (
         <ActivityIndicator color="#1a0a00" />
       ) : (
         <>
           <Text style={textStyle}>{label}</Text>
-          <View style={arrowStyle}>
-            <Ionicons name={iconName} size={moderateScale(16)} color="#1a0a00" />
-          </View>
+          <Ionicons
+            name={iconName}
+            size={moderateScale(17)}
+            color="#1a0a00"
+            style={arrowStyle}
+          />
         </>
       )}
-    </TouchableOpacity>
+    </Pressable>
   );
 }

@@ -21,7 +21,12 @@ export const notificationsStyles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  headerTitle: { fontSize: scale(20), fontWeight: "800", color: "#fff" },
+  headerTitle: {
+    fontSize: scale(20),
+    fontWeight: "800",
+    color: "#fff",
+    flexShrink: 1,
+  },
   unreadBadge: {
     backgroundColor: "#f9b418",
     borderRadius: scale(10),
@@ -37,6 +42,7 @@ export const notificationsStyles = StyleSheet.create({
     fontSize: scale(12),
     fontWeight: "700",
     color: "#f9b418",
+    flexShrink: 0,
   },
 
   scroll: {

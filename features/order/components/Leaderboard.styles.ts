@@ -106,6 +106,23 @@ export const leaderboardStyles = StyleSheet.create({
     marginBottom: verticalScale(10),
     marginLeft: scale(4),
   },
+  seeAllBtn: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: scale(6),
+    marginTop: verticalScale(8),
+    marginHorizontal: scale(2),
+    paddingVertical: verticalScale(12),
+    borderRadius: scale(12),
+    backgroundColor: COLORS.HEADER,
+  },
+  seeAllBtnText: {
+    fontSize: scale(13),
+    fontWeight: "800",
+    color: COLORS.GOLD,
+    letterSpacing: 0.3,
+  },
   row: {
     flexDirection: "row",
     alignItems: "center",

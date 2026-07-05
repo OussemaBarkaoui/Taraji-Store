@@ -1,9 +1,13 @@
 import { useEffect, useRef } from "react";
 import { Animated, Keyboard, Platform } from "react-native";
-import { vh, vw, verticalScale } from "@/shared/utils/responsive";
+import { vw, verticalScale } from "@/shared/utils/responsive";
 
-const LOGO_HEIGHT   = vh(16);
-const HEADING_HEIGHT = vh(13);
+// Collapse caps are MAX heights, not fixed heights: the containers animate
+// maxHeight 0 ↔ cap, so open content self-sizes and never clips. The logo
+// block's content is width-driven (badge is vw(28)), so its cap must be
+// width-derived too — a vh() cap clips on wide/short screens.
+const LOGO_MAX_HEIGHT    = vw(28) + verticalScale(60);
+const HEADING_MAX_HEIGHT = verticalScale(130);
 
 export function useRegisterAnimations() {
   // ── Entrance (native driver) ──────────────────────────
@@ -15,10 +19,10 @@ export function useRegisterAnimations() {
   const btnSlide    = useRef(new Animated.Value(40)).current;
   const btnOpacity  = useRef(new Animated.Value(0)).current;
 
-  // ── Keyboard collapse (useNativeDriver: FALSE — animates height) ──
-  const logoHeight    = useRef(new Animated.Value(LOGO_HEIGHT)).current;
+  // ── Keyboard collapse (useNativeDriver: FALSE — animates maxHeight) ──
+  const logoHeight    = useRef(new Animated.Value(LOGO_MAX_HEIGHT)).current;
   const logoOpacity   = useRef(new Animated.Value(1)).current;
-  const headingHeight = useRef(new Animated.Value(HEADING_HEIGHT)).current;
+  const headingHeight = useRef(new Animated.Value(HEADING_MAX_HEIGHT)).current;
   const headingOpacity = useRef(new Animated.Value(1)).current;
 
   useEffect(() => {
@@ -56,9 +60,9 @@ export function useRegisterAnimations() {
     const onHide = Keyboard.addListener(hideEvent, (e) => {
       const dur = Platform.OS === "ios" ? e.duration || 260 : 220;
       Animated.parallel([
-        Animated.timing(logoHeight,    { toValue: LOGO_HEIGHT,    duration: dur, useNativeDriver: false }),
+        Animated.timing(logoHeight,    { toValue: LOGO_MAX_HEIGHT,    duration: dur, useNativeDriver: false }),
         Animated.timing(logoOpacity,   { toValue: 1, duration: dur, useNativeDriver: false }),
-        Animated.timing(headingHeight, { toValue: HEADING_HEIGHT, duration: dur, useNativeDriver: false }),
+        Animated.timing(headingHeight, { toValue: HEADING_MAX_HEIGHT, duration: dur, useNativeDriver: false }),
         Animated.timing(headingOpacity, { toValue: 1, duration: dur, useNativeDriver: false }),
       ]).start();
     });
@@ -87,13 +91,14 @@ export function useRegisterAnimations() {
       opacity: btnOpacity,
       transform: [{ translateY: btnSlide }],
     },
-    // Collapse — height goes to 0, space is physically removed
+    // Collapse — maxHeight goes to 0, space is physically removed; when
+    // open the content self-sizes below the cap (no clipping).
     logoCollapseStyle: {
-      height: logoHeight,
+      maxHeight: logoHeight,
       opacity: logoOpacity,
     },
     headingCollapseStyle: {
-      height: headingHeight,
+      maxHeight: headingHeight,
       opacity: headingOpacity,
     },
   };

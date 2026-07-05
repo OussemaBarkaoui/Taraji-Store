@@ -1,7 +1,26 @@
+import type { TFunction } from "i18next";
 import type { Product } from "@/features/product/types";
 
 /** Sentinel color used for products that have no colorVariants. */
 export const DEFAULT_COLOR = "Default";
+
+// The backend ships stock labels as English ("In Stock" | "Sold Out" |
+// "Limited"). Map them to i18n keys so the UI follows the selected language.
+const STOCK_LABEL_KEY: Record<string, string> = {
+  "In Stock": "product.inStock",
+  "Sold Out": "product.soldOut",
+  Limited: "product.limited",
+};
+
+/** Localized stock label. Unknown values fall back to the raw label. */
+export const stockLabelText = (
+  label: string | undefined | null,
+  t: TFunction,
+): string => {
+  if (!label) return "";
+  const key = STOCK_LABEL_KEY[label];
+  return key ? t(key) : label;
+};
 
 /**
  * Color names for a product card, working with both payload shapes: the slim

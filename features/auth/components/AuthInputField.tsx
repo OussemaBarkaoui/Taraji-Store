@@ -29,6 +29,7 @@ type Props = {
   labelRight?: ReactNode;
   match?: boolean;
   mismatch?: boolean;
+  error?: string;
   inputStyle?: TextStyle | TextStyle[];
   wrapperStyle?: ViewStyle | ViewStyle[];
   flexInput?: boolean;
@@ -52,6 +53,7 @@ export default function AuthInputField({
   labelRight,
   match,
   mismatch,
+  error,
   inputStyle,
   wrapperStyle,
   flexInput,
@@ -74,19 +76,19 @@ export default function AuthInputField({
           styles.inputContainer,
           focused && styles.inputFocused,
           match && styles.inputMatch,
-          mismatch && styles.inputMismatch,
+          (mismatch || error) && styles.inputMismatch,
         ]}
       >
         <Ionicons
           name={iconName}
           size={size}
-          color={focused ? "#f9b418" : "#555"}
+          color={focused ? "#f9b418" : "#8a8a8a"}
           style={styles.inputIcon}
         />
         <TextInput
           style={[styles.textInput, flexInput && { flex: 1 }, inputStyle]}
           placeholder={placeholder}
-          placeholderTextColor="#444"
+          placeholderTextColor="#8a8a8a"
           keyboardType={keyboardType}
           secureTextEntry={secureTextEntry}
           autoCapitalize={autoCapitalize}
@@ -97,6 +99,7 @@ export default function AuthInputField({
         />
         {rightSlot}
       </View>
+      {error ? <Text style={styles.errorText}>{error}</Text> : null}
     </View>
   );
 }

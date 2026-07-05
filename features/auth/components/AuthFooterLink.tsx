@@ -18,11 +18,16 @@ export default function AuthFooterLink({ styles, text, linkText, href, onPress }
     <View style={styles.footer}>
       <Text style={styles.footerText}>{text}</Text>
       {href ? (
-        <Link href={href as any}>
+        <Link href={href as any} accessibilityRole="link">
           <Text style={styles.footerLink}>{linkText}</Text>
         </Link>
       ) : (
-        <TouchableOpacity onPress={onPress}>
+        <TouchableOpacity
+          onPress={onPress}
+          accessibilityRole="link"
+          accessibilityLabel={linkText}
+          hitSlop={{ top: 10, bottom: 10, left: 6, right: 6 }}
+        >
           <Text style={styles.footerLink}>{linkText}</Text>
         </TouchableOpacity>
       )}

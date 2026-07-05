@@ -3,8 +3,10 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRef } from "react";
 import { Animated, Pressable, Text, View } from "react-native";
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { scale } from "@/shared/utils/responsive";
 import { resolveColorHex } from "@/shared/constants/Colors";
+import { stockLabelText } from "@/features/product/lib/stock";
 import { homeProductCardStyles as s } from "./HomeProductCard.styles";
 
 export type BadgeType = "new" | "sale" | "hot";
@@ -47,6 +49,7 @@ export default function HomeProductCard({
   onPressFavorite,
   onPress,
 }: HomeProductCardProps) {
+  const { t } = useTranslation();
   const visibleColors = colors?.slice(0, MAX_COLOR_DOTS) ?? [];
   const extraColors =
     colors && colors.length > MAX_COLOR_DOTS
@@ -145,7 +148,9 @@ export default function HomeProductCard({
             return (
               <View style={[s.stockBadge, { borderColor: tone.border }]}>
                 <View style={[s.stockDot, { backgroundColor: tone.dot }]} />
-                <Text style={[s.stockText, { color: tone.text }]}>{stockLabel}</Text>
+                <Text style={[s.stockText, { color: tone.text }]}>
+                  {stockLabelText(stockLabel, t)}
+                </Text>
               </View>
             );
           })() : null}

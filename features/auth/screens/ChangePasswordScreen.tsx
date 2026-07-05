@@ -5,12 +5,15 @@ import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuthBackground from "@/features/auth/components/AuthBackground";
 import { showAlert } from "@/shared/components/ConfirmDialog";
@@ -27,9 +30,12 @@ import {
 
 import { ChangePasswordScreenStyles as styles } from "./ChangePasswordScreen.styles";
 
+type FieldErrors = { newPassword?: string; confirmPassword?: string };
+
 export default function ChangePasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const { email, otp } = useLocalSearchParams<{ email?: string; otp?: string }>();
   const { mutate: resetPassword, isPending } = useResetPassword();
   const [newPassword, setNewPassword]         = useState("");
@@ -38,32 +44,26 @@ export default function ChangePasswordScreen() {
   const [confirmVisible, setConfirmVisible]   = useState(false);
   const [newFocused, setNewFocused]           = useState(false);
   const [confirmFocused, setConfirmFocused]   = useState(false);
+  const [errors, setErrors]                   = useState<FieldErrors>({});
 
   const {
     iconAnimStyle,
     headingAnimStyle,
     formAnimStyle,
     ctaAnimStyle,
-    keyboardShiftStyle,
   } = useChangePasswordAnimations();
 
   const handleUpdate = () => {
-    if (!newPassword || !confirmPassword) {
-      showAlert({
-        title: t("auth.holdOn"),
-        message: t("auth.fillBothPasswords"),
-        tone: "warning",
-      });
+    const nextErrors: FieldErrors = {};
+    if (!newPassword) nextErrors.newPassword = t("auth.newPasswordRequired");
+    if (!confirmPassword) nextErrors.confirmPassword = t("auth.confirmPasswordRequired");
+    else if (newPassword !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordsNoMatch");
+
+    if (nextErrors.newPassword || nextErrors.confirmPassword) {
+      setErrors(nextErrors);
       return;
     }
-    if (newPassword !== confirmPassword) {
-      showAlert({
-        title: t("auth.mismatch"),
-        message: t("auth.passwordsNoMatch"),
-        tone: "warning",
-      });
-      return;
-    }
+    setErrors({});
     if (!email || !otp) {
       showAlert({
         title: t("auth.missingInfo"),
@@ -99,13 +99,21 @@ export default function ChangePasswordScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.root}>
+    <View style={styles.root}>
 
-        <AuthBackground styles={styles} />
+      <AuthBackground styles={styles} />
 
-        {/* ── Shifting content ── */}
-        <Animated.View style={[styles.content, keyboardShiftStyle]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={[styles.content, { flexGrow: 1, flex: undefined }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+          <View style={{ height: insets.top }} />
 
           {/* Icon badge */}
           <Animated.View style={[styles.iconWrapper, iconAnimStyle]}>
@@ -122,39 +130,40 @@ export default function ChangePasswordScreen() {
           <Animated.View style={[styles.formCard, formAnimStyle]}>
 
             {/* New password */}
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>{t("auth.newPassword")}</Text>
-              <View style={[styles.inputContainer, newFocused && styles.inputFocused]}>
-                <Ionicons
-                  name="lock-closed-outline"
-                  size={moderateScale(18)}
-                  color={newFocused ? "#f9b418" : "#555"}
-                  style={styles.inputIcon}
-                />
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  placeholderTextColor="#444"
-                  secureTextEntry={!newVisible}
-                  value={newPassword}
-                  onChangeText={setNewPassword}
-                  onFocus={() => setNewFocused(true)}
-                  onBlur={() => setNewFocused(false)}
-                />
+            <AuthInputField
+              styles={styles}
+              label={t("auth.newPassword")}
+              iconName="lock-closed-outline"
+              focused={newFocused}
+              onFocus={() => setNewFocused(true)}
+              onBlur={() => setNewFocused(false)}
+              value={newPassword}
+              onChangeText={(v) => {
+                setNewPassword(v);
+                if (errors.newPassword) setErrors((e) => ({ ...e, newPassword: undefined }));
+              }}
+              placeholder={t("auth.passwordPlaceholder")}
+              secureTextEntry={!newVisible}
+              flexInput
+              error={errors.newPassword}
+              rightSlot={
                 <TouchableOpacity
                   onPress={() => setNewVisible(p => !p)}
                   style={styles.eyeBtn}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={newVisible ? t("auth.hidePassword") : t("auth.showPassword")}
+                  accessibilityState={{ expanded: newVisible }}
                 >
                   <Ionicons
                     name={newVisible ? "eye-off-outline" : "eye-outline"}
                     size={moderateScale(18)}
-                    color="#555"
+                    color={newFocused ? "#f9b418" : "#8a8a8a"}
                   />
                 </TouchableOpacity>
-              </View>
-
-              <PasswordStrengthMeter styles={styles} password={newPassword} />
-            </View>
+              }
+            />
+            <PasswordStrengthMeter styles={styles} password={newPassword} />
 
             {/* Confirm password */}
             <AuthInputField
@@ -165,13 +174,17 @@ export default function ChangePasswordScreen() {
               onFocus={() => setConfirmFocused(true)}
               onBlur={() => setConfirmFocused(false)}
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              onChangeText={(v) => {
+                setConfirmPassword(v);
+                if (errors.confirmPassword) setErrors((e) => ({ ...e, confirmPassword: undefined }));
+              }}
               placeholder={t("auth.passwordPlaceholder")}
               secureTextEntry={!confirmVisible}
               flexInput
               wrapperStyle={{ marginBottom: 0 }}
               match={confirmPassword.length > 0 && newPassword === confirmPassword}
               mismatch={confirmPassword.length > 0 && newPassword !== confirmPassword}
+              error={errors.confirmPassword}
               labelRight={
                 confirmPassword.length > 0 ? (
                   <Ionicons
@@ -185,11 +198,15 @@ export default function ChangePasswordScreen() {
                 <TouchableOpacity
                   onPress={() => setConfirmVisible(p => !p)}
                   style={styles.eyeBtn}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={confirmVisible ? t("auth.hidePassword") : t("auth.showPassword")}
+                  accessibilityState={{ expanded: confirmVisible }}
                 >
                   <Ionicons
                     name={confirmVisible ? "eye-off-outline" : "eye-outline"}
                     size={moderateScale(18)}
-                    color="#555"
+                    color={confirmFocused ? "#f9b418" : "#8a8a8a"}
                   />
                 </TouchableOpacity>
               }
@@ -205,7 +222,6 @@ export default function ChangePasswordScreen() {
               onPress={handleUpdate}
               loading={isPending}
               containerStyle={styles.updateBtn}
-              sheenStyle={styles.updateBtnSheen}
               textStyle={styles.updateBtnText}
               arrowStyle={styles.updateBtnArrow}
               iconName="checkmark"
@@ -214,7 +230,9 @@ export default function ChangePasswordScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.backBtn}
-              onPress={() => router.push("/auth/otpVerification")}
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel={t("auth.back")}
             >
               <Ionicons
                 name="arrow-back-outline"
@@ -226,9 +244,12 @@ export default function ChangePasswordScreen() {
             </TouchableOpacity>
 
           </Animated.View>
-        </Animated.View>
 
-      </View>
-    </TouchableWithoutFeedback>
+          <View style={{ height: insets.bottom }} />
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+
+    </View>
   );
 }

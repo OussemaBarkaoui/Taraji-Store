@@ -46,7 +46,12 @@ export function OrderTabs({ value, onChange }: Props) {
               size={scale(15)}
               color={active ? COLORS.GOLD : "#888"}
             />
-            <Text style={[styles.tabText, active && styles.tabTextActive]}>
+            <Text
+              style={[styles.tabText, active && styles.tabTextActive]}
+              numberOfLines={1}
+              adjustsFontSizeToFit
+              minimumFontScale={0.8}
+            >
               {t(tab.labelKey)}
             </Text>
           </TouchableOpacity>

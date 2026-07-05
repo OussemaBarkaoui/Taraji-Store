@@ -27,6 +27,7 @@ import {
   hasStockData,
   isCombinationInStock,
   isFullySoldOut as getIsFullySoldOut,
+  stockLabelText,
 } from "@/features/product/lib/stock";
 import {
   productDetailStyles as styles,
@@ -415,7 +416,7 @@ export default function ProductDetailScreen() {
                           styles.stockBadgeTextLimited,
                       ]}
                     >
-                      {product.stockLabel}
+                      {stockLabelText(product.stockLabel, t)}
                     </Text>
                   </View>
                 ) : null}

@@ -4,6 +4,7 @@ import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { scale, verticalScale } from "@/shared/utils/responsive";
 import type { CartLine } from "@/features/cart/context/CartContext";
 import { resolveSwatch } from "@/features/cart/lib/colorSwatch";
+import { stockLabelText } from "@/features/product/lib/stock";
 import { CartScreensStyles as s } from "../screens/CartScreen.styles";
 
 /**
@@ -91,7 +92,9 @@ export function CartLineItem({
             <Text style={s.nonRefundableLabel}>{t("cart.nonRefundable")}</Text>
           ) : (
             item.product.stockLabel && (
-              <Text style={s.stockLabel}>{item.product.stockLabel}</Text>
+              <Text style={s.stockLabel}>
+                {stockLabelText(item.product.stockLabel, t)}
+              </Text>
             )
           )}
         </View>

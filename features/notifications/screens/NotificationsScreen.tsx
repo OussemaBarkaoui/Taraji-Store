@@ -293,16 +293,20 @@ export default function NotificationsScreen() {
           <TouchableOpacity style={s.backButton} onPress={handleBack}>
             <Ionicons name="arrow-back" size={scale(20)} color="#fff" />
           </TouchableOpacity>
-          <Text style={s.headerTitle}>{t("notifications.title")}</Text>
+          <Text style={s.headerTitle} numberOfLines={1}>
+            {t("notifications.title")}
+          </Text>
           {unreadCount > 0 && (
             <View style={s.unreadBadge}>
               <Text style={s.unreadBadgeText}>{unreadCount}</Text>
             </View>
           )}
-          <View style={{ flex: 1 }} />
+          <View style={{ flex: 1, minWidth: scale(8) }} />
           {unreadCount > 0 && (
             <TouchableOpacity onPress={() => markAllRead(userId)}>
-              <Text style={s.headerAction}>{t("notifications.markAllRead")}</Text>
+              <Text style={s.headerAction} numberOfLines={1}>
+                {t("notifications.markAllRead")}
+              </Text>
             </TouchableOpacity>
           )}
         </View>

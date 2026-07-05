@@ -7,6 +7,7 @@ import { focusManager } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { createAsyncStoragePersister } from "@tanstack/query-async-storage-persister";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import { CartProvider } from "@/features/cart/context/CartContext";
 import { FavoritesProvider } from "@/features/favorites/context/FavoritesContext";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -96,6 +97,7 @@ export default function RootLayout() {
   if (!appReady) return null;
 
   return (
+    <SafeAreaProvider>
     <PersistQueryClientProvider
       client={queryClient}
       persistOptions={{
@@ -161,5 +163,6 @@ export default function RootLayout() {
         </CartProvider>
       </FavoritesProvider>
     </PersistQueryClientProvider>
+    </SafeAreaProvider>
   );
 }

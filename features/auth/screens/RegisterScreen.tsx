@@ -1,19 +1,24 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
+  KeyboardAvoidingView,
+  LayoutChangeEvent,
+  Platform,
+  ScrollView,
   Text,
-  TextInput,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuthBackground from "@/features/auth/components/AuthBackground";
 import { showAlert } from "@/shared/components/ConfirmDialog";
+import { showToast } from "@/shared/components/Toast";
 import AuthDivider from "@/features/auth/components/AuthDivider";
 import AuthFooterLink from "@/features/auth/components/AuthFooterLink";
 import AuthGoogleButton from "@/features/auth/components/AuthGoogleButton";
@@ -23,17 +28,23 @@ import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import PasswordStrengthMeter from "@/features/auth/components/PasswordStrengthMeter";
 import { useRegisterAnimations } from "@/features/auth/hooks/useRegisterAnimations";
 import { useRegister } from "@/features/auth/hooks/useAuth";
+import { isValidEmail } from "@/features/auth/lib/validation";
 import {
   moderateScale,
   scale,
+  verticalScale,
+  vh,
 } from "@/shared/utils/responsive";
 import { RegisterScreenStyles as styles } from "./RegisterScreen.styles";
 
 type Field = "firstName" | "lastName" | "phone" | "email" | "password" | "confirmPassword";
+type FieldErrors = Partial<Record<Field, string>>;
 
 export default function RegisterScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+  const [ctaHeight, setCtaHeight] = useState(0);
 
   const [firstName, setFirstName]             = useState("");
   const [lastName, setLastName]               = useState("");
@@ -44,6 +55,10 @@ export default function RegisterScreen() {
   const [passwordVisible, setPasswordVisible] = useState(false);
   const [confirmVisible, setConfirmVisible]   = useState(false);
   const [focused, setFocused]                 = useState<Field | null>(null);
+  const [errors, setErrors]                   = useState<FieldErrors>({});
+
+  const clearError = (field: keyof FieldErrors) =>
+    setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
 
   const {
     logoEntranceStyle,
@@ -56,30 +71,37 @@ export default function RegisterScreen() {
 
   const { mutate: registerMutate, isPending } = useRegister();
 
+  const handleGoogleComingSoon = () => {
+    showToast({
+      kind: "info",
+      title: t("auth.googleComingSoonTitle"),
+      message: t("auth.googleComingSoonMsg"),
+    });
+  };
+
   const handleRegister = () => {
-    if (!firstName || !lastName || !email || !password || !confirmPassword) {
-      showAlert({
-        title: t("auth.almostThere"),
-        message: t("auth.fillAllFields"),
-        tone: "warning",
-      });
+    const nextErrors: FieldErrors = {};
+    if (!firstName.trim()) nextErrors.firstName = t("auth.firstNameRequired");
+    if (!lastName.trim()) nextErrors.lastName = t("auth.lastNameRequired");
+    if (!phone.trim()) nextErrors.phone = t("auth.phoneRequired");
+    if (!email.trim()) nextErrors.email = t("auth.emailRequired");
+    else if (!isValidEmail(email)) nextErrors.email = t("auth.emailInvalid");
+    if (!password) nextErrors.password = t("auth.passwordRequired");
+    if (!confirmPassword) nextErrors.confirmPassword = t("auth.confirmPasswordRequired");
+    else if (password !== confirmPassword) nextErrors.confirmPassword = t("auth.passwordsNoMatch");
+
+    if (Object.values(nextErrors).some(Boolean)) {
+      setErrors(nextErrors);
       return;
     }
-    if (password !== confirmPassword) {
-      showAlert({
-        title: t("auth.errorTitle"),
-        message: t("auth.passwordsNoMatch"),
-        tone: "warning",
-      });
-      return;
-    }
+    setErrors({});
     registerMutate(
       {
         email: email.trim(),
         password,
         firstName: firstName.trim(),
         lastName: lastName.trim(),
-        phone: phone.trim() || undefined,
+        phone: phone.trim(),
       },
       {
         onSuccess: () => router.replace("/(tabs)/home"),
@@ -101,14 +123,29 @@ export default function RegisterScreen() {
   const isFocused = (f: Field) => focused === f;
   const iconSize = moderateScale(15);
 
+  const handleCtaLayout = (e: LayoutChangeEvent) =>
+    setCtaHeight(e.nativeEvent.layout.height);
+
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.root}>
+    <View style={styles.root}>
 
-        <AuthBackground styles={styles} />
+      <AuthBackground styles={styles} />
 
-        {/* ── Top content ── */}
-        <View style={styles.topSection}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            style={{ flex: 1 }}
+            contentContainerStyle={[
+              styles.topSection,
+              { flexGrow: 1, flex: undefined, paddingBottom: ctaHeight + vh(2) },
+            ]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+          <View style={{ height: insets.top }} />
 
           {/* Logo — height animates to 0, physically removes space */}
           <Animated.View style={[styles.collapseContainer, logoCollapseStyle]}>
@@ -139,9 +176,10 @@ export default function RegisterScreen() {
                 onFocus={() => setFocused("firstName")}
                 onBlur={() => setFocused(null)}
                 value={firstName}
-                onChangeText={setFirstName}
+                onChangeText={(v) => { setFirstName(v); clearError("firstName"); }}
                 placeholder={t("auth.firstNamePlaceholder")}
                 wrapperStyle={{ flex: 1, marginRight: scale(8) }}
+                error={errors.firstName}
               />
               <AuthInputField
                 styles={styles}
@@ -152,9 +190,10 @@ export default function RegisterScreen() {
                 onFocus={() => setFocused("lastName")}
                 onBlur={() => setFocused(null)}
                 value={lastName}
-                onChangeText={setLastName}
+                onChangeText={(v) => { setLastName(v); clearError("lastName"); }}
                 placeholder={t("auth.lastNamePlaceholder")}
                 wrapperStyle={{ flex: 1 }}
+                error={errors.lastName}
               />
             </View>
 
@@ -168,9 +207,10 @@ export default function RegisterScreen() {
               onFocus={() => setFocused("phone")}
               onBlur={() => setFocused(null)}
               value={phone}
-              onChangeText={setPhone}
+              onChangeText={(v) => { setPhone(v); clearError("phone"); }}
               placeholder={t("auth.phonePlaceholder")}
               keyboardType="phone-pad"
+              error={errors.phone}
             />
 
             {/* Email */}
@@ -183,33 +223,46 @@ export default function RegisterScreen() {
               onFocus={() => setFocused("email")}
               onBlur={() => setFocused(null)}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => { setEmail(v); clearError("email"); }}
               placeholder={t("auth.emailPlaceholder")}
               keyboardType="email-address"
               autoCapitalize="none"
+              error={errors.email}
             />
 
             {/* Password */}
-            <View style={styles.fieldWrapper}>
-              <Text style={styles.fieldLabel}>{t("auth.password")}</Text>
-              <View style={[styles.inputContainer, isFocused("password") && styles.inputFocused]}>
-                <Ionicons name="lock-closed-outline" size={iconSize} color={isFocused("password") ? "#f9b418" : "#555"} style={styles.inputIcon} />
-                <TextInput
-                  style={[styles.textInput, { flex: 1 }]}
-                  placeholder={t("auth.passwordPlaceholder")}
-                  placeholderTextColor="#444"
-                  secureTextEntry={!passwordVisible}
-                  value={password}
-                  onChangeText={setPassword}
-                  onFocus={() => setFocused("password")}
-                  onBlur={() => setFocused(null)}
-                />
-                <TouchableOpacity onPress={() => setPasswordVisible(p => !p)} style={styles.eyeBtn}>
-                  <Ionicons name={passwordVisible ? "eye-off-outline" : "eye-outline"} size={iconSize} color="#555" />
+            <AuthInputField
+              styles={styles}
+              label={t("auth.password")}
+              iconName="lock-closed-outline"
+              iconSize={iconSize}
+              focused={isFocused("password")}
+              onFocus={() => setFocused("password")}
+              onBlur={() => setFocused(null)}
+              value={password}
+              onChangeText={(v) => { setPassword(v); clearError("password"); }}
+              placeholder={t("auth.passwordPlaceholder")}
+              secureTextEntry={!passwordVisible}
+              flexInput
+              error={errors.password}
+              rightSlot={
+                <TouchableOpacity
+                  onPress={() => setPasswordVisible(p => !p)}
+                  style={styles.eyeBtn}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={passwordVisible ? t("auth.hidePassword") : t("auth.showPassword")}
+                  accessibilityState={{ expanded: passwordVisible }}
+                >
+                  <Ionicons
+                    name={passwordVisible ? "eye-off-outline" : "eye-outline"}
+                    size={iconSize}
+                    color={isFocused("password") ? "#f9b418" : "#8a8a8a"}
+                  />
                 </TouchableOpacity>
-              </View>
-              <PasswordStrengthMeter styles={styles} password={password} />
-            </View>
+              }
+            />
+            <PasswordStrengthMeter styles={styles} password={password} />
 
             {/* Confirm Password */}
             <AuthInputField
@@ -221,13 +274,14 @@ export default function RegisterScreen() {
               onFocus={() => setFocused("confirmPassword")}
               onBlur={() => setFocused(null)}
               value={confirmPassword}
-              onChangeText={setConfirmPassword}
+              onChangeText={(v) => { setConfirmPassword(v); clearError("confirmPassword"); }}
               placeholder={t("auth.passwordPlaceholder")}
               secureTextEntry={!confirmVisible}
               flexInput
               wrapperStyle={{ marginBottom: 0 }}
               match={confirmPassword.length > 0 && password === confirmPassword}
               mismatch={confirmPassword.length > 0 && password !== confirmPassword}
+              error={errors.confirmPassword}
               labelRight={
                 confirmPassword.length > 0 ? (
                   <Ionicons
@@ -238,31 +292,49 @@ export default function RegisterScreen() {
                 ) : null
               }
               rightSlot={
-                <TouchableOpacity onPress={() => setConfirmVisible(p => !p)} style={styles.eyeBtn}>
-                  <Ionicons name={confirmVisible ? "eye-off-outline" : "eye-outline"} size={iconSize} color="#555" />
+                <TouchableOpacity
+                  onPress={() => setConfirmVisible(p => !p)}
+                  style={styles.eyeBtn}
+                  hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                  accessibilityRole="button"
+                  accessibilityLabel={confirmVisible ? t("auth.hidePassword") : t("auth.showPassword")}
+                  accessibilityState={{ expanded: confirmVisible }}
+                >
+                  <Ionicons
+                    name={confirmVisible ? "eye-off-outline" : "eye-outline"}
+                    size={iconSize}
+                    color={isFocused("confirmPassword") ? "#f9b418" : "#8a8a8a"}
+                  />
                 </TouchableOpacity>
               }
             />
 
           </Animated.View>
-        </View>
+          </ScrollView>
+        </TouchableWithoutFeedback>
 
-        {/* ── CTA — absolutely pinned, never moves ── */}
-        <Animated.View style={[styles.ctaSection, ctaAnimStyle]}>
+        {/* ── CTA — pinned to bottom, height-measured so the form never hides behind it ── */}
+        <Animated.View
+          style={[
+            styles.ctaSection,
+            ctaAnimStyle,
+            { paddingBottom: verticalScale(24) + insets.bottom },
+          ]}
+          onLayout={handleCtaLayout}
+        >
 
           <AuthSubmitButton
             label={t("auth.createAccountBtn")}
             onPress={handleRegister}
             loading={isPending}
             containerStyle={styles.signUpBtn}
-            sheenStyle={styles.signUpBtnSheen}
             textStyle={styles.signUpBtnText}
             arrowStyle={styles.signUpBtnArrow}
           />
 
           <AuthDivider styles={styles} label={t("auth.orContinue")} />
 
-          <AuthGoogleButton styles={styles} />
+          <AuthGoogleButton styles={styles} onPress={handleGoogleComingSoon} />
 
           <AuthFooterLink
             styles={styles}
@@ -272,8 +344,8 @@ export default function RegisterScreen() {
           />
 
         </Animated.View>
+      </KeyboardAvoidingView>
 
-      </View>
-    </TouchableWithoutFeedback>
+    </View>
   );
 }

@@ -5,11 +5,15 @@ import { useTranslation } from "react-i18next";
 import {
   Animated,
   Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
   Text,
   TouchableOpacity,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AuthBackground from "@/features/auth/components/AuthBackground";
 import { showAlert } from "@/shared/components/ConfirmDialog";
@@ -19,6 +23,7 @@ import AuthLogoBadge from "@/features/auth/components/AuthLogoBadge";
 import AuthSubmitButton from "@/features/auth/components/AuthSubmitButton";
 import { useForgotPasswordAnimations } from "@/features/auth/hooks/useForgotPasswordAnimations";
 import { useForgotPassword } from "@/features/auth/hooks/useAuth";
+import { isValidEmail } from "@/features/auth/lib/validation";
 import {
   moderateScale,
   scale,
@@ -29,28 +34,30 @@ import { ForgotPasswordScreenStyles as styles } from "./ForgotPasswordScreen.sty
 export default function ForgotPasswordScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const [email, setEmail]       = useState("");
   const [emailFocused, setEmailFocused] = useState(false);
+  const [emailError, setEmailError]     = useState<string | undefined>();
 
   const {
     iconAnimStyle,
     headingAnimStyle,
     formAnimStyle,
     ctaAnimStyle,
-    keyboardShiftStyle,
   } = useForgotPasswordAnimations();
 
   const { mutate: forgot, isPending } = useForgotPassword();
 
   const handleReset = () => {
     if (!email.trim()) {
-      showAlert({
-        title: t("auth.missingEmail"),
-        message: t("auth.enterAccountEmail"),
-        tone: "warning",
-      });
+      setEmailError(t("auth.emailRequired"));
       return;
     }
+    if (!isValidEmail(email)) {
+      setEmailError(t("auth.emailInvalid"));
+      return;
+    }
+    setEmailError(undefined);
     forgot(
       { email: email.trim() },
       {
@@ -81,13 +88,21 @@ export default function ForgotPasswordScreen() {
   };
 
   return (
-    <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-      <View style={styles.root}>
+    <View style={styles.root}>
 
-        <AuthBackground styles={styles} />
+      <AuthBackground styles={styles} />
 
-        {/* ── Shifting content ── */}
-        <Animated.View style={[styles.content, keyboardShiftStyle]}>
+      <KeyboardAvoidingView
+        style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : undefined}
+      >
+        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+          <ScrollView
+            contentContainerStyle={[styles.content, { flexGrow: 1, flex: undefined }]}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+          >
+          <View style={{ height: insets.top }} />
 
           {/* Icon badge */}
           <Animated.View style={[styles.iconWrapper, iconAnimStyle]}>
@@ -110,10 +125,14 @@ export default function ForgotPasswordScreen() {
               onFocus={() => setEmailFocused(true)}
               onBlur={() => setEmailFocused(false)}
               value={email}
-              onChangeText={setEmail}
+              onChangeText={(v) => {
+                setEmail(v);
+                if (emailError) setEmailError(undefined);
+              }}
               placeholder={t("auth.emailPlaceholder")}
               keyboardType="email-address"
               autoCapitalize="none"
+              error={emailError}
             />
           </Animated.View>
 
@@ -125,7 +144,6 @@ export default function ForgotPasswordScreen() {
               onPress={handleReset}
               loading={isPending}
               containerStyle={styles.sendBtn}
-              sheenStyle={styles.sendBtnSheen}
               textStyle={styles.sendBtnText}
               arrowStyle={styles.sendBtnArrow}
             />
@@ -136,16 +154,21 @@ export default function ForgotPasswordScreen() {
             <TouchableOpacity
               activeOpacity={0.8}
               style={styles.backBtn}
-              onPress={() => router.push("/auth/login")}
+              onPress={() => router.back()}
+              accessibilityRole="button"
+              accessibilityLabel={t("auth.backToSignIn")}
             >
               <Ionicons name="arrow-back-outline" size={moderateScale(16)} color="rgba(255,255,255,0.5)" style={{ marginRight: scale(8) }} />
               <Text style={styles.backBtnText}>{t("auth.backToSignIn")}</Text>
             </TouchableOpacity>
 
           </Animated.View>
-        </Animated.View>
 
-      </View>
-    </TouchableWithoutFeedback>
+          <View style={{ height: insets.bottom }} />
+          </ScrollView>
+        </TouchableWithoutFeedback>
+      </KeyboardAvoidingView>
+
+    </View>
   );
 }

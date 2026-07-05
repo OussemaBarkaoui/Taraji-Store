@@ -66,11 +66,12 @@ export const RegisterScreenStyles = StyleSheet.create({
 
   // ── Top section ──────────────────────────────────────
   topSection: {
+    // NB: paddingBottom is overridden at render time in RegisterScreen.tsx
+    // with the CTA's measured height (via onLayout) so form fields never
+    // hide behind the absolutely-positioned CTA.
     flex: 1,
     paddingHorizontal: vw(6),
     paddingTop: vh(7),
-    // Reserve space for pinned CTA
-    paddingBottom: vh(30),
   },
 
   // ── Collapse containers ───────────────────────────────
@@ -81,7 +82,6 @@ export const RegisterScreenStyles = StyleSheet.create({
   logoInnerWrapper: {
     alignItems: "center",
     paddingBottom: vh(1.5),
-    height: vh(16),
   },
 
   // ── Logo ─────────────────────────────────────────────
@@ -158,7 +158,7 @@ export const RegisterScreenStyles = StyleSheet.create({
   },
   subtitle: {
     fontSize: responsiveFontSize(13),
-    color: "rgba(245, 237, 224, 0.38)",
+    color: "rgba(245, 237, 224, 0.62)",
     letterSpacing: 0.2,
     marginBottom: vh(1),
   },
@@ -197,6 +197,11 @@ export const RegisterScreenStyles = StyleSheet.create({
     borderColor: "rgba(249, 180, 24, 0.55)",
     backgroundColor: "rgba(249, 180, 24, 0.05)",
   },
+  errorText: {
+    fontSize: responsiveFontSize(11),
+    color: "#e74c3c",
+    marginTop: verticalScale(6),
+  },
   inputIcon: {
     marginRight: scale(7),
   },
@@ -227,38 +232,26 @@ export const RegisterScreenStyles = StyleSheet.create({
   signUpBtn: {
     backgroundColor: "#f9b418",
     borderRadius: moderateScale(14),
-    paddingVertical: verticalScale(14),
+    paddingVertical: verticalScale(15),
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: verticalScale(12),
     overflow: "hidden",
     shadowColor: "#f9b418",
-    shadowOffset: { width: 0, height: scale(6) },
-    shadowOpacity: 0.35,
-    shadowRadius: scale(14),
-    elevation: 10,
-  },
-  signUpBtnSheen: {
-    position: "absolute",
-    top: 0, left: 0, right: 0,
-    height: "50%",
-    backgroundColor: "rgba(255,255,255,0.15)",
+    shadowOffset: { width: 0, height: scale(4) },
+    shadowOpacity: 0.18,
+    shadowRadius: scale(8),
+    elevation: 4,
   },
   signUpBtnText: {
     color: "#1a0a00",
-    fontSize: responsiveFontSize(13),
-    fontWeight: "800",
-    letterSpacing: 3,
-    marginRight: scale(10),
+    fontSize: responsiveFontSize(15),
+    fontWeight: "700",
+    letterSpacing: 0.2,
   },
   signUpBtnArrow: {
-    width: moderateScale(24),
-    height: moderateScale(24),
-    borderRadius: moderateScale(12),
-    backgroundColor: "rgba(26, 10, 0, 0.18)",
-    alignItems: "center",
-    justifyContent: "center",
+    marginLeft: scale(8),
   },
   divider: {
     flexDirection: "row",
@@ -272,7 +265,7 @@ export const RegisterScreenStyles = StyleSheet.create({
   },
   orText: {
     marginHorizontal: scale(12),
-    color: "rgba(255,255,255,0.25)",
+    color: "rgba(255,255,255,0.5)",
     fontSize: responsiveFontSize(10),
     fontWeight: "500",
   },
@@ -314,7 +307,7 @@ export const RegisterScreenStyles = StyleSheet.create({
   },
   footerText: {
     fontSize: responsiveFontSize(12),
-    color: "rgba(255,255,255,0.3)",
+    color: "rgba(255,255,255,0.55)",
   },
   footerLink: {
     fontSize: responsiveFontSize(12),

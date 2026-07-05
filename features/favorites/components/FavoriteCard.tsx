@@ -1,8 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Text, TouchableOpacity, View } from "react-native";
 import { Image } from "expo-image";
+import { useTranslation } from "react-i18next";
 import { scale } from "@/shared/utils/responsive";
 import { useProduct } from "@/features/product/hooks/useProducts";
+import { stockLabelText } from "@/features/product/lib/stock";
 import type { Product } from "@/features/product/types";
 import { FavoriteCardStyles } from "./FavoriteCard.styles";
 import { FavoritesScreenStyles } from "../screens/FavoritesScreen.styles";
@@ -22,6 +24,7 @@ export default function FavoriteCard({
   onRemove,
   onNavigate,
 }: Props) {
+  const { t } = useTranslation();
   const { data: fetched } = useProduct(productProp ? undefined : productId);
   const product = productProp ?? fetched;
   if (!product) return null;
@@ -53,7 +56,7 @@ export default function FavoriteCard({
 
             {product.stockLabel && (
               <Text style={FavoriteCardStyles.stockLabel}>
-                {product.stockLabel}
+                {stockLabelText(product.stockLabel, t)}
               </Text>
             )}
           </View>
