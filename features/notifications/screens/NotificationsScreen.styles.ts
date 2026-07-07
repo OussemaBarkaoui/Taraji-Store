@@ -150,7 +150,7 @@ export const notificationsStyles = StyleSheet.create({
     width: scale(8),
     height: scale(8),
     borderRadius: scale(4),
-    backgroundColor: "#9b1917",
+    backgroundColor: "#f9b418",
     marginLeft: "auto",
   },
   message: {

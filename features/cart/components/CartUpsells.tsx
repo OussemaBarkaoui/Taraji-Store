@@ -66,7 +66,7 @@ export function CartUpsells({ items, addingId, onAdd, onOpen }: Props) {
               {busy ? (
                 <ActivityIndicator size="small" color="#9b1917" />
               ) : (
-                <Ionicons name="add" size={scale(20)} color="#fff" />
+                <Ionicons name="add" size={scale(20)} color="#f9b418" />
               )}
             </TouchableOpacity>
           </TouchableOpacity>

@@ -219,7 +219,7 @@ export default function OrderDetailScreen() {
                       <Ionicons
                         name={STEP_ICONS[step]}
                         size={scale(15)}
-                        color={done ? "#fff" : "#bbb"}
+                        color={done ? "#f9b418" : "#bbb"}
                       />
                     </View>
                   </View>

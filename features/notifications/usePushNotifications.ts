@@ -6,6 +6,7 @@ import Constants from "expo-constants";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useAuthStore } from "@/features/auth/store/authStore";
+import { queryClient } from "@/features/auth/api";
 import { isSupportChatVisible } from "@/features/support/lib/presence";
 import { supportApi } from "@/features/support/api/support.api";
 import { pushTokensApi } from "./api/pushTokens.api";
@@ -168,9 +169,16 @@ export function usePushNotifications() {
   // Record every push the device receives so the bell-icon Notifications
   // screen can list it. Dedupe is by request identifier inside the store.
   useEffect(() => {
-    const sub = Notifications.addNotificationReceivedListener((notification) =>
-      recordToInbox(notification, false),
-    );
+    const sub = Notifications.addNotificationReceivedListener((notification) => {
+      recordToInbox(notification, false);
+      // An event push means the events list just changed server-side (a new
+      // match window opened) — refetch so the home banner can appear right
+      // away even if the cached list predates the event.
+      const data = (notification.request.content.data ?? {}) as PushData;
+      if (data.type === "event") {
+        queryClient.invalidateQueries({ queryKey: ["events"] });
+      }
+    });
     return () => sub.remove();
   }, []);
 

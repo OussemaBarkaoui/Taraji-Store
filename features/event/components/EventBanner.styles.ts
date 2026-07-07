@@ -32,7 +32,9 @@ export const eventBannerStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: scale(6),
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(249, 180, 24, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(249, 180, 24, 0.3)",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
     borderRadius: scale(10),
@@ -40,7 +42,7 @@ export const eventBannerStyles = StyleSheet.create({
   competitionText: {
     fontSize: scale(10),
     fontWeight: "800",
-    color: "#fff",
+    color: "#f9b418",
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
@@ -63,7 +65,7 @@ export const eventBannerStyles = StyleSheet.create({
   title: {
     fontSize: scale(20),
     fontWeight: "900",
-    color: "#fff",
+    color: "#f9b418",
     letterSpacing: 0.3,
   },
   matchupRow: {
@@ -75,13 +77,13 @@ export const eventBannerStyles = StyleSheet.create({
   vsText: {
     fontSize: scale(12),
     fontWeight: "700",
-    color: "rgba(255,255,255,0.7)",
+    color: "rgba(249, 180, 24, 0.7)",
     letterSpacing: 1,
   },
   opponentText: {
     fontSize: scale(13),
     fontWeight: "700",
-    color: "#fff",
+    color: "#ffdf9e",
   },
 
   bottomRow: {
@@ -101,21 +103,21 @@ export const eventBannerStyles = StyleSheet.create({
   countdownLabel: {
     fontSize: scale(10),
     fontWeight: "700",
-    color: "rgba(255,255,255,0.7)",
+    color: "rgba(249, 180, 24, 0.7)",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
   countdownValue: {
     fontSize: scale(16),
     fontWeight: "900",
-    color: "#fff",
+    color: "#ffdf9e",
     letterSpacing: 0.3,
   },
   cta: {
     flexDirection: "row",
     alignItems: "center",
     gap: scale(6),
-    backgroundColor: "#fff",
+    backgroundColor: "#f9b418",
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(8),
     borderRadius: scale(20),

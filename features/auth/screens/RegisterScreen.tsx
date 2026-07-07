@@ -56,9 +56,24 @@ export default function RegisterScreen() {
   const [confirmVisible, setConfirmVisible]   = useState(false);
   const [focused, setFocused]                 = useState<Field | null>(null);
   const [errors, setErrors]                   = useState<FieldErrors>({});
+  const [keyboardVisible, setKeyboardVisible] = useState(false);
 
   const clearError = (field: keyof FieldErrors) =>
     setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
+
+  // While typing, the pinned CTA condenses to just the Create Account button
+  // — on small phones the full block (divider + Google + footer) would eat
+  // most of the keyboard-shrunk viewport.
+  useEffect(() => {
+    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const s = Keyboard.addListener(showEvent, () => setKeyboardVisible(true));
+    const h = Keyboard.addListener(hideEvent, () => setKeyboardVisible(false));
+    return () => {
+      s.remove();
+      h.remove();
+    };
+  }, []);
 
   const {
     logoEntranceStyle,
@@ -332,16 +347,20 @@ export default function RegisterScreen() {
             arrowStyle={styles.signUpBtnArrow}
           />
 
-          <AuthDivider styles={styles} label={t("auth.orContinue")} />
+          {!keyboardVisible && (
+            <>
+              <AuthDivider styles={styles} label={t("auth.orContinue")} />
 
-          <AuthGoogleButton styles={styles} onPress={handleGoogleComingSoon} />
+              <AuthGoogleButton styles={styles} onPress={handleGoogleComingSoon} />
 
-          <AuthFooterLink
-            styles={styles}
-            text={t("auth.haveAccount")}
-            linkText={t("auth.signInLink")}
-            onPress={() => router.push("/auth/login")}
-          />
+              <AuthFooterLink
+                styles={styles}
+                text={t("auth.haveAccount")}
+                linkText={t("auth.signInLink")}
+                onPress={() => router.push("/auth/login")}
+              />
+            </>
+          )}
 
         </Animated.View>
       </KeyboardAvoidingView>

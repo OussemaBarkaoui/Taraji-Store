@@ -464,6 +464,6 @@ export const customCheckoutStyles = StyleSheet.create({
   modalConfirmText: {
     fontSize: scale(14),
     fontWeight: "700",
-    color: "#fff",
+    color: "#f9b418",
   },
 });

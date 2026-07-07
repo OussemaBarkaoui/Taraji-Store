@@ -209,7 +209,7 @@ const storeS = StyleSheet.create({
   btnRow: { flexDirection: "row", gap: scale(10), marginTop: verticalScale(10) },
   callBtn: { flexDirection: "row", alignItems: "center", gap: scale(5), backgroundColor: GOLD, borderRadius: scale(10), paddingHorizontal: scale(16), paddingVertical: verticalScale(8) },
   callText: { fontSize: scale(12), fontWeight: "800", color: BLACK },
-  dirBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: scale(5), borderRadius: scale(10), paddingVertical: verticalScale(8), borderWidth: 1.5, borderColor: DARK_RED + "40", backgroundColor: DARK_RED + "08" },
+  dirBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: scale(5), borderRadius: scale(10), paddingVertical: verticalScale(8), borderWidth: 1.5, borderColor: "rgba(249,180,24,0.55)", backgroundColor: "#fff8e7" },
   dirText: { fontSize: scale(12), fontWeight: "800", color: DARK_RED },
 });
 

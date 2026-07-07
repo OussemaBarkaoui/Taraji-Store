@@ -27,7 +27,9 @@ export const eventDetailStyles = StyleSheet.create({
     width: scale(36),
     height: scale(36),
     borderRadius: scale(18),
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(249, 180, 24, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(249, 180, 24, 0.3)",
     alignItems: "center",
     justifyContent: "center",
   },
@@ -35,7 +37,9 @@ export const eventDetailStyles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: scale(6),
-    backgroundColor: "rgba(255,255,255,0.18)",
+    backgroundColor: "rgba(249, 180, 24, 0.16)",
+    borderWidth: 1,
+    borderColor: "rgba(249, 180, 24, 0.3)",
     paddingHorizontal: scale(10),
     paddingVertical: verticalScale(4),
     borderRadius: scale(10),
@@ -43,7 +47,7 @@ export const eventDetailStyles = StyleSheet.create({
   compChipText: {
     fontSize: scale(10),
     fontWeight: "800",
-    color: "#fff",
+    color: GOLD,
     letterSpacing: 0.8,
     textTransform: "uppercase",
   },
@@ -51,7 +55,7 @@ export const eventDetailStyles = StyleSheet.create({
   heroTitle: {
     fontSize: scale(24),
     fontWeight: "900",
-    color: "#fff",
+    color: GOLD,
     letterSpacing: 0.3,
   },
   matchupRow: {
@@ -60,11 +64,11 @@ export const eventDetailStyles = StyleSheet.create({
     gap: scale(10),
     marginTop: verticalScale(6),
   },
-  team: { fontSize: scale(14), fontWeight: "700", color: "#fff" },
+  team: { fontSize: scale(14), fontWeight: "700", color: "#ffdf9e" },
   vsLabel: {
     fontSize: scale(11),
     fontWeight: "700",
-    color: "rgba(255,255,255,0.6)",
+    color: "rgba(249, 180, 24, 0.7)",
     letterSpacing: 1,
   },
 
@@ -84,14 +88,14 @@ export const eventDetailStyles = StyleSheet.create({
   statLabel: {
     fontSize: scale(10),
     fontWeight: "700",
-    color: "rgba(255,255,255,0.65)",
+    color: "rgba(249, 180, 24, 0.7)",
     letterSpacing: 0.6,
     textTransform: "uppercase",
   },
   statValue: {
     fontSize: scale(18),
     fontWeight: "900",
-    color: "#fff",
+    color: "#ffdf9e",
     marginTop: verticalScale(2),
   },
   statValueGold: { color: GOLD },
@@ -107,7 +111,7 @@ export const eventDetailStyles = StyleSheet.create({
   endedBadgeText: {
     fontSize: scale(11),
     fontWeight: "800",
-    color: "#fff",
+    color: "#ffdf9e",
     letterSpacing: 0.5,
     textTransform: "uppercase",
   },
@@ -190,7 +194,7 @@ export const eventDetailStyles = StyleSheet.create({
     gap: scale(5),
     marginTop: verticalScale(10),
     alignSelf: "flex-start",
-    backgroundColor: RED,
+    backgroundColor: GOLD,
     paddingHorizontal: scale(14),
     paddingVertical: verticalScale(8),
     borderRadius: scale(10),
@@ -198,7 +202,7 @@ export const eventDetailStyles = StyleSheet.create({
   collectionCtaText: {
     fontSize: scale(12),
     fontWeight: "800",
-    color: "#fff",
+    color: RED,
     letterSpacing: 0.3,
   },
 });

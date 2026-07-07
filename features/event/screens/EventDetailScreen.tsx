@@ -105,7 +105,7 @@ export default function EventDetailScreen() {
       >
         <View style={s.heroTopRow}>
           <TouchableOpacity style={s.backButton} onPress={handleBack}>
-            <Ionicons name="chevron-back" size={scale(20)} color="#fff" />
+            <Ionicons name="chevron-back" size={scale(20)} color="#f9b418" />
           </TouchableOpacity>
           <View style={s.compChip}>
             <Ionicons name="trophy" size={scale(11)} color="#f9b418" />
@@ -247,7 +247,7 @@ export default function EventDetailScreen() {
               }
             >
               <Text style={s.collectionCtaText}>{t("events.shopCollection")}</Text>
-              <Ionicons name="arrow-forward" size={scale(13)} color="#fff" />
+              <Ionicons name="arrow-forward" size={scale(13)} color="#9b1917" />
             </TouchableOpacity>
           </View>
         )}

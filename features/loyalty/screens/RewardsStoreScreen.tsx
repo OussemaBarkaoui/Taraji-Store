@@ -12,6 +12,7 @@ import {
   useLoyaltyMe,
   useRedeemReward,
   useRewards,
+  useSeason,
 } from "@/features/loyalty/hooks/useLoyalty";
 import { useRedeemedCoupons } from "@/features/loyalty/store/redeemedCoupons";
 import type { Reward, RewardType } from "@/features/loyalty/types/loyalty";
@@ -28,11 +29,15 @@ export default function RewardsStoreScreen() {
   const { t } = useTranslation();
   const { data: me } = useLoyaltyMe();
   const { data: rewards = [], isLoading } = useRewards();
+  const { data: season } = useSeason();
   const redeem = useRedeemReward();
   const addCoupon = useRedeemedCoupons((st) => st.add);
   const userId = useAuthStore((st) => st.user?._id) ?? "";
 
   const balance = me?.balance ?? 0;
+  // Between seasons the backend returns the most recent past season with
+  // isActive=false — the store closes until the next one kicks off.
+  const seasonEnded = !!season && !season.isActive;
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
@@ -133,6 +138,39 @@ export default function RewardsStoreScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scroll}
       >
+        {seasonEnded ? (
+          /* ── Full time — the season is over, the store is closed ── */
+          <View style={s.endedWrap}>
+            <View style={s.endedIconWrap}>
+              <Ionicons name="trophy" size={scale(48)} color="#f9b418" />
+              <View style={s.endedTimeBadge}>
+                <Ionicons name="time" size={scale(17)} color="#f9b418" />
+              </View>
+            </View>
+            <Text style={s.endedTitle}>{t("loyalty.seasonEndedTitle")}</Text>
+            <Text style={s.endedSub}>
+              {t("loyalty.seasonEndedSub", { name: season?.name })}
+            </Text>
+            <View style={s.endedDivider} />
+            <View style={s.endedNoteRow}>
+              <Ionicons name="ticket-outline" size={scale(16)} color="#f9b418" />
+              <Text style={s.endedNoteText}>
+                {t("loyalty.seasonEndedCouponNote")}
+              </Text>
+            </View>
+            <TouchableOpacity
+              style={s.endedCta}
+              activeOpacity={0.85}
+              onPress={() => router.push("/my-coupons")}
+              accessibilityRole="button"
+              accessibilityLabel={t("loyalty.viewMyCoupons")}
+            >
+              <Ionicons name="ticket" size={scale(15)} color="#f9b418" />
+              <Text style={s.endedCtaText}>{t("loyalty.viewMyCoupons")}</Text>
+            </TouchableOpacity>
+          </View>
+        ) : (
+        <>
         <Text style={s.intro}>{t("loyalty.storeIntro")}</Text>
 
         {isLoading ? (
@@ -209,6 +247,8 @@ export default function RewardsStoreScreen() {
               </View>
             );
           })
+        )}
+        </>
         )}
 
         <View style={{ height: scale(40) }} />

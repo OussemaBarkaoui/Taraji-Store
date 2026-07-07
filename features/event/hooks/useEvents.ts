@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ApiError } from "@/features/auth/api/client";
 import { eventsApi } from "../api/events.api";
@@ -39,10 +39,21 @@ export function useEvents() {
  */
 export function useActiveEvent(): MatchEvent | null {
   const { data } = useEvents();
+
+  // The phase depends on the wall clock, not just on the data: an event
+  // cached as "upcoming" must flip to "live" the moment preMatchTime passes,
+  // without waiting for a refetch or re-render. Tick every 30s so the memo
+  // re-evaluates the window boundaries.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 30_000);
+    return () => clearInterval(id);
+  }, []);
+
   return useMemo(() => {
     if (!data) return null;
-    return data.find((e) => e.isActive && eventPhase(e) === "live") ?? null;
-  }, [data]);
+    return data.find((e) => e.isActive && eventPhase(e, now) === "live") ?? null;
+  }, [data, now]);
 }
 
 /** One event by slug — full doc incl. finalRanking if finalized. */

@@ -82,7 +82,7 @@ export default function EventBanner() {
             <Ionicons
               name="time"
               size={scale(14)}
-              color="rgba(255,255,255,0.85)"
+              color="rgba(249, 180, 24, 0.85)"
               style={styles.countdownIcon}
             />
             <View>

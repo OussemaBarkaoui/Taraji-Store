@@ -59,6 +59,9 @@ export function PointsHeader() {
   // lifetimeEarned are kept as context tiles below.
   const daysLeft = season?.daysRemaining ?? daysUntilSeasonEnd();
   const seasonName = season?.name ?? SEASON_NAME;
+  // Between seasons the API returns the last season with isActive=false —
+  // the countdown becomes "full time" and redeeming is closed.
+  const seasonEnded = !!season && !season.isActive;
   const prizeText = season?.prizeDescription
     ? t("loyalty.prizeWins", { prize: season.prizeDescription })
     : t("loyalty.prizeDefault");
@@ -129,20 +132,24 @@ export function PointsHeader() {
           </View>
         </View>
 
-        {/* Season countdown / progress */}
+        {/* Season countdown / progress — flips to "full time" once over */}
         <View style={styles.seasonRow}>
           <View style={styles.seasonRowTop}>
             <View style={styles.seasonLabelGroup}>
               <Ionicons
-                name="time-outline"
+                name={seasonEnded ? "flag" : "time-outline"}
                 size={scale(13)}
-                color="rgba(255,255,255,0.7)"
+                color={seasonEnded ? "#f9b418" : "rgba(255,255,255,0.7)"}
               />
-              <Text style={styles.seasonLabel}>{t("loyalty.seasonEnds")}</Text>
+              <Text style={styles.seasonLabel}>
+                {seasonEnded ? t("loyalty.seasonEnded") : t("loyalty.seasonEnds")}
+              </Text>
             </View>
             <View style={styles.countdownPill}>
               <Text style={styles.countdownText}>
-                {t("loyalty.daysLeft", { days: daysLeft })}
+                {seasonEnded
+                  ? t("loyalty.fullTimePill")
+                  : t("loyalty.daysLeft", { days: daysLeft })}
               </Text>
             </View>
           </View>
@@ -164,14 +171,26 @@ export function PointsHeader() {
           </View>
         </View>
 
-        {/* Redeem CTA — spend the balance in the rewards store */}
+        {/* Redeem CTA — spend the balance in the rewards store. Once the
+            season is over, redeeming is closed: point to My Coupons instead
+            (redeemed codes stay valid 30 days). */}
         <TouchableOpacity
           style={styles.redeemCta}
           activeOpacity={0.85}
-          onPress={() => router.push("/rewards")}
+          onPress={() =>
+            router.push(seasonEnded ? "/my-coupons" : "/rewards")
+          }
         >
-          <Ionicons name="gift" size={scale(15)} color="#0b0b0b" />
-          <Text style={styles.redeemCtaText}>{t("loyalty.redeemPoints")}</Text>
+          <Ionicons
+            name={seasonEnded ? "ticket" : "gift"}
+            size={scale(15)}
+            color="#0b0b0b"
+          />
+          <Text style={styles.redeemCtaText}>
+            {seasonEnded
+              ? t("loyalty.viewMyCoupons")
+              : t("loyalty.redeemPoints")}
+          </Text>
           <Ionicons name="arrow-forward" size={scale(14)} color="#0b0b0b" />
         </TouchableOpacity>
       </LinearGradient>
