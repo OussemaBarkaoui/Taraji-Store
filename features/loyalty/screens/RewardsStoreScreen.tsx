@@ -15,6 +15,10 @@ import {
   useSeason,
 } from "@/features/loyalty/hooks/useLoyalty";
 import { useRedeemedCoupons } from "@/features/loyalty/store/redeemedCoupons";
+import {
+  graceDaysRemaining,
+  seasonStatus,
+} from "@/features/loyalty/data/seasonConstants";
 import type { Reward, RewardType } from "@/features/loyalty/types/loyalty";
 import { rewardsStoreStyles as s } from "./RewardsStoreScreen.styles";
 
@@ -35,9 +39,10 @@ export default function RewardsStoreScreen() {
   const userId = useAuthStore((st) => st.user?._id) ?? "";
 
   const balance = me?.balance ?? 0;
-  // Between seasons the backend returns the most recent past season with
-  // isActive=false — the store closes until the next one kicks off.
-  const seasonEnded = !!season && !season.isActive;
+  // active → normal store · grace → store + "last call" banner (redeeming still
+  // open on the ended season) · closed → full-time state, store shut.
+  const status = seasonStatus(season);
+  const graceDays = graceDaysRemaining(season);
 
   const handleBack = () => {
     if (router.canGoBack()) router.back();
@@ -138,7 +143,7 @@ export default function RewardsStoreScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={s.scroll}
       >
-        {seasonEnded ? (
+        {status === "closed" ? (
           /* ── Full time — the season is over, the store is closed ── */
           <View style={s.endedWrap}>
             <View style={s.endedIconWrap}>
@@ -171,6 +176,20 @@ export default function RewardsStoreScreen() {
           </View>
         ) : (
         <>
+        {status === "grace" && (
+          <View style={s.graceBanner}>
+            <Ionicons name="hourglass" size={scale(18)} color="#9b1917" />
+            <View style={{ flex: 1 }}>
+              <Text style={s.graceTitle}>
+                {t("loyalty.graceTitle")}{"  "}
+                <Text style={s.graceDays}>
+                  {t("loyalty.graceDaysLeft", { count: graceDays })}
+                </Text>
+              </Text>
+              <Text style={s.graceText}>{t("loyalty.graceBanner")}</Text>
+            </View>
+          </View>
+        )}
         <Text style={s.intro}>{t("loyalty.storeIntro")}</Text>
 
         {isLoading ? (

@@ -11,11 +11,14 @@ import { RecentOrders } from "@/features/order/components/RecentOrders";
 import { orderKeys } from "@/features/order/hooks/useOrders";
 import { PointsHeader } from "@/features/loyalty/components/PointsHeader";
 import { PointsHistory } from "@/features/loyalty/components/PointsHistory";
+import { SeasonClosedCard } from "@/features/loyalty/components/SeasonClosedCard";
 import {
   useLoyaltyHistory,
   useLoyaltyMe,
   useRefreshAllLoyalty,
+  useSeason,
 } from "@/features/loyalty/hooks/useLoyalty";
+import { seasonStatus } from "@/features/loyalty/data/seasonConstants";
 import { orderScreenStyles as styles } from "./OrderScreen.styles";
 
 export default function OrderScreen() {
@@ -38,6 +41,10 @@ export default function OrderScreen() {
   // would just leak a stale "monthly" subscription when the user switches.
   const meQuery = useLoyaltyMe();
   const historyQuery = useLoyaltyHistory();
+  const { data: season } = useSeason();
+  // Once a season is fully over (past the redemption grace window) the Rewards
+  // tab collapses to a single "full time" notice — no points card, no history.
+  const seasonClosed = seasonStatus(season) === "closed";
 
   const anyError = meQuery.error || historyQuery.error;
 
@@ -92,12 +99,15 @@ export default function OrderScreen() {
         }
       >
         <Animated.View style={{ opacity: fade }}>
-          {activeTab === "rewards" && (
-            <>
-              <PointsHeader />
-              <PointsHistory />
-            </>
-          )}
+          {activeTab === "rewards" &&
+            (seasonClosed ? (
+              <SeasonClosedCard />
+            ) : (
+              <>
+                <PointsHeader />
+                <PointsHistory />
+              </>
+            ))}
 
           {activeTab === "ranking" && <Leaderboard />}
 

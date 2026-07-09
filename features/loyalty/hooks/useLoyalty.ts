@@ -84,8 +84,14 @@ export const useSeason = () => {
     queryKey: loyaltyKeys.season,
     queryFn: () => loyaltyApi.season(),
     enabled: hasToken,
-    // Season info changes once per ~3 months — long stale time is fine.
-    staleTime: 1000 * 60 * 5,
+    // Season rarely changes, but when it DOES (season rollover) the whole
+    // Rewards experience pivots — a stale season shows the wrong name /
+    // "0d LEFT" / closed state. Correctness beats caching here: always
+    // re-pull when the tab mounts or the app returns to the foreground,
+    // overriding the app-wide staleTime + refetchOnWindowFocus:false.
+    staleTime: 0,
+    refetchOnMount: "always",
+    refetchOnWindowFocus: true,
     retry: skipRetryOn4xx,
   });
 };

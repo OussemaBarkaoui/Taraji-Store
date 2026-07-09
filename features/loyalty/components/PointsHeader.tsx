@@ -8,7 +8,9 @@ import { scale } from "@/shared/utils/responsive";
 import { useLoyaltyMe, useSeason } from "../hooks/useLoyalty";
 import {
   daysUntilSeasonEnd,
+  graceDaysRemaining,
   SEASON_NAME,
+  seasonStatus,
 } from "../data/seasonConstants";
 import { HowToEarn } from "./HowToEarn";
 import { pointsHeaderStyles as styles } from "./PointsHeader.styles";
@@ -59,9 +61,11 @@ export function PointsHeader() {
   // lifetimeEarned are kept as context tiles below.
   const daysLeft = season?.daysRemaining ?? daysUntilSeasonEnd();
   const seasonName = season?.name ?? SEASON_NAME;
-  // Between seasons the API returns the last season with isActive=false —
-  // the countdown becomes "full time" and redeeming is closed.
-  const seasonEnded = !!season && !season.isActive;
+  // active → live countdown · grace → "stoppage time", redeeming still open ·
+  // closed → "full time", redeeming shut (CTA points to My Coupons).
+  const status = seasonStatus(season);
+  const graceDays = graceDaysRemaining(season);
+  const redeemClosed = status === "closed";
   const prizeText = season?.prizeDescription
     ? t("loyalty.prizeWins", { prize: season.prizeDescription })
     : t("loyalty.prizeDefault");
@@ -137,19 +141,29 @@ export function PointsHeader() {
           <View style={styles.seasonRowTop}>
             <View style={styles.seasonLabelGroup}>
               <Ionicons
-                name={seasonEnded ? "flag" : "time-outline"}
+                name={
+                  status === "active"
+                    ? "time-outline"
+                    : status === "grace"
+                      ? "hourglass"
+                      : "flag"
+                }
                 size={scale(13)}
-                color={seasonEnded ? "#f9b418" : "rgba(255,255,255,0.7)"}
+                color={status === "active" ? "rgba(255,255,255,0.7)" : "#f9b418"}
               />
               <Text style={styles.seasonLabel}>
-                {seasonEnded ? t("loyalty.seasonEnded") : t("loyalty.seasonEnds")}
+                {status === "active"
+                  ? t("loyalty.seasonEnds")
+                  : t("loyalty.seasonEnded")}
               </Text>
             </View>
             <View style={styles.countdownPill}>
               <Text style={styles.countdownText}>
-                {seasonEnded
-                  ? t("loyalty.fullTimePill")
-                  : t("loyalty.daysLeft", { days: daysLeft })}
+                {status === "active"
+                  ? t("loyalty.daysLeft", { days: daysLeft })
+                  : status === "grace"
+                    ? t("loyalty.graceDaysLeft", { count: graceDays })
+                    : t("loyalty.fullTimePill")}
               </Text>
             </View>
           </View>
@@ -178,16 +192,16 @@ export function PointsHeader() {
           style={styles.redeemCta}
           activeOpacity={0.85}
           onPress={() =>
-            router.push(seasonEnded ? "/my-coupons" : "/rewards")
+            router.push(redeemClosed ? "/my-coupons" : "/rewards")
           }
         >
           <Ionicons
-            name={seasonEnded ? "ticket" : "gift"}
+            name={redeemClosed ? "ticket" : "gift"}
             size={scale(15)}
             color="#0b0b0b"
           />
           <Text style={styles.redeemCtaText}>
-            {seasonEnded
+            {redeemClosed
               ? t("loyalty.viewMyCoupons")
               : t("loyalty.redeemPoints")}
           </Text>

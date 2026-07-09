@@ -141,6 +141,35 @@ export const rewardsStoreStyles = StyleSheet.create({
     marginBottom: verticalScale(12),
   },
 
+  // ── Grace-period "last call" banner (shown above the store) ──
+  graceBanner: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: scale(10),
+    backgroundColor: "#fff8e7",
+    borderWidth: 1,
+    borderColor: "rgba(249,180,24,0.55)",
+    borderRadius: scale(14),
+    padding: scale(14),
+    marginBottom: verticalScale(16),
+  },
+  graceTitle: {
+    fontSize: scale(13.5),
+    fontWeight: "900",
+    color: "#9b1917",
+  },
+  graceDays: {
+    fontSize: scale(11.5),
+    fontWeight: "800",
+    color: "#b9770e",
+  },
+  graceText: {
+    fontSize: scale(11.5),
+    lineHeight: scale(16),
+    color: COLORS.MUTED,
+    marginTop: verticalScale(3),
+  },
+
   // ── Season-ended "full time" state ──
   endedWrap: {
     alignItems: "center",
