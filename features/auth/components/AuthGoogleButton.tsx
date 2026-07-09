@@ -1,4 +1,4 @@
-import { Image, Text, TouchableOpacity, View } from "react-native";
+import { Image, Platform, Pressable, Text, View } from "react-native";
 import { useTranslation } from "react-i18next";
 
 type Props = {
@@ -14,9 +14,12 @@ type Props = {
 export default function AuthGoogleButton({ styles, onPress }: Props) {
   const { t } = useTranslation();
   return (
-    <TouchableOpacity
-      activeOpacity={0.8}
-      style={styles.googleBtn}
+    <Pressable
+      style={({ pressed }) => [
+        styles.googleBtn,
+        pressed && Platform.OS === "ios" ? { opacity: 0.7 } : null,
+      ]}
+      android_ripple={{ color: "rgba(255,255,255,0.12)" }}
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={t("auth.continueWithGoogle")}
@@ -28,6 +31,6 @@ export default function AuthGoogleButton({ styles, onPress }: Props) {
         />
       </View>
       <Text style={styles.googleBtnText}>{t("auth.continueWithGoogle")}</Text>
-    </TouchableOpacity>
+    </Pressable>
   );
 }

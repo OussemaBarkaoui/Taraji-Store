@@ -177,22 +177,6 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(249, 180, 24, 0.2)",
   },
-  // Progress dots — shows step 2 of 3 in the flow
-  dotRow: {
-    flexDirection: "row",
-    gap: scale(6),
-  },
-  dot: {
-    width: scale(6),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: "rgba(249, 180, 24, 0.2)",
-  },
-  dotActive: {
-    backgroundColor: "#f9b418",
-    width: scale(18),
-    borderRadius: scale(3),
-  },
 
   // ── Heading ──────────────────────────────────────────
   title: {
@@ -229,11 +213,13 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
   },
   otpRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    // Even gaps that scale with the card width instead of near-zero
+    // "space-between" slivers between fixed-width boxes.
+    gap: scale(8),
     marginBottom: verticalScale(16),
   },
   otpBox: {
-    width: vw(12),
+    flex: 1,
     height: vw(14),
     borderRadius: moderateScale(12),
     backgroundColor: "rgba(255,255,255,0.05)",
@@ -286,7 +272,9 @@ export const OtpVerificationScreenStyles = StyleSheet.create({
   },
   resendRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
+    alignItems: "center",
   },
   resendText: {
     fontSize: responsiveFontSize(13),

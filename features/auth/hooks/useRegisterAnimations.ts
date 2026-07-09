@@ -1,5 +1,5 @@
-import { useEffect, useRef } from "react";
-import { Animated, Keyboard, Platform } from "react-native";
+import { useCallback, useEffect, useRef } from "react";
+import { Animated } from "react-native";
 import { vw, verticalScale } from "@/shared/utils/responsive";
 
 // Collapse caps are MAX heights, not fixed heights: the containers animate
@@ -42,38 +42,33 @@ export function useRegisterAnimations() {
         Animated.timing(btnSlide,    { toValue: 0, duration: 350, useNativeDriver: true }),
       ]),
     ]).start();
-
-    const showEvent = Platform.OS === "ios" ? "keyboardWillShow" : "keyboardDidShow";
-    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
-
-    const onShow = Keyboard.addListener(showEvent, (e) => {
-      const dur = Platform.OS === "ios" ? e.duration || 260 : 220;
-      Animated.parallel([
-        // Height to 0 — actually removes the space
-        Animated.timing(logoHeight,    { toValue: 0, duration: dur, useNativeDriver: false }),
-        Animated.timing(logoOpacity,   { toValue: 0, duration: dur * 0.5, useNativeDriver: false }),
-        Animated.timing(headingHeight, { toValue: 0, duration: dur, useNativeDriver: false }),
-        Animated.timing(headingOpacity, { toValue: 0, duration: dur * 0.5, useNativeDriver: false }),
-      ]).start();
-    });
-
-    const onHide = Keyboard.addListener(hideEvent, (e) => {
-      const dur = Platform.OS === "ios" ? e.duration || 260 : 220;
-      Animated.parallel([
-        Animated.timing(logoHeight,    { toValue: LOGO_MAX_HEIGHT,    duration: dur, useNativeDriver: false }),
-        Animated.timing(logoOpacity,   { toValue: 1, duration: dur, useNativeDriver: false }),
-        Animated.timing(headingHeight, { toValue: HEADING_MAX_HEIGHT, duration: dur, useNativeDriver: false }),
-        Animated.timing(headingOpacity, { toValue: 1, duration: dur, useNativeDriver: false }),
-      ]).start();
-    });
-
-    return () => {
-      onShow.remove();
-      onHide.remove();
-    };
   }, []);
 
+  // Collapse/expand are driven imperatively by the screen — collapse on field
+  // FOCUS (fires the instant a field is tapped, before the keyboard begins
+  // animating on either platform, so there's no Android two-stage jump) and
+  // expand only when the keyboard fully hides.
+  const collapse = useCallback(() => {
+    Animated.parallel([
+      Animated.timing(logoHeight,    { toValue: 0, duration: 220, useNativeDriver: false }),
+      Animated.timing(logoOpacity,   { toValue: 0, duration: 110, useNativeDriver: false }),
+      Animated.timing(headingHeight, { toValue: 0, duration: 220, useNativeDriver: false }),
+      Animated.timing(headingOpacity, { toValue: 0, duration: 110, useNativeDriver: false }),
+    ]).start();
+  }, [logoHeight, logoOpacity, headingHeight, headingOpacity]);
+
+  const expand = useCallback(() => {
+    Animated.parallel([
+      Animated.timing(logoHeight,    { toValue: LOGO_MAX_HEIGHT,    duration: 240, useNativeDriver: false }),
+      Animated.timing(logoOpacity,   { toValue: 1, duration: 240, useNativeDriver: false }),
+      Animated.timing(headingHeight, { toValue: HEADING_MAX_HEIGHT, duration: 240, useNativeDriver: false }),
+      Animated.timing(headingOpacity, { toValue: 1, duration: 240, useNativeDriver: false }),
+    ]).start();
+  }, [logoHeight, logoOpacity, headingHeight, headingOpacity]);
+
   return {
+    collapse,
+    expand,
     // Entrance
     logoEntranceStyle: {
       opacity: fadeAnim,

@@ -61,6 +61,14 @@ export default function RegisterScreen() {
   const clearError = (field: keyof FieldErrors) =>
     setErrors((e) => (e[field] ? { ...e, [field]: undefined } : e));
 
+  // Focusing any field collapses the header (idempotent — safe to call when
+  // already collapsed). Driving it from focus, not keyboardDidShow, avoids the
+  // Android two-stage jump where the resize lands before the animation starts.
+  const handleFocus = (field: Field) => {
+    setFocused(field);
+    collapse();
+  };
+
   // While typing, the pinned CTA condenses to just the Create Account button
   // — on small phones the full block (divider + Google + footer) would eat
   // most of the keyboard-shrunk viewport.
@@ -76,6 +84,8 @@ export default function RegisterScreen() {
   }, []);
 
   const {
+    collapse,
+    expand,
     logoEntranceStyle,
     headingEntranceStyle,
     formAnimStyle,
@@ -83,6 +93,14 @@ export default function RegisterScreen() {
     logoCollapseStyle,
     headingCollapseStyle,
   } = useRegisterAnimations();
+
+  // Expand the header back only when the keyboard fully hides (moving focus
+  // between fields must NOT re-expand it). Collapse is triggered on focus.
+  useEffect(() => {
+    const hideEvent = Platform.OS === "ios" ? "keyboardWillHide" : "keyboardDidHide";
+    const h = Keyboard.addListener(hideEvent, () => expand());
+    return () => h.remove();
+  }, [expand]);
 
   const { mutate: registerMutate, isPending } = useRegister();
 
@@ -188,7 +206,7 @@ export default function RegisterScreen() {
                 iconName="person-outline"
                 iconSize={iconSize}
                 focused={isFocused("firstName")}
-                onFocus={() => setFocused("firstName")}
+                onFocus={() => handleFocus("firstName")}
                 onBlur={() => setFocused(null)}
                 value={firstName}
                 onChangeText={(v) => { setFirstName(v); clearError("firstName"); }}
@@ -202,7 +220,7 @@ export default function RegisterScreen() {
                 iconName="person-outline"
                 iconSize={iconSize}
                 focused={isFocused("lastName")}
-                onFocus={() => setFocused("lastName")}
+                onFocus={() => handleFocus("lastName")}
                 onBlur={() => setFocused(null)}
                 value={lastName}
                 onChangeText={(v) => { setLastName(v); clearError("lastName"); }}
@@ -219,7 +237,7 @@ export default function RegisterScreen() {
               iconName="call-outline"
               iconSize={iconSize}
               focused={isFocused("phone")}
-              onFocus={() => setFocused("phone")}
+              onFocus={() => handleFocus("phone")}
               onBlur={() => setFocused(null)}
               value={phone}
               onChangeText={(v) => { setPhone(v); clearError("phone"); }}
@@ -235,7 +253,7 @@ export default function RegisterScreen() {
               iconName="mail-outline"
               iconSize={iconSize}
               focused={isFocused("email")}
-              onFocus={() => setFocused("email")}
+              onFocus={() => handleFocus("email")}
               onBlur={() => setFocused(null)}
               value={email}
               onChangeText={(v) => { setEmail(v); clearError("email"); }}
@@ -252,7 +270,7 @@ export default function RegisterScreen() {
               iconName="lock-closed-outline"
               iconSize={iconSize}
               focused={isFocused("password")}
-              onFocus={() => setFocused("password")}
+              onFocus={() => handleFocus("password")}
               onBlur={() => setFocused(null)}
               value={password}
               onChangeText={(v) => { setPassword(v); clearError("password"); }}
@@ -286,7 +304,7 @@ export default function RegisterScreen() {
               iconName="shield-checkmark-outline"
               iconSize={iconSize}
               focused={isFocused("confirmPassword")}
-              onFocus={() => setFocused("confirmPassword")}
+              onFocus={() => handleFocus("confirmPassword")}
               onBlur={() => setFocused(null)}
               value={confirmPassword}
               onChangeText={(v) => { setConfirmPassword(v); clearError("confirmPassword"); }}

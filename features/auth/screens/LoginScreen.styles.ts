@@ -270,6 +270,7 @@ export const LoginScreenStyles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     paddingVertical: verticalScale(13),
     marginBottom: verticalScale(24),
+    overflow: "hidden",
   },
   googleIconWrapper: {
     width: moderateScale(24),
@@ -295,6 +296,7 @@ export const LoginScreenStyles = StyleSheet.create({
   // ── Footer ───────────────────────────────────────────
   footer: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     alignItems: "center",
   },

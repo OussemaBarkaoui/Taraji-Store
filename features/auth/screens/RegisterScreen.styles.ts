@@ -279,6 +279,7 @@ export const RegisterScreenStyles = StyleSheet.create({
     borderColor: "rgba(255,255,255,0.1)",
     paddingVertical: verticalScale(11),
     marginBottom: verticalScale(12),
+    overflow: "hidden",
   },
   googleIconWrapper: {
     width: moderateScale(22),
@@ -302,6 +303,7 @@ export const RegisterScreenStyles = StyleSheet.create({
   },
   footer: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "center",
     alignItems: "center",
   },

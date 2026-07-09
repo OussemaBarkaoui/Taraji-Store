@@ -110,22 +110,6 @@ export const ChangePasswordScreenStyles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "rgba(249, 180, 24, 0.2)",
   },
-  dotRow: {
-    flexDirection: "row",
-    gap: scale(6),
-  },
-  dot: {
-    width: scale(6),
-    height: scale(6),
-    borderRadius: scale(3),
-    backgroundColor: "rgba(249, 180, 24, 0.2)",
-  },
-  dotActive: {
-    backgroundColor: "#f9b418",
-    width: scale(18),
-    borderRadius: scale(3),
-  },
-
   // ── Heading ──────────────────────────────────────────
   title: {
     fontSize: responsiveFontSize(42),
