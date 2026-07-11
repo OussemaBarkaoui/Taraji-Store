@@ -1,11 +1,16 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Animated, RefreshControl, ScrollView, View } from "react-native";
+import { useLocalSearchParams } from "expo-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { verticalScale } from "@/shared/utils/responsive";
 import { showToast } from "@/shared/components/Toast";
 import { OrderHeader } from "@/features/order/components/OrderHeader";
 import { OrderTabs, type OrderTabKey } from "@/features/order/components/OrderTabs";
+
+const TAB_KEYS: OrderTabKey[] = ["rewards", "ranking", "orders"];
+const isTabKey = (v: unknown): v is OrderTabKey =>
+  typeof v === "string" && (TAB_KEYS as string[]).includes(v);
 import { Leaderboard } from "@/features/order/components/Leaderboard";
 import { RecentOrders } from "@/features/order/components/RecentOrders";
 import { orderKeys } from "@/features/order/hooks/useOrders";
@@ -25,8 +30,18 @@ export default function OrderScreen() {
   const { t } = useTranslation();
   const [refreshing, setRefreshing] = useState(false);
   // The bottom tab is called "Orders", so land on My Orders — that's what a
-  // user expects to see first. Rewards/Ranking are one tap away.
-  const [activeTab, setActiveTab] = useState<OrderTabKey>("orders");
+  // user expects to see first. Rewards/Ranking are one tap away. A `tab` route
+  // param (e.g. from a loyalty notification tap) can deep-link to a sub-tab.
+  const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
+  const [activeTab, setActiveTab] = useState<OrderTabKey>(
+    isTabKey(tabParam) ? tabParam : "orders",
+  );
+
+  // The bottom tab often stays mounted, so a notification tap that re-navigates
+  // here with a new `tab` param must switch the sub-tab reactively.
+  useEffect(() => {
+    if (isTabKey(tabParam)) setActiveTab(tabParam);
+  }, [tabParam]);
   const refreshAll = useRefreshAllLoyalty();
   const queryClient = useQueryClient();
 

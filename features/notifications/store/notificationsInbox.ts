@@ -39,11 +39,33 @@ export const useNotificationsInbox = create<NotificationsInboxState>()(
     (set) => ({
       notifications: [],
       add: (n) =>
-        set((s) =>
-          s.notifications.some((x) => x.id === n.id)
-            ? s
-            : { notifications: [n, ...s.notifications].slice(0, MAX_ITEMS) },
-        ),
+        set((s) => {
+          // Dedupe the same push arriving twice (foreground receive + tap).
+          if (s.notifications.some((x) => x.id === n.id)) return s;
+
+          // Collapse order-status updates: one row per order, always the
+          // latest status. When a new update for an order arrives, drop the
+          // previous entry for that same order (same user) instead of
+          // stacking "shipped" then "delivered" as separate rows. The full
+          // trail still lives on the order-detail screen's statusHistory.
+          const orderId =
+            n.data?.type === "order-update"
+              ? (n.data?.orderId as string | undefined)
+              : undefined;
+
+          const kept = orderId
+            ? s.notifications.filter(
+                (x) =>
+                  !(
+                    x.data?.type === "order-update" &&
+                    x.data?.orderId === orderId &&
+                    x.userId === n.userId
+                  ),
+              )
+            : s.notifications;
+
+          return { notifications: [n, ...kept].slice(0, MAX_ITEMS) };
+        }),
       markRead: (id) =>
         set((s) => ({
           notifications: s.notifications.map((x) =>

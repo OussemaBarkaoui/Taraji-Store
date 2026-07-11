@@ -73,11 +73,18 @@ export default function CustomizeJerseyScreen() {
   const router = useRouter();
   const { addToCart } = useCart();
 
-  // The customize flow always targets the home jersey. If we got here via a
-  // specific product link we use that id; otherwise (the home-screen card)
-  // we look up the first Home Kits product and customize that.
-  const fallback = useProducts({ categories: ["Home Kits"], limit: 1 });
-  const fallbackId = fallback.data?.items?.[0]?.id;
+  // The customize flow always targets the ADULT home jersey (player-name/
+  // number personalization on the senior kit). If we got here via a specific
+  // product link we use that id; otherwise (the home-screen card) we look up
+  // a Home Kits product and customize that — fetching a small batch and
+  // picking the first NON-kids one client-side, since "Home Kits" also
+  // matches kids' jerseys (tagged "Kids"/"Kids & Babies" too) and picking
+  // blindly can hand a customer a kids-sized jersey to "personalize".
+  const fallback = useProducts({ categories: ["Home Kits"], limit: 20 });
+  const fallbackId =
+    fallback.data?.items?.find(
+      (p) => !p.categories?.some((c) => c === "Kids" || c === "Kids & Babies"),
+    )?.id ?? fallback.data?.items?.[0]?.id;
   const effectiveId = productId ?? fallbackId;
   const productQuery = useProduct(effectiveId);
   const product = productQuery.data;

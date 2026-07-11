@@ -369,7 +369,9 @@ function handleTap(
       }
       return;
     case "loyalty":
-      router.push("/rewards");
+      // Points earned (e.g. after an order is delivered) → the Orders hub's
+      // Rewards tab, where the balance + points history live.
+      router.push({ pathname: "/(tabs)/order", params: { tab: "rewards" } });
       return;
     case "support":
       // Open the support chat; it rehydrates the active ticket and shows
